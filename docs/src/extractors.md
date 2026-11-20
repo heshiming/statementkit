@@ -14,6 +14,8 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 **Statement cadence** names the activity-statement files each extractor is designed to read: Daily, Monthly, Annual, a combination, or any cadence (one point per fed file).
 
+**Field naming:** output keys are `snake_case`. Dates are ISO 8601 (`2026-09-08`, months as `2026-03`); currency values are ISO 4217 codes. Money is signed, positive = received (the OFX convention). Amounts normalized to USD carry a `_usd` suffix (`value_usd`, `amount_usd`). Where a key or value echoes a label printed on the statement (a section name, an NAV component key, a class label), it passes through verbatim and is a traceability contract, not library vocabulary. Vendor and program brand names never appear in output keys or values.
+
 ## Quick index
 
 | Target | Statements |
