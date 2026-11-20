@@ -21,15 +21,15 @@ fn buckets_by_description_not_sign() {
     let report = report_fixture_set(7);
     // the +150 INT CHG reversal stays on the debit side: 2 rows, -650
     assert!(
-        report.contains("{\"bucket\":\"debit\",\"rows\":2,\"usd\":-650}"),
+        report.contains("{\"bucket\":\"debit\",\"rows\":2,\"amount_usd\":-650}"),
         "{report}"
     );
     assert!(
-        report.contains("{\"bucket\":\"stock_loan\",\"rows\":1,\"usd\":120}"),
+        report.contains("{\"bucket\":\"stock_loan\",\"rows\":1,\"amount_usd\":120}"),
         "{report}"
     );
     assert!(
-        report.contains("{\"bucket\":\"credit\",\"rows\":1,\"usd\":500}"),
+        report.contains("{\"bucket\":\"credit\",\"rows\":1,\"amount_usd\":500}"),
         "{report}"
     );
 }
@@ -49,7 +49,7 @@ fn non_usd_counted_not_summed() {
     let report = report_fixture_set(6);
     assert!(report.contains("\"non_usd_rows\":1"), "{report}");
     // the EUR row's 70 never reaches any bucket
-    assert!(!report.contains("\"usd\":570"), "{report}");
+    assert!(!report.contains("\"amount_usd\":570"), "{report}");
 }
 
 #[test]

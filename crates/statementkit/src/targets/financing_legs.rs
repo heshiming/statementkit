@@ -160,7 +160,7 @@ impl Target for FinancingLegs {
                     Value::Obj(vec![
                         ("bucket".to_string(), Value::Str(NAMES[i].to_string())),
                         ("rows".to_string(), Value::Num(b.rows.to_string())),
-                        ("usd".to_string(), Value::num(&b.usd)),
+                        ("amount_usd".to_string(), Value::num(&b.usd)),
                     ])
                 })
                 .collect();

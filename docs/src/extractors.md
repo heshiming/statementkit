@@ -268,22 +268,22 @@ Example output:
         {
           "bucket": "stock_loan",
           "rows": 1,
-          "usd": 120
+          "amount_usd": 120
         },
         {
           "bucket": "credit",
           "rows": 1,
-          "usd": 500
+          "amount_usd": 500
         },
         {
           "bucket": "debit",
           "rows": 2,
-          "usd": -650
+          "amount_usd": -650
         },
         {
           "bucket": "other",
           "rows": 1,
-          "usd": -30
+          "amount_usd": -30
         }
       ],
       "non_usd_rows": 1
