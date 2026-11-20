@@ -83,7 +83,7 @@ fn bucket(desc: &str) -> &'static str {
     if d.contains("borrow") {
         "borrow-fees"
     } else if d.contains("syep") {
-        "syep"
+        "stock_loan"
     } else if d.contains("short") {
         "short-stock"
     } else if d.contains("insured") {

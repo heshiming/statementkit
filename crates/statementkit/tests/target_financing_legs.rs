@@ -25,7 +25,7 @@ fn buckets_by_description_not_sign() {
         "{report}"
     );
     assert!(
-        report.contains("{\"bucket\":\"syep\",\"rows\":1,\"usd\":120}"),
+        report.contains("{\"bucket\":\"stock_loan\",\"rows\":1,\"usd\":120}"),
         "{report}"
     );
     assert!(

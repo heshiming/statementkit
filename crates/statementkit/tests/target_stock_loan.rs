@@ -1,9 +1,9 @@
-//! `syep` target tests.
+//! `stock-loan` target tests.
 
 use statementkit::Session;
 
 fn report_csvs(items: &[&[u8]], chunk: usize) -> String {
-    let mut s = Session::open(&["syep"]).expect("target exists");
+    let mut s = Session::open(&["stock-loan"]).expect("target exists");
     for bytes in items {
         for part in bytes.chunks(chunk.max(1)) {
             s.feed(part);
@@ -40,7 +40,7 @@ fn loan_windows_join_both_details_tables() {
         report.contains(
             "{\"symbol\":\"XYZ\",\"start\":\"2026-04-01\",\
              \"value_date\":\"2026-05-01\",\"collateral\":100000,\
-             \"syep_rate_pct\":\"0.50\",\"interest\":328.77,\"fee\":41.1}"
+             \"fee_rate_pct\":\"0.50\",\"interest\":328.77,\"fee\":41.1}"
         ),
         "{report}"
     );
@@ -83,11 +83,11 @@ fn absent_without_tables_or_bucket() {
 fn fixtures_match_vector() {
     let report = report_csvs(&[&fixture("syep_m1.csv")], 7);
     let want = std::fs::read_to_string(format!(
-        "{}/../../tests/vectors/syep.json",
+        "{}/../../tests/vectors/stock_loan.json",
         env!("CARGO_MANIFEST_DIR")
     ))
     .expect("vector missing");
-    let prefix = "{\"files\":1,\"targets\":{\"syep\":";
+    let prefix = "{\"files\":1,\"targets\":{\"stock-loan\":";
     let rest = report.strip_prefix(prefix).expect("report shape");
     assert_eq!(&rest[..rest.len() - 2], want.trim_end());
 }

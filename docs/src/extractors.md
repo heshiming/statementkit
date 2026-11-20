@@ -24,7 +24,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 | [idle-cash](#idle-cash) | Monthly |
 | [borrow-fees](#borrow-fees) | Monthly |
 | [financing-legs](#financing-legs) | Monthly |
-| [syep](#syep) | Annual |
+| [stock-loan](#stock-loan) | Annual |
 | [allocation](#allocation) | Daily+Monthly |
 | [weights](#weights) | Daily |
 | [leverage](#leverage) | Any cadence (one point per file) |
@@ -55,7 +55,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 ### income
 
-Builds an income statement by posting at account-year grain from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, SYEP, insured deposit), trade commissions, and borrow-fee row counts. The accrual grain (Change in Dividend Accruals, Interest Accruals) is reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed.
+Builds an income statement by posting at account-year grain from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, stock loan, insured deposit), trade commissions, and borrow-fee row counts. The accrual grain (Change in Dividend Accruals, Interest Accruals) is reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed.
 
 **Statements:** Monthly — Vector feeds the single monthly file income_m1.csv; postings roll up to account-year books.
 
@@ -71,7 +71,7 @@ Example output:
       "credit_interest": 12,
       "debit_interest": -30,
       "borrow_fees": -4,
-      "syep": 14,
+      "stock_loan": 14,
       "insured_deposit": 7,
       "borrow_fee_rows": 1,
       "withholding": -4,
@@ -253,7 +253,7 @@ Example output:
 
 ### financing-legs
 
-Buckets `Interest` rows by attributed account and description keyword (SYEP, credit, debit, other) over base-currency rows, showing that financing is stated on the funded leg — description decides the bucket, not sign. Members carrying no interest rows at all are flagged: a zero-funded sub trading on family margin books no funding cost, overstating its raw dollar ledger.
+Buckets `Interest` rows by attributed account and description keyword (stock loan, credit, debit, other) over base-currency rows, showing that financing is stated on the funded leg — description decides the bucket, not sign. Members carrying no interest rows at all are flagged: a zero-funded sub trading on family margin books no funding cost, overstating its raw dollar ledger.
 
 **Statements:** Monthly — Vector feeds the two monthly files fin_m1.csv + fin_m2.csv.
 
@@ -266,7 +266,7 @@ Example output:
       "account": "UXXXXXXX",
       "buckets": [
         {
-          "bucket": "syep",
+          "bucket": "stock_loan",
           "rows": 1,
           "usd": 120
         },
@@ -295,9 +295,9 @@ Example output:
 }
 ```
 
-### syep
+### stock-loan
 
-Extracts the stock-yield-enhancement (share lending) ledger: per symbol and currency, Interest Paid to Customer + SYEP Fee Earned summed only under the labeled total_lending_income, plus loan collateral windows and a held-day-weighted annualized yield on collateral. The annual Interest section's SYEP bucket is compared as a control total only, never added to the detail rows.
+Extracts the stock-lending ledger: per symbol and currency, Interest Paid to Customer + SYEP Fee Earned summed only under the labeled total_lending_income, plus loan collateral windows and a held-day-weighted annualized yield on collateral. The annual Interest section's stock-loan bucket is compared as a control total only, never added to the detail rows.
 
 **Statements:** Annual — Module doc: annual files only; the fixture's Period is January 1 - December 31, 2026 (annual content).
 
@@ -322,7 +322,7 @@ Example output:
       "start": "2026-04-01",
       "value_date": "2026-05-01",
       "collateral": 100000,
-      "syep_rate_pct": "0.50",
+      "fee_rate_pct": "0.50",
       "interest": 328.77,
       "fee": 41.1
     }

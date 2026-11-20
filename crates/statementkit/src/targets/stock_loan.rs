@@ -1,4 +1,4 @@
-//! `syep`: stock-lending ledger, annual files only.
+//! `stock-loan`: stock-lending ledger, annual files only.
 //!
 //! Per symbol and currency, lending income = `Interest Paid to
 //! Customer` + `SYEP Fee Earned by Customer` — the two cash lines of
@@ -33,10 +33,10 @@ struct Window {
     collateral: Dec,
     interest: Dec,
     fee: Dec,
-    syep_rate: String,
+    fee_rate: String,
 }
 
-pub struct Syep {
+pub struct StockLoan {
     present: bool,
     syms: BTreeMap<(String, String), SymBook>,
     windows: BTreeMap<(String, String, String), Window>,
@@ -45,9 +45,9 @@ pub struct Syep {
     file_ccy: String,
 }
 
-impl Syep {
+impl StockLoan {
     pub fn new() -> Self {
-        Syep {
+        StockLoan {
             present: false,
             syms: BTreeMap::new(),
             windows: BTreeMap::new(),
@@ -68,9 +68,9 @@ fn iso(raw: &str) -> String {
         .unwrap_or_else(|| raw.to_string())
 }
 
-impl Target for Syep {
+impl Target for StockLoan {
     fn name(&self) -> &'static str {
-        "syep"
+        "stock-loan"
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
@@ -146,7 +146,7 @@ impl Target for Syep {
                     .or_default();
                 w.collateral = collateral;
                 w.fee = w.fee + v;
-                w.syep_rate = row
+                w.fee_rate = row
                     .cell("SYEP Rate on Customer Collateral (%)")
                     .unwrap_or("")
                     .to_string();
@@ -164,7 +164,7 @@ impl Target for Syep {
                 (
                     "notes".to_string(),
                     Value::Arr(vec![Value::Str(
-                        "no SYEP tables in these files; annual grain only in this corpus"
+                        "no stock-loan tables in these files; annual grain only in this corpus"
                             .to_string(),
                     )]),
                 ),
@@ -203,7 +203,7 @@ impl Target for Syep {
                     ("start".to_string(), Value::Str(start.clone())),
                     ("value_date".to_string(), Value::Str(value.clone())),
                     ("collateral".to_string(), Value::num(&w.collateral)),
-                    ("syep_rate_pct".to_string(), Value::Str(w.syep_rate.clone())),
+                    ("fee_rate_pct".to_string(), Value::Str(w.fee_rate.clone())),
                     ("interest".to_string(), Value::num(&w.interest)),
                     ("fee".to_string(), Value::num(&w.fee)),
                 ])
@@ -235,7 +235,7 @@ impl Target for Syep {
                 "notes".to_string(),
                 Value::Arr(vec![
                     Value::Str("interest and fee are different products; summed only as labeled total lending income".to_string()),
-                    Value::Str("Interest-section SYEP bucket is a control total: compared, never added to detail rows".to_string()),
+                    Value::Str("Interest-section stock-loan bucket is a control total: compared, never added to detail rows".to_string()),
                     Value::Str("no annual file carries loan termination; closed loans appear only via their fee windows".to_string()),
                     Value::Str("monthly lending series would need the Interest rows' text buckets, which carry no symbol".to_string()),
                 ]),

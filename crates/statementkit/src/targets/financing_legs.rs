@@ -1,7 +1,7 @@
 //! `financing-legs`: financing is stated on the funded leg.
 //!
 //! Buckets `Interest` rows by attributed `Account` and by
-//! description keyword — SYEP, credit, debit, other — over USD
+//! description keyword — stock loan, credit, debit, other — over USD
 //! rows; non-USD rows are counted and excluded. Description
 //! decides the bucket, not sign: debit-descript rows arriving as
 //! positive reversals belong to the debit side, which is how a
@@ -44,7 +44,7 @@ struct Leg {
     non_usd: usize,
 }
 
-const NAMES: [&str; 4] = ["syep", "credit", "debit", "other"];
+const NAMES: [&str; 4] = ["stock_loan", "credit", "debit", "other"];
 
 fn classify(desc: &str, amount: Dec) -> usize {
     let d = desc.to_uppercase();

@@ -7,11 +7,11 @@
 //!
 //! - `Dividends` / `Withholding Tax` sections: `Amount` rows.
 //! - `Interest` rows bucketed by description: credit interest, debit
-//!   interest, borrow fees, SYEP, insured deposit credit.
+//!   interest, borrow fees, stock loan, insured deposit credit.
 //! - `Trades` commissions (`Comm in USD`, else `Comm/Fee`).
 //! - `Borrow Fee Details` rows counted: rows exist only where fees
 //!   were charged; the fee itself stays in the borrow ledger.
-//! - SYEP customer amounts captured wherever posted.
+//! - Stock loan customer amounts captured wherever posted.
 //!
 //! Yield-on-cost (dividends ÷ `Cost Basis`) is not computed: dividends
 //! are flows over the period while Cost Basis is one snapshot date;
@@ -30,7 +30,7 @@ struct Book {
     credit: Dec,
     debit: Dec,
     borrow_fees: Dec,
-    syep: Dec,
+    stock_loan: Dec,
     insured: Dec,
     borrow_rows: usize,
     withholding: Dec,
@@ -71,7 +71,7 @@ fn bucket(desc: &str) -> fn(&mut Book, Dec) {
     if d.contains("borrow") {
         |b: &mut Book, v| b.borrow_fees = b.borrow_fees + v
     } else if d.contains("syep") || d.contains("yield enhancement") {
-        |b: &mut Book, v| b.syep = b.syep + v
+        |b: &mut Book, v| b.stock_loan = b.stock_loan + v
     } else if d.contains("insured") {
         |b: &mut Book, v| b.insured = b.insured + v
     } else if d.contains("debit") {
@@ -166,7 +166,7 @@ impl Target for Income {
                         + dec(row.cell("SYEP Fee Earned by Customer")).unwrap_or(Dec::ZERO);
                     if v != Dec::ZERO {
                         let b = self.books.entry(key.clone()).or_default();
-                        b.syep = b.syep + v;
+                        b.stock_loan = b.stock_loan + v;
                     }
                 }
             }
@@ -185,7 +185,7 @@ impl Target for Income {
                     ("credit_interest".to_string(), Value::num(&b.credit)),
                     ("debit_interest".to_string(), Value::num(&b.debit)),
                     ("borrow_fees".to_string(), Value::num(&b.borrow_fees)),
-                    ("syep".to_string(), Value::num(&b.syep)),
+                    ("stock_loan".to_string(), Value::num(&b.stock_loan)),
                     ("insured_deposit".to_string(), Value::num(&b.insured)),
                     (
                         "borrow_fee_rows".to_string(),
@@ -219,7 +219,7 @@ impl Target for Income {
                 "notes".to_string(),
                 Value::Arr(vec![
                     Value::Str("rows are IB's posted USD at posting grain; accruals are a separate record set, never merged".to_string()),
-                    Value::Str("SYEP customer interest and fee captured wherever posted".to_string()),
+                    Value::Str("Stock loan interest and fee captured wherever posted".to_string()),
                     Value::Str("yield-on-cost not computed: dividends flow over the period while Cost Basis is one snapshot date".to_string()),
                 ]),
             ),

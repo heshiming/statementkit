@@ -25,7 +25,7 @@ fn account_year_book_from_postings() {
         report.contains(
             "{\"account\":\"AAA0000001\",\"year\":\"2026\",\"dividends\":60,\
              \"credit_interest\":12,\"debit_interest\":-30,\"borrow_fees\":-4,\
-             \"syep\":14,\"insured_deposit\":7,\"borrow_fee_rows\":1,\
+             \"stock_loan\":14,\"insured_deposit\":7,\"borrow_fee_rows\":1,\
              \"withholding\":-4,\"commissions\":-5}"
         ),
         "{report}"
@@ -42,10 +42,10 @@ fn row_account_column_splits_books() {
 }
 
 #[test]
-fn syep_captured_from_interest_row_and_details() {
+fn stock_loan_captured_from_interest_row_and_details() {
     let report = report_csvs(&[&fixture("income_m1.csv")], 9);
     // Interest description 5 + details Interest Paid to Customer 9
-    assert!(report.contains("\"syep\":14"), "{report}");
+    assert!(report.contains("\"stock_loan\":14"), "{report}");
 }
 
 #[test]
