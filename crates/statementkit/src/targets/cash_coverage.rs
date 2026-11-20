@@ -128,7 +128,7 @@ impl Target for CashCoverage {
                     },
                 ),
                 (
-                    "cash_base".to_string(),
+                    "cash_total".to_string(),
                     match f.cash {
                         Some(c) => Value::num(&c),
                         None => Value::Null,

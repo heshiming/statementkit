@@ -21,21 +21,21 @@ fn fixture(name: &str) -> Vec<u8> {
 #[test]
 fn coverage_is_base_cash_over_nav() {
     let report = report_csvs(&[&fixture("cash_m1.csv")], 7);
-    assert!(report.contains("\"cash_base\":250000"), "{report}");
+    assert!(report.contains("\"cash_total\":250000"), "{report}");
     assert!(report.contains("\"coverage\":0.25"), "{report}");
 }
 
 #[test]
 fn non_base_cash_rows_do_not_become_coverage() {
     let report = report_csvs(&[&fixture("cash_m1.csv")], 5);
-    // EUR Total Cash 55000 must not show as cash_base
-    assert!(!report.contains("\"cash_base\":55000"), "{report}");
+    // EUR Total Cash 55000 must not show as cash_total
+    assert!(!report.contains("\"cash_total\":55000"), "{report}");
 }
 
 #[test]
 fn segment_and_other_summary_rows_do_not_overwrite_total_cash() {
     let report = report_csvs(&[&fixture("cash_m1.csv")], 9);
-    assert!(report.contains("\"cash_base\":250000"), "{report}");
+    assert!(report.contains("\"cash_total\":250000"), "{report}");
     assert!(report.contains("segment columns"), "{report}");
 }
 
@@ -48,7 +48,7 @@ fn forex_balances_sum_as_usd_context() {
 #[test]
 fn missing_cash_row_is_null_not_zero() {
     let report = report_csvs(&[&fixture("cash_m2.csv")], 6);
-    assert!(report.contains("\"cash_base\":null"), "{report}");
+    assert!(report.contains("\"cash_total\":null"), "{report}");
     assert!(report.contains("\"coverage\":null"), "{report}");
     assert!(
         report.contains("no base-currency Total Cash row: 1"),

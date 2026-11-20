@@ -539,14 +539,14 @@ Example output:
   "periods": [
     {
       "period_end": "2026-01-31",
-      "cash_base": 250000,
+      "cash_total": 250000,
       "nav": 1000000,
       "coverage": 0.25,
       "forex_balances_usd": 110000
     },
     {
       "period_end": "2026-02-28",
-      "cash_base": null,
+      "cash_total": null,
       "nav": 1000000,
       "coverage": null
     }
