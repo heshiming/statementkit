@@ -4,12 +4,10 @@ cgo over the static library. In the repository, a plain
 `go test ./...` works right after `cargo build --release -p
 statementkit-c` — the cgo flags are `${SRCDIR}`-relative.
 
-## Scalars
+## Version
 
 ```go
-v, err := statementkit.ParseFloat("12.25")  // 12.25, nil
-_, err = statementkit.ParseFloat("1,2")     // ErrInvalid
-statementkit.Version()                      // "0.2.0"
+statementkit.Version() // "0.2.0"
 ```
 
 Sentinels: `ErrEmpty`, `ErrInvalid`, `ErrPanic`, `ErrNullInput`
@@ -18,6 +16,8 @@ Sentinels: `ErrEmpty`, `ErrInvalid`, `ErrPanic`, `ErrNullInput`
 ## Streaming session
 
 ```go
+data, err := os.ReadFile("statement.csv") // the library opens no files
+if err != nil { panic(err) }
 s, err := statementkit.NewSession([]string{"income", "trades"},
                                   []string{"ABC"})
 if err != nil { panic(err) } // unknown target: error carries the ABI message

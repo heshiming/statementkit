@@ -76,21 +76,7 @@ def _find_library() -> str:
 
 
 _lib = ctypes.CDLL(_find_library())
-_lib.sk_parse_float.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_double)]
-_lib.sk_parse_float.restype = ctypes.c_int
 _lib.sk_version.restype = ctypes.c_char_p
-
-
-def parse_float(text: str | None) -> float:
-    """Parse a bare float literal; raises a StatementKitError subclass."""
-    if text is None:
-        raise NullInputError(1, "input is None")
-    out = ctypes.c_double()
-    status = _lib.sk_parse_float(text.encode("utf-8"), ctypes.byref(out))
-    if status != 0:
-        error = _ERRORS.get(status, PanicError)
-        raise error(status, f"sk_parse_float failed with status {status}")
-    return out.value
 
 
 def version() -> str:

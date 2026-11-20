@@ -5,7 +5,6 @@ Maven: `io.github.heshiming:statementkit` — the jar embeds
 and extracts the right one at class-load. No JNI, no codegen.
 
 ```java
-double v = StatementKit.parseFloat("12.25");   // throws Empty/Invalid/Panic
 String lib = StatementKit.version();
 ```
 
@@ -37,11 +36,9 @@ Shared-vector drill — loads the jar's embedded native, no env needed:
 ```sh
 java --enable-native-access=ALL-UNNAMED \
     -cp bindings/java/target/statementkit-0.2.0.jar:bindings/java/target/test-classes \
-    org.statementkit.StatementKitTest tests/vectors/parse_float.tsv
+    org.statementkit.StatementKitTest tests/vectors
 ```
 
-`null` input throws `IllegalArgumentException` (idiomatic Java for the
-ABI's `SK_NULL_INPUT`); the null row in the shared vectors maps to it.
 Publish: `mvn -f bindings/java/pom.xml deploy -Dgpg.keyname=...` with the
 Central token in `~/.m2/settings.xml` (server id `central`); the release
 workflow automates it on tag push. A JDK can live at

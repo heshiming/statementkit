@@ -18,10 +18,6 @@ typedef enum SkStatus {
     SK_PANIC = 4
 } SkStatus;
 
-/* Parse a NUL-terminated float literal into *out.
-   Returns SK_OK on success; input/out may not be NULL. */
-SkStatus sk_parse_float(const char *input, double *out);
-
 /* Library version, static string. Do not free. */
 const char *sk_version(void);
 

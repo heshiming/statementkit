@@ -6,20 +6,16 @@ cargo add statementkit
 
 Full API reference: [docs.rs/statementkit](https://docs.rs/statementkit).
 
-## Scalars
+## Decimals
 
 ```rust
-use statementkit::{parse_float, Dec};
+use statementkit::Dec;
 
-let v = parse_float("12.25")?;          // 12.25f64 — demo only
-assert_eq!(parse_float("NaN"), Err(_)); // non-finite never passes
-
-let d = Dec::parse("12.25")?;           // money path: exact decimal
+let d = Dec::parse("12.25")?;   // money path: exact decimal
 assert_eq!(d.to_text(), "12.25");
 ```
 
-`parse_float` returns binary float and is a skeleton demo — do not
-route money through it. `Dec` is the decimal type.
+`Dec` is the exact decimal money type.
 
 ## Streaming session
 
@@ -29,8 +25,10 @@ use statementkit::{Session, target_names};
 println!("{:?}", target_names());       // available statement targets
 
 let mut s = Session::open_selected(&["income", "trades"], &["ABC"])?;
-s.feed(chunk);                          // caller-fed bytes; no file I/O
-s.end_file();                           // next feed is the next file
+
+let data = std::fs::read("statement.csv")?; // the library opens no files
+s.feed(&data);                              // caller-fed bytes
+s.end_file();                               // next feed is the next file
 
 let text: String = s.report_text();     // compact JSON, unquoted numbers
 let value = s.report();                 // structured Value

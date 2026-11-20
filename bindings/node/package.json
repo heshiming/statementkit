@@ -18,7 +18,7 @@
   ],
   "scripts": {
     "build:wasm": "cargo build --release -p statementkit-c --target wasm32-unknown-unknown && mkdir -p wasm && cp ../../target/wasm32-unknown-unknown/release/statementkit_c.wasm wasm/",
-    "test": "node --test test/parse_float.test.js"
+    "test": "node --test test/stream.test.js"
   },
   "engines": {
     "node": ">=18"

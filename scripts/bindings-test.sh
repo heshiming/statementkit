@@ -9,14 +9,13 @@ cargo build --release -p statementkit-c
 cargo build --release -p statementkit-c --target wasm32-unknown-unknown
 
 echo '== python (ctypes) =='
-python3 bindings/python/test_parse_float.py
 python3 bindings/python/test_stream.py
 
 echo '== go (cgo) =='
 (cd bindings/go && go test ./...)
 
 echo '== node (raw wasm) =='
-(cd bindings/node && node --test test/parse_float.test.js test/stream.test.js)
+(cd bindings/node && node --test test/stream.test.js)
 
 echo '== java (Panama FFM) =='
 if command -v javac >/dev/null 2>&1 && \
@@ -31,6 +30,6 @@ mkdir -p bindings/java/out
   bindings/java/test/org/statementkit/*.java
 STATEMENTKIT_LIB="$PWD/target/release/libstatementkit_c.so" \
   "$JA" --enable-native-access=ALL-UNNAMED -cp bindings/java/out \
-  org.statementkit.StatementKitTest tests/vectors/parse_float.tsv
+  org.statementkit.StatementKitTest tests/vectors
 
 echo '== all bindings green =='

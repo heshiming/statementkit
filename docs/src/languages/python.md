@@ -9,13 +9,11 @@ native library for Linux (x86_64, aarch64) and Windows (win_amd64); on
 macOS the same install builds from the sdist and needs a Rust toolchain
 and Xcode command line tools on PATH.
 
-## Scalars
+## Version
 
 ```python
 import statementkit
-statementkit.parse_float("12.25")   # 12.25
-statementkit.parse_float("1,2")     # raises InvalidInputError
-statementkit.version()              # "0.2.0"
+statementkit.version()   # "0.2.0"
 ```
 
 Errors mirror the ABI status codes: `NullInputError`, `EmptyInputError`,
@@ -42,4 +40,4 @@ fragment.
 `cargo build --release -p statementkit-c` puts the library in
 `target/release` where the shim auto-finds it (`$STATEMENTKIT_LIB`
 overrides). The suite runs the shared vectors: `python3
-test_parse_float.py` against `tests/vectors/`.
+test_stream.py` against `tests/vectors/`.

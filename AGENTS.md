@@ -29,9 +29,8 @@ ABI boundary, language bindings layered on top.
 
 ## Money and numbers (invariants)
 
-- Money is decimal, never binary float. `parse_float` (f64) is a skeleton
-  demo only; do not route money paths through it. The decimal type is a
-  dependency decision — ask first.
+- Money is decimal, never binary float. Money paths use the `Dec`
+  type; no f64 ever carries a money value.
 - Numeric boundaries reject non-finite values: real exports contain the
   literal string `NaN`, and it must never enter arithmetic.
 - Thousands separators, parenthesis-negatives and percent forms are later

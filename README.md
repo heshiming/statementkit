@@ -9,10 +9,11 @@ LLC.
 
 ## Status
 
-Skeleton. The demo API is a single float-literal parser proving every
-layer: Rust core → Rust tests → C ABI → header → linked C consumer.
-Semantics follow the documented characteristics of real statement
-exports; expect additive APIs at `0.x`.
+Version `0.2.0`: exact-decimal numerics plus a streaming session over
+named statement targets, with optional ticker selection. The full stack
+is live: Rust core → Rust tests → C ABI → header → linked C consumer →
+published Python, Node, and Java bindings. Expect additive APIs at
+`0.x`.
 
 ## Layout
 
@@ -44,12 +45,30 @@ scripts/c-smoke.sh            # builds release static lib, compiles and runs C s
 scripts/bindings-test.sh      # python + go + node + java suites vs shared vectors
 ```
 
-C usage:
+C usage — stream a CSV statement through a session:
 
 ```c
 #include "statementkit.h"
-double v;
-if (sk_parse_float("12.25", &v) == SK_OK) { /* v == 12.25 */ }
+#include <stdio.h>
+#include <stdlib.h>
+
+const char *names[] = {"income", "trades"};
+SkSession *s;
+char err[256];
+if (sk_session_open(&s, names, 2, NULL, 0, err, sizeof err) != SK_OK) { return 1; }
+
+FILE *f = fopen("statement.csv", "rb");
+unsigned char chunk[65536];
+size_t n;
+while ((n = fread(chunk, 1, sizeof chunk, f)) > 0) sk_session_feed(s, chunk, n);
+fclose(f);
+sk_session_end_file(s);
+
+size_t len; sk_session_report_len(s, &len);
+char *out = malloc(len + 1); sk_session_report(s, out, len + 1);
+puts(out);                    /* compact JSON, numeric literals unquoted */
+free(out);
+sk_session_close(s);
 ```
 
 ## Guarantees
@@ -60,7 +79,8 @@ if (sk_parse_float("12.25", &v) == SK_OK) { /* v == 12.25 */ }
   entry point; `SK_PANIC` as the last-resort status).
 - All test fixtures are synthetic. The library has never seen a real
   statement and ships none.
-- Binary float is for demo only; money handling will be exact decimal.
+- Money is exact decimal (`Dec`); binary float never carries a money
+  value.
 
 ## License
 

@@ -77,38 +77,6 @@ function readCString(ptr) {
   return new TextDecoder().decode(view.subarray(ptr, end));
 }
 
-function check(status) {
-  if (status !== 0) {
-    const ErrorClass = ERRORS[status] ?? PanicError;
-    throw new ErrorClass(status, `sk_parse_float failed with status ${status}`);
-  }
-}
-
-/** Parse a bare float literal. Resolves with the value; rejects with a
- *  StatementKitError subclass (never a bare WASM trap). */
-export async function parseFloat(input) {
-  if (input === null || input === undefined) {
-    throw new NullInputError(1, "input is null");
-  }
-  await ready();
-  const text = String(input);
-  const inputStr = writeCString(text);
-  const outPtr = instance.exports.sk_wasm_alloc(8);
-  try {
-    let status;
-    try {
-      status = instance.exports.sk_parse_float(inputStr.ptr, outPtr);
-    } catch (trap) {
-      throw new PanicError(4, `wasm trap at the FFI boundary: ${trap.message}`);
-    }
-    check(status);
-    return new DataView(memory(), outPtr, 8).getFloat64(0, true);
-  } finally {
-    instance.exports.sk_wasm_free(inputStr.ptr, inputStr.len);
-    instance.exports.sk_wasm_free(outPtr, 8);
-  }
-}
-
 /** Library version, e.g. "0.1.0". */
 export async function version() {
   await ready();

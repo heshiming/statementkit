@@ -13,7 +13,7 @@ other value means the out-parameter must not be read.
 | Code | Value | Meaning |
 |------|-------|---------|
 | `SK_NULL_INPUT` | 1 | a pointer argument was NULL |
-| `SK_EMPTY` | 2 | input empty after trimming |
+| `SK_EMPTY` | 2 | input empty after trimming (reserved; no current entry point returns it) |
 | `SK_INVALID` | 3 | input not a finite bare number; unknown target name; out-buffer too small |
 | `SK_PANIC` | 4 | a Rust panic was caught at the boundary |
 
@@ -30,11 +30,10 @@ exceptions, Java exceptions, Go sentinel errors).
 - The session handle is opaque; destroy it only with sk_session_close
   (a NULL argument is a no-op `SK_OK`).
 
-## Scalar API
+## Version
 
-sk_parse_float parses a NUL-terminated float literal into a `double`.
-This is the skeleton demo — binary float; money paths move to exact
-decimal. sk_version returns a static version string.
+`sk_version` returns the library version as a static, NUL-terminated
+string; the caller frees nothing.
 
 ## Streaming session
 

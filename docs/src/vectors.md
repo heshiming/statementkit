@@ -11,10 +11,10 @@ tests/vectors/     ground-truth inputs and expected outputs
 tests/fixtures/    synthetic mock statement CSVs (per target shape)
 ```
 
-`tests/vectors/` holds `parse_float.tsv` and `dec.tsv` for the scalar
-API, `stream.json` and `stream_filter.json` for the session lifecycle,
-and per-topic JSON vectors (`income.json`, `risk_series.json`,
-`twr.json`, `wash_sales.json`, …) for every derivation. Fixtures are
+`tests/vectors/` holds `dec.tsv` for the decimal parser, `stream.json`
+and `stream_filter.json` for the session lifecycle, and per-topic JSON
+vectors (`income.json`, `risk_series.json`, `twr.json`,
+`wash_sales.json`, …) for every derivation. Fixtures are
 named by shape, not by any real account.
 
 Vectors live only in the root `tests/` tree. Bindings reference them by

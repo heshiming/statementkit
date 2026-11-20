@@ -5,14 +5,14 @@ relative flags, so a plain `go test ./...` works right after
 `cargo build --release -p statementkit-c`:
 
 ```go
-v, err := statementkit.ParseFloat("12.25")  // 12.25, nil
-_, err = statementkit.ParseFloat("1,2")     // ErrInvalid
-statementkit.Version()                      // "0.2.0"
+statementkit.Version() // "0.2.0"
 ```
 
 Streaming session over named targets (ticker selection optional):
 
 ```go
+data, err := os.ReadFile("statement.csv") // the library opens no files
+if err != nil { panic(err) }
 s, err := statementkit.NewSession([]string{"income", "trades"}, []string{"ABC"})
 if err != nil { panic(err) } // unknown target: error carries the ABI message
 defer s.Close()
@@ -22,9 +22,9 @@ text, err := s.Report() // compact JSON; decode with json.Number for exact text
 ```
 
 Sentinels: `ErrEmpty`, `ErrInvalid`, `ErrPanic`, `ErrNullInput`
-(unreachable — Go strings cannot be null).
+(unreachable — the Go shells never pass NULL).
 
-Test: `go test ./...` (shared vectors; the null vector row is skipped).
+Test: `go test ./...` (shared vectors from `tests/vectors/`).
 
 Distribution note: consumers need CGO and the static lib present at the
 relative path, or a packaging step bundling `libstatementkit_c.a`; the

@@ -14,15 +14,11 @@ Panama FFM, JDK 22+. No JNI, no codegen. The jar embeds
 `libstatementkit_c` for linux-x86_64, linux-aarch64 and
 windows-x86_64 and extracts the right one at class-load.
 
-## Scalars
+## Version
 
 ```java
-double v = StatementKit.parseFloat("12.25");   // throws Empty/Invalid/Panic
 String lib = StatementKit.version();
 ```
-
-`null` input throws `IllegalArgumentException` — the idiomatic Java
-answer to the ABI's `SK_NULL_INPUT`.
 
 ## Streaming session
 

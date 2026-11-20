@@ -37,7 +37,7 @@ jobs:
           CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH"'
           CIBW_TEST_COMMAND: >-
             python {project}/scripts/wheel-smoke.py
-            {project}/tests/vectors/parse_float.tsv
+            {project}/tests/vectors
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ matrix.os }}
@@ -110,7 +110,7 @@ jobs:
           mkdir -p out-test
           javac -cp "$jar" -d out-test bindings/java/test/org/statementkit/*.java
           java --enable-native-access=ALL-UNNAMED -cp "$jar:out-test" \
-              org.statementkit.StatementKitTest tests/vectors/parse_float.tsv
+              org.statementkit.StatementKitTest tests/vectors
 
   publish-java:
     if: startsWith(github.ref, 'refs/tags/v')

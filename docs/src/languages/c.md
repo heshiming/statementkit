@@ -10,25 +10,24 @@ cargo build --release -p statementkit-c
 # -> target/release/libstatementkit_c.a and .so
 ```
 
-## Use it
+## Streaming session
+
+Read a CSV statement, feed it, take the report:
 
 ```c
 #include "statementkit.h"
 #include <stdio.h>
+#include <stdlib.h>
 
-double v;
-if (sk_parse_float("12.25", &v) == SK_OK) { /* v == 12.25 */ }
+FILE *f = fopen("statement.csv", "rb");
+if (f == NULL) { perror("statement.csv"); return 1; }
+fseek(f, 0, SEEK_END);
+long size = ftell(f);
+rewind(f);
+unsigned char *data = malloc(size);
+if (fread(data, 1, size, f) != (size_t)size) { return 1; }
+fclose(f);
 
-const char *ver = sk_version(void);   /* static string; do not free */
-```
-
-(Link flags as in `scripts/c-smoke.sh`:
-`-I crates/statementkit-c/include target/release/libstatementkit_c.a
--lm -ldl -lpthread`.)
-
-A streaming session:
-
-```c
 SkSession *s = NULL;
 char err[256];
 const char *names[] = { "income", "trades" };
@@ -37,17 +36,27 @@ if (sk_session_open(&s, names, 2, tickers, 1, err, sizeof err) != SK_OK) {
     fprintf(stderr, "%s\n", err);   /* unknown target: SK_INVALID */
     return 1;
 }
-sk_session_feed(s, data, len);          /* feed byte chunks of one file */
-sk_session_end_file(s);            /* next feed starts the next file */
+sk_session_feed(s, data, size);              /* feed byte chunks of one file */
+sk_session_end_file(s);                           /* next feed starts the next file */
 
-size_t n;
-sk_session_report_len(s, &n);
-char *buf = malloc(n + 1);
-sk_session_report(s, buf, n + 1);         /* compact JSON, NUL-terminated */
-free(buf);                        /* the buffer is yours; the library
-                                     owns nothing you keep here */
+size_t len;
+sk_session_report_len(s, &len);
+char *buf = malloc(len + 1);
+sk_session_report(s, buf, len + 1);          /* compact JSON, NUL-terminated */
+puts(buf);
+free(buf);                      /* the buffer is yours; the library
+                                   owns nothing you keep here */
 sk_session_close(s);
+free(data);
 ```
+
+```c
+const char *ver = sk_version(void);   /* static string; do not free */
+```
+
+(Link flags as in `scripts/c-smoke.sh`:
+`-I crates/statementkit-c/include target/release/libstatementkit_c.a
+-lm -ldl -lpthread`.)
 
 Rules that matter in C — full list in [C ABI](../abi.md): nothing the
 library returns is to be freed by the caller, out-params are valid only

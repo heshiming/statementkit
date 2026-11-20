@@ -13,9 +13,7 @@ LLC.
 
 ```python
 import statementkit
-statementkit.parse_float("12.25")   # 12.25
-statementkit.parse_float("1,2")     # raises InvalidInputError
-statementkit.version()              # "0.2.0"
+statementkit.version()   # "0.2.0"
 ```
 
 Streaming session over named targets (ticker selection optional; the
@@ -34,7 +32,7 @@ Errors mirror the ABI status codes: `NullInputError`, `EmptyInputError`,
 `InvalidInputError`, `PanicError` (all `StatementKitError` subclasses with
 `.code`).
 
-Test: `python3 test_parse_float.py` (shared vectors from `tests/vectors/`).
+Test: `python3 test_stream.py` (shared vectors from `tests/vectors/`).
 
 Packaging: the Python distribution is declared in the repo-root
 `pyproject.toml`; setuptools-rust (`NoBinding`) compiles
