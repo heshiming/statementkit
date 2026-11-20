@@ -26,12 +26,12 @@ fn nav_table1_is_the_allocation_with_long_short() {
     assert!(
         report.contains(
             "\"class\":\"Cash\",\"long\":663482,\"short\":-20335,\"total\":643147,\
-             \"share\":0.853398"
+             \"weight\":0.853398"
         ),
         "{report}"
     );
-    assert!(report.contains("\"share\":0.001056"), "{report}");
-    assert!(report.contains("\"share\":-0.004632"), "{report}");
+    assert!(report.contains("\"weight\":0.001056"), "{report}");
+    assert!(report.contains("\"weight\":-0.004632"), "{report}");
 }
 
 #[test]
@@ -45,7 +45,7 @@ fn currency_shares_convert_at_same_file_rate() {
     let report = report_csvs(&[&fixture("alloc_m1.csv")], 9);
     // EUR 50000 at 1.10 = 55000; 55000/753631 = 0.07298
     assert!(
-        report.contains("\"currency\":\"EUR\",\"value_usd\":55000,\"share\":0.07298"),
+        report.contains("\"currency\":\"EUR\",\"value_usd\":55000,\"weight\":0.07298"),
         "{report}"
     );
 }

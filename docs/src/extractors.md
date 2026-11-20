@@ -361,14 +361,14 @@ Example output:
           "long": 663482,
           "short": -20335,
           "total": 643147,
-          "share": 0.853398
+          "weight": 0.853398
         },
         {
           "class": "Stock",
           "long": 113180,
           "short": 0,
           "total": 113180,
-          "share": 0.15018
+          "weight": 0.15018
         },
         "..."
       ],
@@ -376,7 +376,7 @@ Example output:
         {
           "currency": "EUR",
           "value_usd": 55000,
-          "share": 0.07298
+          "weight": 0.07298
         },
         "..."
       ]
@@ -391,7 +391,7 @@ Example output:
       "top_classes": [
         {
           "class": "Cash",
-          "share": 0.750125
+          "weight": 0.750125
         },
         "..."
       ]

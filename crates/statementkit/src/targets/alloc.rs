@@ -68,7 +68,7 @@ fn dec(raw: Option<&str>) -> Option<Dec> {
 /// (period_end, file seq, classes ranked by total, nav total)
 type Latest = (String, usize, Vec<(String, Dec)>, Dec);
 
-fn share(part: Dec, total: Dec) -> Value {
+fn weight(part: Dec, total: Dec) -> Value {
     json::ratio(if total > Dec::ZERO {
         Some(part.to_f64() / total.to_f64())
     } else {
@@ -185,7 +185,7 @@ impl Target for Allocation {
                                 c.short.map(|v| Value::num(&v)).unwrap_or(Value::Null),
                             ),
                             ("total".to_string(), Value::num(tot)),
-                            ("share".to_string(), share(*tot, total)),
+                            ("weight".to_string(), weight(*tot, total)),
                         ])
                     })
                     .collect();
@@ -223,7 +223,7 @@ impl Target for Allocation {
                         Value::Obj(vec![
                             ("currency".to_string(), Value::Str(ccy.clone())),
                             ("value_usd".to_string(), Value::num(u)),
-                            ("share".to_string(), share(*u, total)),
+                            ("weight".to_string(), weight(*u, total)),
                         ])
                     })
                     .collect();
@@ -270,7 +270,7 @@ impl Target for Allocation {
                     .map(|(name, tot)| {
                         Value::Obj(vec![
                             ("class".to_string(), Value::Str(name.clone())),
-                            ("share".to_string(), share(*tot, *total)),
+                            ("weight".to_string(), weight(*tot, *total)),
                         ])
                     })
                     .collect();
@@ -284,7 +284,7 @@ impl Target for Allocation {
             .collect();
         let mut notes = vec![
             Value::Str("allocation reads NAV table 1 as-is; IB class labels pass through verbatim".to_string()),
-            Value::Str("shares are null where NAV is zero or negative (share of a negative book is meaningless)".to_string()),
+            Value::Str("weights are null where NAV is zero or negative (weight of a negative book is meaningless)".to_string()),
             Value::Str("currency shares need the same file's rate table (daily template only); unrateable rows are excluded and counted".to_string()),
         ];
         if no_rate_excluded > 0 {
