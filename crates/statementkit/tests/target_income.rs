@@ -26,7 +26,7 @@ fn account_year_book_from_postings() {
             "{\"account\":\"AAA0000001\",\"year\":\"2026\",\"dividends\":60,\
              \"credit_interest\":12,\"debit_interest\":-30,\"borrow_fees\":-4,\
              \"stock_loan\":14,\"insured_deposit\":7,\"borrow_fee_rows\":1,\
-             \"withholding\":-4,\"commissions\":-5}"
+             \"withholding_tax\":-4,\"commissions\":-5}"
         ),
         "{report}"
     );

@@ -191,7 +191,7 @@ impl Target for Income {
                         "borrow_fee_rows".to_string(),
                         Value::Num(b.borrow_rows.to_string()),
                     ),
-                    ("withholding".to_string(), Value::num(&b.withholding)),
+                    ("withholding_tax".to_string(), Value::num(&b.withholding)),
                     ("commissions".to_string(), Value::num(&b.commissions)),
                 ])
             })

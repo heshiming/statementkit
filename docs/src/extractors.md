@@ -74,7 +74,7 @@ Example output:
       "stock_loan": 14,
       "insured_deposit": 7,
       "borrow_fee_rows": 1,
-      "withholding": -4,
+      "withholding_tax": -4,
       "commissions": -5
     },
     {
@@ -125,7 +125,7 @@ Example output:
     "quarter": "Q2 2025",
     "net": 400
   },
-  "withholding": {
+  "withholding_tax": {
     "present": "true",
     "amount": -540
   }
