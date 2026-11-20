@@ -38,9 +38,5 @@ let value = s.report();                 // structured Value
 
 `Session::open(&names)` skips the ticker selection; the selected form
 carries a `filter` fragment in the report. Per-file summaries are
-available via `s.files()`.
-
-## Guarantees
-
-The crate is pure: no I/O, no FFI types, no network. See
-[Guarantees](../guarantees.md).
+available via `s.files()`. The crate is pure: no I/O, no FFI types,
+no network.

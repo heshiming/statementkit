@@ -37,8 +37,7 @@ tests/fixtures/          synthetic mock statement CSVs
 
 The API is `0.x`: expect additive changes. The C ABI discriminant
 values and the status-code contract are stable; see [C ABI](abi.md).
-Numeric handling is moving to an exact decimal type — see
-[Guarantees](guarantees.md).
+Numeric handling is moving to an exact decimal type.
 
 - Start with [Architecture](architecture.md) to see where logic lives.
 - [Extractors](extractors.md) covers the 32 pluggable targets: what each
