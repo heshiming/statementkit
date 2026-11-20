@@ -708,7 +708,7 @@ Example output:
     "periods": 4
   },
   "twr": {
-    "total": -0.0408,
+    "cumulative_return": -0.0408,
     "annualized": -0.119081
   },
   "mwr_xirr_annualized": 0.504705,

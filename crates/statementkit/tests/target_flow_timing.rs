@@ -20,7 +20,10 @@ fn report_fixture_set(chunk: usize) -> String {
 #[test]
 fn chain_twr_from_flow_adjusted_periods() {
     let report = report_fixture_set(7);
-    assert!(report.contains("\"twr\":{\"total\":-0.0408"), "{report}");
+    assert!(
+        report.contains("\"twr\":{\"cumulative_return\":-0.0408"),
+        "{report}"
+    );
 }
 
 #[test]

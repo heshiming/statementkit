@@ -316,7 +316,10 @@ impl Target for FlowTiming {
             (
                 "twr".to_string(),
                 Value::Obj(vec![
-                    ("total".to_string(), Value::Num(json::ratio_text(twr_total))),
+                    (
+                        "cumulative_return".to_string(),
+                        Value::Num(json::ratio_text(twr_total)),
+                    ),
                     (
                         "annualized".to_string(),
                         Value::Num(if twr_ann.is_finite() {
