@@ -61,7 +61,7 @@ fn single_day_record_exact_text() {
     let report = report_csv(&[csv]);
     let want = "{\"files\":1,\"targets\":{\"nav-series\":{\"records\":[{\
         \"period\":\"May 5, 2026\",\"period_from\":\"2026-05-05\",\"period_to\":\"2026-05-05\",\
-        \"grain\":\"day\",\"starting_value\":100,\"ending_value\":115,\"day_pnl\":20,\
+        \"grain\":\"day\",\"opening_nav\":100,\"closing_nav\":115,\"day_pnl\":20,\
         \"components\":{\"Mark-to-Market\":20,\"Interest\":null,\"Dividends\":null,\
         \"Commissions\":null,\"Withholding Tax\":null,\"Change in Interest Accruals\":null,\
         \"Change in Dividend Accruals\":null,\"Other FX Translations\":null,\

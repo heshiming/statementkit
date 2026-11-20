@@ -222,14 +222,14 @@ fn record_json(block: Block, bad_identity: &mut usize, bad_period: &mut usize) -
             ),
         ),
         (
-            "starting_value".to_string(),
+            "opening_nav".to_string(),
             match block.starting {
                 Some(v) => Value::num(&v),
                 None => Value::Null,
             },
         ),
         (
-            "ending_value".to_string(),
+            "closing_nav".to_string(),
             match block.ending {
                 Some(v) => Value::num(&v),
                 None => Value::Null,

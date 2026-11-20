@@ -605,8 +605,8 @@ Example output:
       "period_from": "2026-09-08",
       "period_to": "2026-09-08",
       "grain": "day",
-      "starting_value": 6540000,
-      "ending_value": 6552100,
+      "opening_nav": 6540000,
+      "closing_nav": 6552100,
       "day_pnl": 12100,
       "components": {
         "Mark-to-Market": 12100,
@@ -637,8 +637,8 @@ Example output:
     {
       "period": "September 8, 2026",
       "grain": "day",
-      "prior_total": 6540000,
-      "current_total": 6552100,
+      "opening_nav": 6540000,
+      "closing_nav": 6552100,
       "twr_stated": 0.0019,
       "fallback": 0.00185,
       "source": "table2"
@@ -669,8 +669,8 @@ Example output:
   "records": [
     {
       "period": "September 1, 2026 - September 30, 2026",
-      "prior_total": 6400000,
-      "current_total": 6552100,
+      "opening_nav": 6400000,
+      "closing_nav": 6552100,
       "flows_net": -50000,
       "flow_source": "net-key",
       "flows": [

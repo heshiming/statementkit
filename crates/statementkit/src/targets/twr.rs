@@ -100,14 +100,14 @@ impl Twr {
             ),
             ("grain".to_string(), Value::Str(grain.to_string())),
             (
-                "prior_total".to_string(),
+                "opening_nav".to_string(),
                 match f.prior_total {
                     Some(v) => Value::num(&v),
                     None => Value::Null,
                 },
             ),
             (
-                "current_total".to_string(),
+                "closing_nav".to_string(),
                 match f.current_total {
                     Some(v) => Value::num(&v),
                     None => Value::Null,

@@ -106,7 +106,7 @@ fn flow_outside_period_dropped_and_counted() {
 }
 
 #[test]
-fn no_solve_note_on_zero_current_total() {
+fn no_solve_note_on_zero_closing_nav() {
     let csv = b"Statement,Data,Currency,USD\n\
                 Statement,Data,Period,\"June 1, 2026 - June 30, 2026\"\n\
                 Change in Combined NAV,Header,Field,Value\n\

@@ -153,8 +153,8 @@ impl Xirr {
             ("period".to_string(), Value::Str(f.period.clone())),
             ("period_from".to_string(), Value::Str(from.clone())),
             ("period_to".to_string(), Value::Str(to.clone())),
-            ("prior_total".to_string(), Value::num(&prior)),
-            ("current_total".to_string(), Value::num(&current)),
+            ("opening_nav".to_string(), Value::num(&prior)),
+            ("closing_nav".to_string(), Value::num(&current)),
             ("flows_net".to_string(), Value::num(&net)),
             ("flow_source".to_string(), Value::Str(source.to_string())),
             (
