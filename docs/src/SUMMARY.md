@@ -5,6 +5,7 @@
 - [Architecture](architecture.md)
 - [Guarantees](guarantees.md)
 - [C ABI](abi.md)
+- [Extractors](extractors.md)
 - [Test vectors](vectors.md)
 - [API references](references.md)
 

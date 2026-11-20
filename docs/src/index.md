@@ -41,6 +41,8 @@ Numeric handling is moving to an exact decimal type — see
 [Guarantees](guarantees.md).
 
 - Start with [Architecture](architecture.md) to see where logic lives.
+- [Extractors](extractors.md) covers the 32 pluggable targets: what each
+  one is for, which statement cadence it reads, and an example output.
 - Pick your language under **Language guides**.
 - [API references](references.md) links the per-ecosystem reference
   docs; this site covers concepts and guides, not signatures.

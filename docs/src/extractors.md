@@ -1,0 +1,1366 @@
+# Extractors
+
+The library ships 32 pluggable extractors — *targets*. A session opens over a selection of them and the report carries exactly one fragment per target, keyed by name:
+
+```python
+from statementkit import Session
+with Session(["income", "trades"], tickers=["ABC"]) as s: ...
+# report: {"files": N, "targets": {"income": {...}, "trades": {...}}, "filter": {...}}
+```
+
+`target_names()` lists the registry. With a ticker selection the report also carries a `filter` fragment; the money with no ticker to be selected by is visible in `ticker-map`.
+
+**Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
+
+**Statement cadence** names the activity-statement files each extractor is designed to read: Daily, Monthly, Annual, a combination, or any cadence (one point per fed file).
+
+## Quick index
+
+| Target | Statements |
+|---|---|
+| [income](#income) | Monthly |
+| [dividends](#dividends) | Monthly |
+| [interest](#interest) | Daily+Monthly |
+| [idle-cash](#idle-cash) | Monthly |
+| [borrow-fees](#borrow-fees) | Monthly |
+| [financing-legs](#financing-legs) | Monthly |
+| [syep](#syep) | Annual |
+| [allocation](#allocation) | Daily+Monthly |
+| [weights](#weights) | Daily |
+| [leverage](#leverage) | Any cadence (one point per file) |
+| [fx-exposure](#fx-exposure) | Monthly |
+| [cash-coverage](#cash-coverage) | Monthly |
+| [symbol-pnl](#symbol-pnl) | Monthly |
+| [nav-series](#nav-series) | Any cadence |
+| [twr](#twr) | Any cadence (one point per file) |
+| [xirr](#xirr) | Any cadence (one point per file) |
+| [flow-timing](#flow-timing) | Monthly |
+| [risk-series](#risk-series) | Daily+Monthly |
+| [attribution](#attribution) | Any cadence |
+| [capital-base](#capital-base) | Monthly |
+| [realized-stlt](#realized-stlt) | Annual |
+| [subaccount-ledger](#subaccount-ledger) | Any cadence (one point per file) |
+| [subset-ledger](#subset-ledger) | Monthly |
+| [subset-calendar](#subset-calendar) | Daily |
+| [trades](#trades) | Monthly |
+| [wash-sales](#wash-sales) | Monthly |
+| [roll-yield](#roll-yield) | Monthly |
+| [basis-recon](#basis-recon) | Monthly |
+| [family-stated](#family-stated) | Monthly |
+| [family-detected](#family-detected) | Any cadence |
+| [ticker-map](#ticker-map) | Monthly |
+| [quality](#quality) | Monthly |
+
+## Income and financing
+
+### income
+
+Builds an income statement by posting at account-year grain from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, SYEP, insured deposit), trade commissions, and borrow-fee row counts. The accrual grain (Change in Dividend Accruals, Interest Accruals) is reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed.
+
+**Statements:** Monthly — Vector feeds the single monthly file income_m1.csv; postings roll up to account-year books.
+
+Example output:
+
+```json
+{
+  "account_years": [
+    {
+      "account": "UXXXXXXX",
+      "year": "2026",
+      "dividends": 60,
+      "credit_interest": 12,
+      "debit_interest": -30,
+      "borrow_fees": -4,
+      "syep": 14,
+      "insured_deposit": 7,
+      "borrow_fee_rows": 1,
+      "withholding": -4,
+      "commissions": -5
+    },
+    {
+      "account": "UYYYYYYY",
+      "year": "2025",
+      "dividends": 11,
+      "...": "..."
+    }
+  ],
+  "accruals": {
+    "dividend_gross": 100,
+    "dividend_tax": -10,
+    "dividend_net": 90,
+    "interest_accrued_paid": -1,
+    "interest_accrued_received": 2
+  }
+}
+```
+
+### dividends
+
+Dividend calendar and income run-rate: accruals keyed by Pay Date (cash view), posted Dividends joined back by pay date with unmatched postings counted only. Run-rate is net by pay month over trailing 12 months ÷ 12; forward is the same quarter last year, not the mean; IB's Gross Rate is quoted, never recomputed.
+
+**Statements:** Monthly — Vector from dividends_m1.csv; pay-month buckets and the trailing-12m window are monthly grain by construction.
+
+Example output:
+
+```json
+{
+  "calendar_view": "cash (pay date)",
+  "net_by_pay_month": [
+    {
+      "month": "2025-03",
+      "net": 400
+    },
+    {
+      "month": "2025-04",
+      "net": 400
+    },
+    "..."
+  ],
+  "trailing_12m": {
+    "months": 2,
+    "net": 3060,
+    "run_rate_monthly": 255
+  },
+  "forward_same_quarter_prior_year": {
+    "quarter": "Q2 2025",
+    "net": 400
+  },
+  "withholding": {
+    "present": "true",
+    "amount": -540
+  }
+}
+```
+
+### interest
+
+Splits interest paid vs received in USD from `Interest` rows, classified by amount sign (never by label — linked-account memos flip sign), converted at statement-date rates taken only from the fed files' Base Currency Exchange Rate tables. Rows are deduplicated across files by (currency, date, description, amount) because dailies and monthlies overlap, and the split is reconciled against the USD net anchor with the residual reported, not absorbed.
+
+**Statements:** Daily+Monthly — Vector feeds interest_d1.csv + interest_m1.csv; rows dedupe across the daily/monthly overlap (1 duplicate dropped).
+
+Example output:
+
+```json
+{
+  "rows": 8,
+  "rate_dates": 1,
+  "buckets": [
+    {
+      "bucket": "credit",
+      "currency_group": "base",
+      "rows": 3,
+      "usd_received": 170,
+      "usd_paid": 200
+    },
+    {
+      "bucket": "credit",
+      "currency_group": "forex",
+      "rows": 1,
+      "usd_received": 30.6,
+      "usd_paid": 0
+    },
+    "..."
+  ],
+  "usd_received": 200.6,
+  "usd_paid": 253.75,
+  "net": -53.15,
+  "nav_anchor": 61.9,
+  "residual": -115.05
+}
+```
+
+### idle-cash
+
+Answers what uninvested cash actually earns, kept in three honest views never averaged together: the sweep program's own posted rate per bank, the realized view (monthly Credit Interest postings divided by average Cash Report balance, annualized), and the accrual view (Interest Accruals accrued over cash). Cash segments (securities / futures / Paxos) are reported separately because they earn different rates.
+
+**Statements:** Monthly — Vector feeds monthly idle_cash_m1.csv + idle_cash_m2.csv; realized view is monthly postings over month-average cash.
+
+Example output:
+
+```json
+{
+  "sweep_posted_rate": {
+    "rows": 2,
+    "banks": [
+      "BARBUS",
+      "BEASUS"
+    ],
+    "min": 0.0338,
+    "median": 0.03865,
+    "max": 0.0435
+  },
+  "latest_segments": {
+    "cash_total": 1200000,
+    "securities": 1200000,
+    "futures": 0,
+    "paxos": 0
+  },
+  "months": [
+    {
+      "month": "2026-03",
+      "credit_interest": 4000,
+      "avg_cash": 1200000,
+      "annualized_yield": 0.039247,
+      "cash_basis": "month-end approx"
+    }
+  ],
+  "accrual_view": [
+    {
+      "month": "2026-03",
+      "accrued": 4000,
+      "annualized_yield": 0.040556,
+      "days": 30
+    }
+  ]
+}
+```
+
+### borrow-fees
+
+Fee economics for a short book from Borrow Fee Details: per-symbol fee/share-day and fee/%-of-value-day, kept as its own line because the statement's per-symbol P&L is gross of borrow cost. Block totals are tied against their detail sums and annual Interest postings as control totals; the two grains are never added together.
+
+**Statements:** Monthly — Vector = borrow_m1/borrow_m2 monthlies + borrow_a1 annual (partial extract controlled by Interest postings); fee detail lives at monthly and annual grains.
+
+Example output:
+
+```json
+{
+  "blocks": 3,
+  "block_control": {
+    "checked": 3,
+    "exact_ties": 3,
+    "mismatched": 0,
+    "worst_rel_diff": 0
+  },
+  "total": {
+    "fee": 23.7,
+    "symbol_days": 6,
+    "symbols": 4
+  },
+  "symbols": [
+    {
+      "symbol": "SHORT1",
+      "days": 3,
+      "peak_shares": 1200,
+      "fee": 22.2,
+      "fee_per_share_day": 0.006938,
+      "fee_pct_of_value_day": 0.000347
+    },
+    "..."
+  ]
+}
+```
+
+### financing-legs
+
+Buckets `Interest` rows by attributed account and description keyword (SYEP, credit, debit, other) over base-currency rows, showing that financing is stated on the funded leg — description decides the bucket, not sign. Members carrying no interest rows at all are flagged: a zero-funded sub trading on family margin books no funding cost, overstating its raw dollar ledger.
+
+**Statements:** Monthly — Vector feeds the two monthly files fin_m1.csv + fin_m2.csv.
+
+Example output:
+
+```json
+{
+  "legs": [
+    {
+      "account": "UXXXXXXX",
+      "buckets": [
+        {
+          "bucket": "syep",
+          "rows": 1,
+          "usd": 120
+        },
+        {
+          "bucket": "credit",
+          "rows": 1,
+          "usd": 500
+        },
+        {
+          "bucket": "debit",
+          "rows": 2,
+          "usd": -650
+        },
+        {
+          "bucket": "other",
+          "rows": 1,
+          "usd": -30
+        }
+      ],
+      "non_usd_rows": 1
+    }
+  ],
+  "members_without_interest": [
+    "UZZZZZZZ"
+  ]
+}
+```
+
+### syep
+
+Extracts the stock-yield-enhancement (share lending) ledger: per symbol and currency, Interest Paid to Customer + SYEP Fee Earned summed only under the labeled total_lending_income, plus loan collateral windows and a held-day-weighted annualized yield on collateral. The annual Interest section's SYEP bucket is compared as a control total only, never added to the detail rows.
+
+**Statements:** Annual — Module doc: annual files only; the fixture's Period is January 1 - December 31, 2026 (annual content).
+
+Example output:
+
+```json
+{
+  "present": "true",
+  "symbols": [
+    {
+      "symbol": "XYZ",
+      "currency": "USD",
+      "interest_paid": 328.77,
+      "fee_earned": 41.1,
+      "total_lending_income": 369.87,
+      "annualized_yield_on_collateral": 0.045001
+    }
+  ],
+  "loan_windows": [
+    {
+      "symbol": "XYZ",
+      "start": "2026-04-01",
+      "value_date": "2026-05-01",
+      "collateral": 100000,
+      "syep_rate_pct": "0.50",
+      "interest": 328.77,
+      "fee": 41.1
+    }
+  ],
+  "control": [
+    {
+      "currency": "USD",
+      "detail_cash_total": 369.87,
+      "interest_postings_total": 369.87,
+      "residual": 0
+    }
+  ]
+}
+```
+
+## Positions and allocation
+
+### allocation
+
+Reads the Net Asset Value table 1 as the allocation itself: Asset Class rows with Current Long/Short/Total and the Total row as denominator — zero derivation. Adds currency shares converted at the same file's Base Currency Exchange Rate and reports the latest snapshot per account ranked.
+
+**Statements:** Daily+Monthly — Vector built from alloc_m1.csv (monthly) + weight_d1/weight_d2 (dailies); the rate table for currency shares ships in the daily template, gaps noted outside dailies.
+
+Example output:
+
+```json
+{
+  "snapshots": [
+    {
+      "account": "UXXXXXXX",
+      "period_end": "2026-10-15",
+      "nav_total": 753631,
+      "classes": [
+        {
+          "class": "Cash",
+          "long": 663482,
+          "short": -20335,
+          "total": 643147,
+          "share": 0.853398
+        },
+        {
+          "class": "Stock",
+          "long": 113180,
+          "short": 0,
+          "total": 113180,
+          "share": 0.15018
+        },
+        "..."
+      ],
+      "currency_shares": [
+        {
+          "currency": "EUR",
+          "value_usd": 55000,
+          "share": 0.07298
+        },
+        "..."
+      ]
+    },
+    "..."
+  ],
+  "latest_by_account": [
+    {
+      "account": "UYYYYYYY",
+      "period_end": "2026-09-09",
+      "nav_total": 1000500,
+      "top_classes": [
+        {
+          "class": "Cash",
+          "share": 0.750125
+        },
+        "..."
+      ]
+    }
+  ]
+}
+```
+
+### weights
+
+Position weights on a calendar built from one Open Positions snapshot per file end date: a class stack read from NAV table 1 and a symbol stack converted at each file's Base Currency Exchange Rate as signed percent of NAV, option legs grouped into (root, expiry) units reporting net/gross premium weight. Futures stay an overlay sum, never a slice, with a per-file NAV closure check.
+
+**Statements:** Daily — Built as a calendar from daily snapshots; fixtures weight_d1/weight_d2 are single-day files (Sep 8 / Sep 9, 2026).
+
+Example output:
+
+```json
+{
+  "dated_snapshots": 2,
+  "snapshots": [
+    {
+      "date": "2026-09-08",
+      "nav_total": 985500,
+      "classes": [
+        {
+          "class": "Cash",
+          "current": 770000,
+          "weight": 0.781329
+        },
+        {
+          "class": "Stock",
+          "current": 235500,
+          "weight": 0.238965
+        },
+        {
+          "class": "Options",
+          "current": -20000,
+          "weight": -0.020294
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "EURX",
+          "category": "Stock",
+          "value_usd": 5500,
+          "weight": 0.005581
+        },
+        "..."
+      ],
+      "futures_overlay": {
+        "value_usd": -420000,
+        "weight": -0.42618
+      },
+      "closure": {
+        "pass": true,
+        "gap": 0
+      }
+    }
+  ]
+}
+```
+
+### leverage
+
+Computes gross (sum of absolute Value) and net exposure over NAV per snapshot file, converting positions at the same file's Base Currency Exchange Rate and including cash legs in both numerators as a labeled choice. Verifies Value == Close Price x Mult x Quantity per row; snapshots see overnight positions only and no margin data exists in statements.
+
+**Statements:** Any cadence (one point per file) — Per snapshot file with the same file's NAV as denominator; the vector pins a monthly (lev_m1.csv) and a daily (weight_d1.csv) side by side.
+
+Example output:
+
+```json
+{
+  "snapshots": [
+    {
+      "period_end": "2026-03-31",
+      "nav": 1000000,
+      "position_rows": 5,
+      "position_sum": 720500,
+      "position_abs": 840500,
+      "cash_total": 279500,
+      "cash_in_numerator": true,
+      "gross_over_nav": 1.12,
+      "net_over_nav": 1,
+      "check_pos_plus_cash_minus_nav": 0
+    },
+    {
+      "period_end": "2026-09-08",
+      "nav": 985500,
+      "gross_over_nav": 0.776763,
+      "net_over_nav": -0.207509,
+      "...": "..."
+    }
+  ]
+}
+```
+
+### fx-exposure
+
+Shows how much of the account is not base currency: per snapshot, signed net and gross (sum of absolute) exposure from Forex Balances (already USD, never re-converted) plus non-base positions and per-currency cash at the statement's own rate, over that snapshot's NAV. Shorts are signed, so net shows the offset and gross the size.
+
+**Statements:** Monthly — Vector feeds the monthly file fx_exposure_m1.csv; rate rows must live in the same file — no rate = counted out, never interpolated.
+
+Example output:
+
+```json
+{
+  "snapshots": 1,
+  "months": [
+    {
+      "month": "2026-03",
+      "days": 1,
+      "net_over_nav_avg": 0.165,
+      "gross_over_nav_avg": 0.255,
+      "gross_over_nav_max": 0.255,
+      "top_currencies": [
+        {
+          "currency": "GBP",
+          "net_over_nav_avg": 0.12
+        },
+        {
+          "currency": "HKD",
+          "net_over_nav_avg": 0.09
+        },
+        {
+          "currency": "JPY",
+          "net_over_nav_avg": -0.045
+        }
+      ]
+    }
+  ],
+  "other_fx_translations": 250
+}
+```
+
+### cash-coverage
+
+Liquidity from the cash book, not a ledger residual: per-file base-currency Total Cash from Cash Report over that file's NAV Total, with already-USD Forex Balances summed as context. Stops at cash coverage — no margin requirement is disclosed, so no buying power is derivable.
+
+**Statements:** Monthly — One coverage point per file; vector uses cash_m1/cash_m2 monthlies (cash_m2 has no Total Cash row -> null, counted).
+
+Example output:
+
+```json
+{
+  "periods": [
+    {
+      "period_end": "2026-01-31",
+      "cash_base": 250000,
+      "nav_total": 1000000,
+      "coverage": 0.25,
+      "forex_balances_usd": 110000
+    },
+    {
+      "period_end": "2026-02-28",
+      "cash_base": null,
+      "nav_total": 1000000,
+      "coverage": null
+    }
+  ]
+}
+```
+
+### symbol-pnl
+
+Per-symbol all-in P&L on the latest snapshot view: Realized Total from the newest Realized & Unrealized Performance Summary plus the change in Unrealized Total against the prior period-end snapshot, plus dividends, minus borrow fee. Only the all_in column is additive-safe, since delta_unrealized spans opens/closes and price drift.
+
+**Statements:** Monthly — Vector runs on two month-end snapshots (symbol_pnl_m1a/m1b, Sep and Oct); the delta needs consecutive period-end summaries.
+
+Example output:
+
+```json
+{
+  "snapshots": 2,
+  "symbols": [
+    {
+      "symbol": "FOO",
+      "realized": 4000,
+      "delta_unrealized": 700,
+      "dividends": 900,
+      "borrow_fee": 0,
+      "all_in": 5600
+    },
+    "..."
+  ],
+  "total": {
+    "symbol": "TOTAL",
+    "realized": 4000,
+    "delta_unrealized": -2276,
+    "dividends": 900,
+    "borrow_fee": -36,
+    "all_in": 2588
+  }
+}
+```
+
+## Performance and returns
+
+### nav-series
+
+The NAV chain, one record per statement block from the `Change in Combined NAV` EAV: starting/ending value, each change component, all-in P&L (Ending - Starting - Deposits & Withdrawals) and the block's self-reconciliation. An absent component is reported null and counted as 0 in the identity, so it is never mistaken for a printed zero.
+
+**Statements:** Any cadence — One record per fed file, day or range grain: the vector holds a day record (Sep 8) and a month-range record fed from daily_sample.csv + monthly_sample.csv.
+
+Example output:
+
+```json
+{
+  "records": [
+    {
+      "period": "September 8, 2026",
+      "period_from": "2026-09-08",
+      "period_to": "2026-09-08",
+      "grain": "day",
+      "starting_value": 6540000,
+      "ending_value": 6552100,
+      "day_pnl": 12100,
+      "components": {
+        "Mark-to-Market": 12100,
+        "Interest": 100,
+        "Dividends": 0,
+        "Commissions": -50,
+        "Withholding Tax": null,
+        "Deposits & Withdrawals": 0
+      },
+      "identity_exact": true
+    },
+    "..."
+  ]
+}
+```
+
+### twr
+
+IB's own time-weighted return per statement period, read from NAV table 2's Time Weighted Rate of Return column where present and from the NAV chain (End - Start - Deposits & Withdrawals) / Start as fallback. Periods chain multiplicatively into cumulative and annualized figures; the TWR column is never averaged.
+
+**Statements:** Any cadence (one point per file) — Every file can carry two Net Asset Value tables; expected records mix a day period with monthly periods, chained multiplicatively.
+
+Example output:
+
+```json
+{
+  "records": [
+    {
+      "period": "September 8, 2026",
+      "grain": "day",
+      "prior_total": 6540000,
+      "current_total": 6552100,
+      "twr_stated": 0.0019,
+      "fallback": 0.00185,
+      "source": "table2"
+    },
+    "..."
+  ],
+  "chain": {
+    "periods": 3,
+    "from": "2026-09-01",
+    "to": "2026-10-31",
+    "years": 0.164271,
+    "cumulative_return": -0.015293,
+    "annualized": -0.089549
+  }
+}
+```
+
+### xirr
+
+Money-weighted return per statement period, which IB does not publish: solves prior x (1+r) + sum of flow_i x (1+r)^e_i = current by bisection over dated Deposits & Withdrawals rows (or the net D&W key as one midpoint flow), annualized to (1+r)^(365/D)-1, alongside period P&L over start, end, and days-weighted denominators. Dividends and interest are not flows.
+
+**Statements:** Any cadence (one point per file) — Solves one record per file's period; fixtures span monthly and annual grain (monthly_sample.csv, xirr_annual.csv).
+
+Example output:
+
+```json
+{
+  "records": [
+    {
+      "period": "September 1, 2026 - September 30, 2026",
+      "prior_total": 6400000,
+      "current_total": 6552100,
+      "flows_net": -50000,
+      "flow_source": "net-key",
+      "flows": [
+        {
+          "date": "2026-09-16",
+          "amount": -50000
+        },
+        "..."
+      ],
+      "pnl": 202100,
+      "xirr_period": 0.031697,
+      "xirr_annualized": 0.481445,
+      "twr_style": 0.031578,
+      "roi_style": 0.030845,
+      "roai_style": 0.031698
+    },
+    "..."
+  ]
+}
+```
+
+### flow-timing
+
+Measures whether the owner's own deposits and withdrawals helped or hurt: the behavior gap XIRR − chained TWR over the period-grain NAV curve built from each file's Change in NAV block, plus an event study classifying every non-zero-flow period as bought/sold strength or weakness against surrounding NAV drift.
+
+**Statements:** Monthly — Vector feeds four monthly files flow_m1.csv–flow_m4.csv; the EAV NAV block gives one number per period (month).
+
+Example output:
+
+```json
+{
+  "window": {
+    "from": "2025-12-01",
+    "to": "2026-03-31",
+    "periods": 4
+  },
+  "twr": {
+    "total": -0.0408,
+    "annualized": -0.119081
+  },
+  "mwr_xirr_annualized": 0.504705,
+  "behavior_gap_pp_yr": 0.623786,
+  "flow_periods": 2,
+  "events": [
+    {
+      "period_from": "2026-01-01",
+      "flow_usd": 300000,
+      "prior_drift": 0.09,
+      "class": "bought-strength"
+    },
+    "..."
+  ],
+  "dated_flows": [
+    {
+      "date": "2026-01-05",
+      "amount_usd": 300000
+    },
+    "..."
+  ]
+}
+```
+
+### risk-series
+
+Equity curve per grain with annualized volatility and drawdown: one de-flowed point per statement file (equity = Ending Value - Deposits & Withdrawals). Day and range grains never mix; volatility is sample stdev of simple returns x sqrt(252) on dailies, mean-calendar-spacing otherwise; drawdown tracks peak, trough and first recovery.
+
+**Statements:** Daily+Monthly — Daily grain for the sqrt(252) volatility (risk_d1-d4); range grain gives a calendar-spaced curve (2 points fall below the stdev floor -> null).
+
+Example output:
+
+```json
+{
+  "series": [
+    {
+      "grain": "day",
+      "points": 4,
+      "from": "2026-01-05",
+      "to": "2026-01-08",
+      "equity": [
+        {
+          "date": "2026-01-05",
+          "equity": 1000000
+        },
+        {
+          "date": "2026-01-06",
+          "equity": 900000
+        },
+        "..."
+      ],
+      "volatility_annualized": 1.329507,
+      "max_drawdown": -0.1,
+      "peak_date": "2026-01-05",
+      "trough_date": "2026-01-06",
+      "recovery_date": null
+    },
+    "..."
+  ],
+  "notes": [
+    "volatility and drawdown are f64 ratios rounded to 6 decimals"
+  ]
+}
+```
+
+### attribution
+
+Maps the Change in Combined NAV EAV keys of each statement block into buckets — income, fees, tax, fx, flows, mtm — and reports the residual of IB's own ledger identity (Ending minus Starting minus bucketed keys), structurally 0 in well-formed blocks.
+
+**Statements:** Any cadence — One record per fed file, day or range grain: vector feeds daily_sample (grain "day") + monthly_sample (grain "range").
+
+Example output:
+
+```json
+{
+  "records": [
+    {
+      "period": "September 8, 2026",
+      "grain": "day",
+      "buckets": {
+        "income": 75,
+        "fees": -50,
+        "tax": null,
+        "fx": -25,
+        "flows": 0,
+        "mtm": 12100
+      },
+      "residual": 0
+    },
+    {
+      "period": "September 1, 2026 - September 30, 2026",
+      "grain": "range",
+      "buckets": {
+        "income": 6400,
+        "fees": -3000,
+        "tax": -200,
+        "fx": -300,
+        "flows": -50000,
+        "mtm": 199200
+      },
+      "residual": 0
+    },
+    "..."
+  ]
+}
+```
+
+### capital-base
+
+Expresses the per-leg dollar ledger (trades realized + commission, dividends, interest, borrow fees) as percent levels against declared capital K: notional (100k/500k/2M), family-nav (time-average of file Ending Values), or vol-target. K is constant, never compounded; Sharpe, Recovery and PF are identical across bases — the level is the convention, the ratios are the fact.
+
+**Statements:** Monthly — Vector uses cap_m1..cap_m3 monthlies; the family-nav base K needs multiple monthly Ending Values (min/max disclosed).
+
+Example output:
+
+```json
+{
+  "legs": [
+    {
+      "account": "UXXXXXXX",
+      "ratios": {
+        "sharpe_annualized": -1.448286,
+        "max_drawdown": -2010,
+        "recovery": -0.154229,
+        "profit_factor": 0.845771
+      },
+      "bases": [
+        {
+          "kind": "notional",
+          "k": 100000,
+          "ann_return": -0.377425,
+          "ann_vol": 0.260601,
+          "cum_pct": -0.0031
+        },
+        {
+          "kind": "family-nav",
+          "k": 1000000,
+          "ann_return": -0.037742,
+          "ann_vol": 0.02606,
+          "cum_pct": -0.00031,
+          "nav_min": 900000,
+          "nav_max": 1100000
+        },
+        "..."
+      ]
+    }
+  ],
+  "vol_target": 0.15
+}
+```
+
+### realized-stlt
+
+Short-term vs long-term realized (and unrealized), IB's shipped answer: the `Realized & Unrealized Performance Summary` S/T and L/T columns summed per file's account-year, embedded Total row excluded. The holding-period grain is IB's own — lot granularity is not in the file, so it must never be rebuilt from Trades dates.
+
+**Statements:** Annual — Sums per file's account-year; the fixture's Period is the full year Jan 1 - Dec 31, 2026 (annual content).
+
+Example output:
+
+```json
+{
+  "account_years": [
+    {
+      "account": "UXXXXXXX",
+      "year": "2026",
+      "st_profit": 12100,
+      "st_loss": -3000,
+      "lt_profit": 40200,
+      "lt_loss": -50,
+      "realized_total": 49250,
+      "unreal_st_profit": 500,
+      "unreal_st_loss": -100,
+      "unreal_lt_profit": 10,
+      "unreal_lt_loss": -5,
+      "symbol_rows": 2
+    }
+  ]
+}
+```
+
+### subaccount-ledger
+
+Dollars per attributed account, before any convention: per leg per file period, sums Account-tagged USD rows (Trades Realized P/L + Comm/Fee, Dividends, Interest, Borrow Fee), dropping non-USD rows; files sharing a (leg, period) key overwrite. Adds the capital-free metrics (dollar MaxDD, Sharpe, Recovery, PF) — realized + carry only, since open marks carry no Account.
+
+**Statements:** Any cadence (one point per file) — Keys the ledger on the file's own Period: each fixture (ledger_m1-m3, single-day Periods Sep 1/2/3) contributes one point per leg.
+
+Example output:
+
+```json
+{
+  "legs": [
+    {
+      "account": "UXXXXXXX",
+      "series": [
+        {
+          "period_from": "2026-09-01",
+          "period_to": "2026-09-01",
+          "pnl": 1100
+        },
+        {
+          "period_from": "2026-09-02",
+          "period_to": "2026-09-02",
+          "pnl": -2010
+        },
+        {
+          "period_from": "2026-09-03",
+          "period_to": "2026-09-03",
+          "pnl": 600
+        }
+      ],
+      "metrics": {
+        "pnl": -310,
+        "max_drawdown": -2010,
+        "sharpe_annualized": -1.448286,
+        "recovery": -0.154229,
+        "profit_factor": 0.845771,
+        "periods": 3
+      },
+      "excluded_rows": [
+        {
+          "reason": "Interest: non-USD",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "account": "UYYYYYYY",
+      "series": [
+        {
+          "period_from": "2026-09-02",
+          "period_to": "2026-09-02",
+          "pnl": 495
+        }
+      ],
+      "metrics": {
+        "pnl": 495,
+        "max_drawdown": 0,
+        "sharpe_annualized": null,
+        "recovery": null,
+        "profit_factor": null,
+        "periods": 1
+      },
+      "excluded_rows": []
+    }
+  ]
+}
+```
+
+### subset-ledger
+
+The dollar ledger with the root taking the account's place: per selected root, USD rows for Trades Realized P/L + Comm/Fee, Dividends postings and Borrow Fees, booked by the file's Period, with the K-invariant metric set. No subset NAV exists, so nothing divides by capital — no percent-return, no subset TWR, no percent-drawdown, only levels against a declared K.
+
+**Statements:** Monthly — Fixtures sel_m1/sel_m2 are monthly Periods (Jan and Feb 2026); the vector's subset_periods are month ranges.
+
+Example output:
+
+```json
+{
+  "roots": [
+    {
+      "root": "ABC",
+      "realized": -100,
+      "commissions": -5,
+      "dividends": 50,
+      "borrow_fee": -4,
+      "total": -59,
+      "metrics": {
+        "pnl": -59,
+        "max_drawdown": -202,
+        "sharpe_annualized": -0.587012,
+        "recovery": -0.292079,
+        "profit_factor": 0.707921,
+        "periods": 2
+      }
+    },
+    {
+      "root": "MNE",
+      "realized": 800,
+      "commissions": -6,
+      "dividends": 0,
+      "borrow_fee": 0,
+      "total": 794,
+      "metrics": {
+        "pnl": 794,
+        "max_drawdown": 0,
+        "sharpe_annualized": 13.627142,
+        "recovery": null,
+        "profit_factor": null,
+        "periods": 2
+      }
+    }
+  ],
+  "subset_periods": [
+    {
+      "period_from": "2026-01-01",
+      "period_to": "2026-01-31",
+      "total": 640
+    },
+    {
+      "period_from": "2026-02-01",
+      "period_to": "2026-02-28",
+      "total": 95
+    }
+  ],
+  "grand_total": 735,
+  "non_usd_rows": 2
+}
+```
+
+### subset-calendar
+
+The selection day by day and what is still open: a trades-only calendar grain (realized + commissions of the roots per booking day, rolled to ISO weeks, K-invariant stats on the daily series) plus a marks grain (Value on the last day the roots appear in Open Positions, converted at that file's rate and weighed against its NAV). The calendar level answers "how much settled that day", not P&L.
+
+**Statements:** Daily — The calendar grain is the dailies template (no Dividends/Borrow sections), annualized x sqrt(252); fixtures subc_m1-m3 carry single-day Periods Oct 13-15, marks day_used 2026-10-15.
+
+Example output:
+
+```json
+{
+  "calendar": {
+    "days_with_money": 2,
+    "total": -104,
+    "weeks": [
+      {
+        "week_of": "2026-10-12",
+        "total": -104,
+        "days_with_money": 2
+      }
+    ],
+    "stats": {
+      "pnl": -104,
+      "max_drawdown": -202,
+      "sharpe_annualized": -5.503163,
+      "recovery": -0.514851,
+      "profit_factor": 0.485149,
+      "days": 2
+    }
+  },
+  "marks": {
+    "day_used": "2026-10-15",
+    "roots": [
+      {
+        "root": "XYZ",
+        "legs": 1,
+        "mark_usd": 2500,
+        "pct_of_nav": 0.0025
+      }
+    ],
+    "total": 2500,
+    "nav": 1000000
+  },
+  "non_usd_rows": 1
+}
+```
+
+## Trading structure
+
+### trades
+
+Execution structure from the repeating Trades blocks (read via column aliases so no asset-category variant is dropped): fills deduplicated across overlapping files, FIFO-matched into trades for hold-duration percentiles and hour histograms, with Realized P/L summed over close rows only. A close with no open lot is left-censored — hold unknown, P&L still counted.
+
+**Statements:** Monthly — Fixture trades_m1.csv (September monthly); dedups rows across overlapping files and reads daily and annual block variants (annuals drop the Account column).
+
+Example output:
+
+```json
+{
+  "blocks": 4,
+  "fills": 12,
+  "marker_closes": 1,
+  "closes_matched": 4,
+  "closes_censored": 1,
+  "hold_seconds": {
+    "p25": 1800,
+    "p50": 14400,
+    "p75": 54300,
+    "p90": 974400,
+    "same_day_share": 0.5
+  },
+  "realized_pnl": {
+    "close_rows": 4,
+    "total": -1185,
+    "identity_ok": 4,
+    "identity_bad": 0,
+    "open_rows_with_pnl": 1
+  }
+}
+```
+
+### wash-sales
+
+Probable wash-sale disallowed-loss flags: close rows with negative Realized P/L are matched against same-symbol buys within plus/minus 30 calendar days (greedy in date order), flagged as |loss| x matched / closed per symbol. The total is an upper bound on probable disallowed loss, never "your wash sales" — authoritative amounts live on the 1099/1042-S.
+
+**Statements:** Monthly — Fixture wash_m1.csv (Period Jan 1 - Jun 30 2026); matching needs dated Trades rows within a 30-day window of each loss close.
+
+Example output:
+
+```json
+{
+  "symbols_flagged": 2,
+  "loss_symbols": 3,
+  "symbols": [
+    {
+      "symbol": "WSA",
+      "loss": 1200,
+      "flagged": 1200,
+      "share": 1
+    },
+    "..."
+  ],
+  "totals": {
+    "loss": 2700,
+    "flagged_upper_bound": 1600
+  }
+}
+```
+
+### roll-yield
+
+What staying in futures costs: rolls are inferred (no roll label exists) by pairing a close in contract M with the earliest opposite open in the next month of the same root within 5 days at equal-or-greater quantity. Reports roll cost = plus/minus delta-price x multiplier x matched quantity, the basis gap annualized by contract separation, and cost as a share of that file's NAV.
+
+**Statements:** Monthly — Single fixture roll_m1.csv (Period June 1-30, 2026); roll pairing happens within the file's fills (Jun 10 and Jun 15 flat dates).
+
+Example output:
+
+```json
+{
+  "rolls": [
+    {
+      "flat_date": "2026-06-10",
+      "closing_fill": "CLU6",
+      "next_contract": "CLV6",
+      "close_price": 70,
+      "open_price": 69,
+      "quantity": 2,
+      "multiplier": 1000,
+      "roll_cost": 2000,
+      "gap_pct": -0.014286,
+      "gap_annualized": -0.171429,
+      "cost_pct_of_nav": 0.01
+    },
+    {
+      "flat_date": "2026-06-15",
+      "closing_fill": "MESU6",
+      "next_contract": "MESV6",
+      "close_price": 4800,
+      "open_price": 4850,
+      "quantity": 5,
+      "multiplier": 5,
+      "roll_cost": 1250,
+      "gap_pct": 0.010417,
+      "gap_annualized": 0.125,
+      "cost_pct_of_nav": 0.00625
+    }
+  ],
+  "unmatched_closes": 1,
+  "total_roll_cost": 3250
+}
+```
+
+### basis-recon
+
+Compares the in-window quantity-weighted average buy fill against IB's own WAC cost price (Open Positions Cost Price) per symbol and reports the relative difference. Deltas are labeled "vs IB average basis", never ground truth, since a fills-only reconstruction is left-censored by pre-window opens, transfers and corporate actions.
+
+**Statements:** Monthly — Vector built from basis_m1.csv; IB cost price is the symbol's latest Open Positions snapshot by period end.
+
+Example output:
+
+```json
+{
+  "compared": 2,
+  "symbols": [
+    {
+      "symbol": "BBB",
+      "ib_cost_price": 12,
+      "in_window_avg_fill": 10,
+      "rel_diff_vs_ib": 0.166667
+    },
+    {
+      "symbol": "AAA",
+      "ib_cost_price": 11,
+      "in_window_avg_fill": 11,
+      "rel_diff_vs_ib": 0
+    }
+  ]
+}
+```
+
+## Family and corpus metadata
+
+### family-stated
+
+Reports the family exactly as the statements state it: the stated Account, Account Type, Account Capabilities and Accounts Included members, plus row counts of `Account`-tagged activity sections per named account and where family-only blocks (Net Asset Value, Change in Combined NAV, the TWR cell) appear. No derivation — it is the ground map of which numbers carry an Account column and which exist only at family level.
+
+**Statements:** Monthly — Vector feeds the two consolidated monthlies family_m1.csv + family_m2.csv; row counts sum every fed file.
+
+Example output:
+
+```json
+{
+  "families": [
+    {
+      "account": "UXXXXXXX",
+      "marker": "(Custom Consolidated)",
+      "account_type": "Institution Client",
+      "capabilities": "Portfolio Margin",
+      "members": [
+        "UZZZZZZZ"
+      ],
+      "files": 1,
+      "nav_files": 1,
+      "combined_nav_files": 1,
+      "twr_cells": 1,
+      "tagged_rows": [
+        {
+          "section": "Trades",
+          "rows": 2
+        },
+        "..."
+      ],
+      "member_named_rows": 1
+    },
+    "..."
+  ],
+  "sections_scanned": 13,
+  "margin_like_sections": []
+}
+```
+
+### family-detected
+
+Answers "is this a family statement" with five string-level signals per file, no interpretation: combined marker, Accounts Included leg count, Master Name/Account Type hierarchy, the raw Header-row Change in Combined NAV vs Change in NAV twin, and an Account column on activity sections — plus member_rows and a classified combine_reason.
+
+**Statements:** Any cadence — Signals are per fed file and cadence-free; vector uses family_m1..family_m3, one detection each.
+
+Example output:
+
+```json
+{
+  "detections": [
+    {
+      "account": "UXXXXXXX",
+      "combined_marker": true,
+      "legs": 2,
+      "master_name": true,
+      "account_type": "Institution Client",
+      "nav_twin": "twin",
+      "account_column_sections": 3,
+      "member_rows": 1,
+      "combine_reason": "securities + digital-asset accounts"
+    },
+    {
+      "account": "UYYYYYYY",
+      "combined_marker": false,
+      "legs": 1,
+      "nav_twin": "no-nav-tag",
+      "member_rows": 0
+    },
+    "..."
+  ],
+  "corpus": {
+    "files_scanned": 3,
+    "combined_marker_files": 1,
+    "nav_twin_files": 1,
+    "member_rows_total": 1
+  }
+}
+```
+
+### ticker-map
+
+Reports which statement sections a ticker selection can see (Symbol column vs TICKER(USCUSIP...) description prefix, with per-section row and coverage counts) and which money sections — financing, withholding, deposits, all NAV/TWR — carry no ticker at all. Ships the Financial Instrument Information vocabulary size, since a typed selection matching zero entries is indistinguishable from a typo.
+
+**Statements:** Monthly — Single monthly fixture ticker_m1.csv; a dailies template carries no Dividends or Borrow Fee Details, so a daily-grain map is trades-only by construction.
+
+Example output:
+
+```json
+{
+  "sections": {
+    "Trades": {
+      "carrier": "symbol-column",
+      "rows": 3,
+      "with_ticker": 3
+    },
+    "Dividends": {
+      "carrier": "description-prefix",
+      "rows": 2,
+      "with_ticker": 1
+    },
+    "Borrow Fee Details": {
+      "carrier": "symbol-column",
+      "rows": 2,
+      "with_ticker": 1
+    },
+    "Deposits & Withdrawals": {
+      "carrier": "none",
+      "rows": 1,
+      "with_ticker": 0
+    }
+  },
+  "vocabulary_symbols": 3
+}
+```
+
+### quality
+
+Data-quality notes as first-class output: runs the corpus's own documented identities per file — NAV P&L identity, position Value = Close x Mult x Qty, Unrealized P/L = Value - Cost Basis, close-row Realized identity as a rate — and reports pass/fail counts beside the figures they discipline. A figure without its check is a clean-looking lie.
+
+**Statements:** Monthly — Single fixture quality_m1.csv (Period March 1-31, 2026); checks run per fed file.
+
+Example output:
+
+```json
+{
+  "checks": [
+    {
+      "check": "nav_pnl_identity",
+      "ok": 1,
+      "bad": 0
+    },
+    {
+      "check": "position_value_identity",
+      "ok": 3,
+      "bad": 1
+    },
+    {
+      "check": "unrealized_identity",
+      "ok": 3,
+      "bad": 1
+    },
+    {
+      "check": "close_identity_rate",
+      "ok": 1,
+      "bad": 1
+    }
+  ],
+  "shares": {
+    "sign_mismatches": 0,
+    "open_rows_with_realized": {
+      "rows": 2,
+      "artifacts": 1,
+      "share": 0.5
+    }
+  },
+  "borrow_detail_rows_by_file": [
+    {
+      "file_seq": 1,
+      "rows": 2
+    }
+  ]
+}
+```
+
+Every target is pinned by its vector and runs in every binding suite — see [Test vectors](vectors.md). Selection mechanics: [C ABI](abi.md#streaming-session).
