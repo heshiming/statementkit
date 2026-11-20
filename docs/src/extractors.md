@@ -354,7 +354,7 @@ Example output:
     {
       "account": "UXXXXXXX",
       "period_end": "2026-10-15",
-      "nav_total": 753631,
+      "nav": 753631,
       "classes": [
         {
           "class": "Cash",
@@ -387,7 +387,7 @@ Example output:
     {
       "account": "UYYYYYYY",
       "period_end": "2026-09-09",
-      "nav_total": 1000500,
+      "nav": 1000500,
       "top_classes": [
         {
           "class": "Cash",
@@ -414,7 +414,7 @@ Example output:
   "snapshots": [
     {
       "date": "2026-09-08",
-      "nav_total": 985500,
+      "nav": 985500,
       "classes": [
         {
           "class": "Cash",
@@ -540,14 +540,14 @@ Example output:
     {
       "period_end": "2026-01-31",
       "cash_base": 250000,
-      "nav_total": 1000000,
+      "nav": 1000000,
       "coverage": 0.25,
       "forex_balances_usd": 110000
     },
     {
       "period_end": "2026-02-28",
       "cash_base": null,
-      "nav_total": 1000000,
+      "nav": 1000000,
       "coverage": null
     }
   ]

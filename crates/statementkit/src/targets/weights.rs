@@ -253,7 +253,7 @@ impl Target for Weights {
             }
             out.push(Value::Obj(vec![
                 ("date".to_string(), Value::Str(date)),
-                ("nav_total".to_string(), Value::num(&total)),
+                ("nav".to_string(), Value::num(&total)),
                 ("classes".to_string(), Value::Arr(classes)),
                 ("symbols".to_string(), Value::Arr(sym_list)),
                 ("plain_rows".to_string(), Value::Num(plain.to_string())),

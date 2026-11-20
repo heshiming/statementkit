@@ -21,7 +21,7 @@ fn fixture(name: &str) -> Vec<u8> {
 #[test]
 fn nav_table1_is_the_allocation_with_long_short() {
     let report = report_csvs(&[&fixture("alloc_m1.csv")], 7);
-    assert!(report.contains("\"nav_total\":753631"), "{report}");
+    assert!(report.contains("\"nav\":753631"), "{report}");
     // 643147/753631 = 0.853398; 113180/753631 = 0.15018
     assert!(
         report.contains(

@@ -22,7 +22,7 @@ fn fixture(name: &str) -> Vec<u8> {
 fn class_stack_signed_weights_with_fx_conversion() {
     let report = report_csvs(&[&fixture("weight_d1.csv")], 9);
     assert!(report.contains("\"date\":\"2026-09-08\""), "{report}");
-    assert!(report.contains("\"nav_total\":985500"), "{report}");
+    assert!(report.contains("\"nav\":985500"), "{report}");
     // 770000/985500, 235500/985500, -20000/985500
     assert!(report.contains("\"weight\":0.781329"), "{report}");
     assert!(report.contains("\"weight\":0.238965"), "{report}");

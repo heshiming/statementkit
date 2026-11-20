@@ -135,7 +135,7 @@ impl Target for CashCoverage {
                     },
                 ),
                 (
-                    "nav_total".to_string(),
+                    "nav".to_string(),
                     match f.nav {
                         Some(n) => Value::num(&n),
                         None => Value::Null,

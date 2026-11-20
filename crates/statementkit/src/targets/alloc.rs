@@ -236,7 +236,7 @@ impl Target for Allocation {
                             None => Value::Null,
                         },
                     ),
-                    ("nav_total".to_string(), Value::num(&total)),
+                    ("nav".to_string(), Value::num(&total)),
                     ("classes".to_string(), Value::Arr(class_list)),
                     ("currency_shares".to_string(), Value::Arr(ccy_list)),
                 ]));
@@ -277,7 +277,7 @@ impl Target for Allocation {
                 Value::Obj(vec![
                     ("account".to_string(), Value::Str(acct.clone())),
                     ("period_end".to_string(), Value::Str(end.clone())),
-                    ("nav_total".to_string(), Value::num(total)),
+                    ("nav".to_string(), Value::num(total)),
                     ("top_classes".to_string(), Value::Arr(top)),
                 ])
             })
