@@ -60,3 +60,68 @@ html.coal .hljs {
 html.coal main :not(pre) > code, html.coal main :not(pre) > code.hljs {
   background:#2a2a27; color:#c6ccc4; border:1px solid #3d3d38; border-radius:4px;
 }
+html.coal .sidebar-scrollbox .on-this-page { border-left-color:#3f3f3a; }
+html.coal .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-item > span > a { opacity:1; }
+
+/* ---- sidebar navigation tree ----
+   chapters: ledger rules instead of mdBook's chunky rows;
+   current-page heading tree (.on-this-page) demoted to labeled levels */
+.sidebar-scrollbox { padding-top:6px; scrollbar-width:thin; scrollbar-color:var(--sidebar-spacer) transparent; }
+.sidebar .sidebar-scrollbox ol.chapter > li.chapter-item { margin-block:0; }
+.sidebar-scrollbox li.chapter-item > span > a,
+.sidebar-scrollbox li.chapter-item > a {
+  display:block; padding:4px 12px 4px 13px; line-height:1.45;
+  border-left:2px solid transparent; color:var(--sidebar-fg);
+}
+.sidebar-scrollbox li.chapter-item > span > a:hover {
+  background:color-mix(in srgb, var(--sidebar-spacer) 55%, transparent);
+  color:var(--sidebar-active);
+}
+.sidebar-scrollbox li.chapter-item a.active {
+  border-left-color:var(--sidebar-active);
+  color:var(--sidebar-fg); font-weight:600; background:transparent;
+}
+/* chapter numbers de-emphasized */
+.sidebar-scrollbox li.chapter-item a strong,
+.sidebar-scrollbox li.chapter-item a.active strong {
+  color:var(--sidebar-non-existant); font-weight:400;
+}
+
+/* "# Group" headers in SUMMARY */
+.sidebar-scrollbox li.part-title {
+  margin:1.3em 0 .3em; padding-left:15px; font-size:.74em; font-weight:700;
+  text-transform:uppercase; letter-spacing:.08em; color:var(--sidebar-non-existant);
+}
+
+/* current-page heading tree: indent on a hairline stem */
+.sidebar-scrollbox .on-this-page {
+  margin:0.55em 0 0.4em 15px; padding-left:11px;
+  border-left:1px solid #c2bfb0;
+}
+/* h2 rows act as group labels */
+.sidebar-scrollbox .on-this-page > ol > li.header-item { margin-top:.65em; }
+.sidebar .sidebar-scrollbox .on-this-page ol ol { padding-left:12px; margin-block:0; }
+.sidebar-scrollbox .on-this-page > ol > li.header-item > span > a {
+  font-size:.76em; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+  color:var(--sidebar-non-existant); line-height:1.4;
+}
+.sidebar-scrollbox .on-this-page > ol > li.header-item > span > a:hover { color:var(--sidebar-active); }
+/* h3 rows are the dense target list (explicit 2-level chain:
+   the top-level ol also carries .section) */
+.sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-item > span > a {
+  font-size:.88em; font-weight:400; text-transform:none; letter-spacing:0;
+  color:var(--sidebar-fg); opacity:.9;
+  line-height:1.35; padding:1px 0;
+}
+.sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-item > span > a:hover {
+  opacity:1; color:var(--sidebar-active);
+}
+/* childless h2 sections (e.g. Quick index) are entries, not labels */
+.sidebar-scrollbox .on-this-page > ol > li.header-item:not(:has(ol)) > span > a {
+  font-size:.88em; font-weight:400; text-transform:none; letter-spacing:0;
+  color:var(--sidebar-fg); opacity:.9;
+}
+/* active anchor when mdBook tracks it */
+.sidebar-scrollbox .on-this-page a.active {
+  color:var(--sidebar-active); font-weight:600; opacity:1;
+}
