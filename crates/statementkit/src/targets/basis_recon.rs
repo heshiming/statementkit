@@ -151,13 +151,13 @@ impl Target for BasisRecon {
             .map(|(symbol, ib, avg, rel)| {
                 Value::Obj(vec![
                     ("symbol".to_string(), Value::Str(symbol.clone())),
-                    ("ib_cost_price".to_string(), Value::num(ib)),
+                    ("statement_cost_price".to_string(), Value::num(ib)),
                     (
                         "in_window_avg_fill".to_string(),
                         Value::Num(json::ratio_text(*avg)),
                     ),
                     (
-                        "rel_diff_vs_ib".to_string(),
+                        "rel_diff_vs_statement".to_string(),
                         Value::Num(json::ratio_text(*rel)),
                     ),
                 ])
@@ -166,7 +166,7 @@ impl Target for BasisRecon {
         let no_position =
             self.buys.len() - rows.iter().filter(|r| self.ib.contains_key(&r.0)).count();
         let mut notes = vec![
-            Value::Str("IB Cost Price (WAC) is the ground truth; reconstructions report deltas vs IB, never as truth".to_string()),
+            Value::Str("Statement cost price (WAC) is the ground truth; reconstructions report deltas vs the statement, never as truth".to_string()),
             Value::Str("in-window avg fill is quantity-weighted over buy fills with Trade Price; sells excluded".to_string()),
             Value::Str("left-censored by construction: opens before the window, Xfer Price transfers and corporate-action basis are invisible to fills".to_string()),
         ];

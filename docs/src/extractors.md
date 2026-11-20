@@ -1171,9 +1171,9 @@ Example output:
 
 ### basis-recon
 
-Compares the in-window quantity-weighted average buy fill against IB's own WAC cost price (Open Positions Cost Price) per symbol and reports the relative difference. Deltas are labeled "vs IB average basis", never ground truth, since a fills-only reconstruction is left-censored by pre-window opens, transfers and corporate actions.
+Compares the in-window quantity-weighted average buy fill against IB's own WAC cost price (Open Positions Cost Price) per symbol and reports the relative difference. Deltas are labeled "vs statement average basis", never ground truth, since a fills-only reconstruction is left-censored by pre-window opens, transfers and corporate actions.
 
-**Statements:** Monthly — Vector built from basis_m1.csv; IB cost price is the symbol's latest Open Positions snapshot by period end.
+**Statements:** Monthly — Vector built from basis_m1.csv; statement cost price is the symbol's latest Open Positions snapshot by period end.
 
 Example output:
 
@@ -1183,15 +1183,15 @@ Example output:
   "symbols": [
     {
       "symbol": "BBB",
-      "ib_cost_price": 12,
+      "statement_cost_price": 12,
       "in_window_avg_fill": 10,
-      "rel_diff_vs_ib": 0.166667
+      "rel_diff_vs_statement": 0.166667
     },
     {
       "symbol": "AAA",
-      "ib_cost_price": 11,
+      "statement_cost_price": 11,
       "in_window_avg_fill": 11,
-      "rel_diff_vs_ib": 0
+      "rel_diff_vs_statement": 0
     }
   ]
 }

@@ -19,21 +19,21 @@ fn fixture(name: &str) -> Vec<u8> {
 }
 
 #[test]
-fn weighted_avg_fill_vs_ib_cost_price() {
+fn weighted_avg_fill_vs_statement_cost_price() {
     let report = report_csvs(&[&fixture("basis_m1.csv")], 7);
-    // AAA: (10*100+12*100)/200 = 11 vs IB 11 -> 0
+    // AAA: (10*100+12*100)/200 = 11 vs statement 11 -> 0
     assert!(
         report.contains(
-            "\"symbol\":\"AAA\",\"ib_cost_price\":11,\"in_window_avg_fill\":11,\
-             \"rel_diff_vs_ib\":0"
+            "\"symbol\":\"AAA\",\"statement_cost_price\":11,\"in_window_avg_fill\":11,\
+             \"rel_diff_vs_statement\":0"
         ),
         "{report}"
     );
-    // BBB: in-window 10 vs IB 12 (pre-window lot) -> 2/12
+    // BBB: in-window 10 vs statement 12 (pre-window lot) -> 2/12
     assert!(
         report.contains(
-            "\"symbol\":\"BBB\",\"ib_cost_price\":12,\"in_window_avg_fill\":10,\
-             \"rel_diff_vs_ib\":0.166667"
+            "\"symbol\":\"BBB\",\"statement_cost_price\":12,\"in_window_avg_fill\":10,\
+             \"rel_diff_vs_statement\":0.166667"
         ),
         "{report}"
     );
@@ -71,15 +71,18 @@ fn one_sided_symbols_counted_not_compared() {
 }
 
 #[test]
-fn latest_snapshot_wins_for_ib_cost_price() {
+fn latest_snapshot_wins_for_statement_cost_price() {
     let later = b"Statement,Data,Period,\"April 1, 2026 - April 30, 2026\"\n\
                   Statement,Data,Currency,USD\n\
                   Open Positions,Header,Symbol,Quantity,Close Price,Cost Price,Mult,Value,Cost Basis,Unrealized P/L,Asset Category,Currency,DataDiscriminator\n\
                   Open Positions,Data,BBB,100,14.00,14.00,1,1400,-1400,0,Stock,USD,Summary\n";
     let report = report_csvs(&[&fixture("basis_m1.csv"), later], 8);
     // April snapshot 14.00 replaces March 12.00: rel = 4/14 = 0.285714
-    assert!(report.contains("\"ib_cost_price\":14"), "{report}");
-    assert!(report.contains("\"rel_diff_vs_ib\":0.285714"), "{report}");
+    assert!(report.contains("\"statement_cost_price\":14"), "{report}");
+    assert!(
+        report.contains("\"rel_diff_vs_statement\":0.285714"),
+        "{report}"
+    );
 }
 
 #[test]
