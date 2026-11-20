@@ -10,4 +10,9 @@ build-dir = "book"
 
 [output.html]
 smart-punctuation = true
+default-theme = "light"
+preferred-dark-theme = "coal"
+git-repository-url = "https://github.com/heshiming/statementkit"
+git-repository-icon = "fab-github"
+additional-css = ["ledger.css"]
 additional-js = ["footer-notice.js"]

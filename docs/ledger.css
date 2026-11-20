@@ -1,0 +1,62 @@
+/* statementkit docs theme — "Ledger", desaturated.
+   Structure by rules and type on warm-gray paper; teal/olive accents
+   pulled toward neutral. Overrides mdBook light/coal via CSS vars. */
+
+html.light {
+  --bg:#fbfaf7; --fg:#26282b;
+  --sidebar-bg:#f4f3ee; --sidebar-fg:#414346; --sidebar-active:#2f5d58;
+  --sidebar-non-existant:#a6a49c; --sidebar-spacer:#e4e2da;
+  --icons:#82807a; --icons-hover:#2f5d58;
+  --links:#2f5d58; --inline-code-color:#3a3c39;
+  --quote-bg:#f3f1ea; --quote-border:#2f5d58;
+  --table-border-color:#e4e2da; --table-header-bg:transparent; --table-alternate-bg:transparent;
+  --searchbar-bg:#ffffff; --searchbar-border-color:#d8d6cd; --searchbar-fg:#26282b;
+  --searchbar-shortcut-color:#98968e;
+  --theme-popup-bg:#ffffff; --theme-popup-border:#d8d6cd; --theme-hover:#f4f3ee;
+  --color-scheme:light;
+}
+html.light main h2 { border-left:3px solid #2f5d58; padding-left:10px; }
+html.light main h3 { border-left:2px solid #8a877c; padding-left:9px; }
+html.light main table { border-bottom:2px solid #26282b; }
+html.light main thead tr { border-bottom:1px solid #26282b; }
+html.light .hljs {
+  background:#f4f2ec; color:#26282b;
+  border:1px solid #e2e0d8; border-left:3px solid #8a877c;
+}
+html.light main :not(pre) > code, html.light main :not(pre) > code.hljs {
+  background:#f1efe8; color:#3a3c39; border:1px solid #ddd9cd; border-radius:4px;
+}
+/* light-mode code tokens, retuned for the pale pane (mdBook defaults
+   are too saturated on warm gray) */
+html.light .hljs { color:#26282b; }
+html.light .hljs-comment, html.light .hljs-quote { color:#6f6d66; }
+html.light .hljs-title, html.light .hljs-section { color:#2f6560; }
+html.light .hljs-string, html.light .hljs-symbol, html.light .hljs-bullet { color:#46704c; }
+html.light .hljs-keyword, html.light .hljs-selector-tag { color:#6e5b7b; }
+html.light .hljs-number, html.light .hljs-built_in, html.light .hljs-literal,
+html.light .hljs-params, html.light .hljs-template-variable, html.light .hljs-link { color:#8a5a3c; }
+
+html.coal {
+  --bg:#1f1f1e; --fg:#dcdbd6;
+  --sidebar-bg:#1a1a19; --sidebar-fg:#b9b8b2; --sidebar-active:#9dbbb5;
+  --sidebar-non-existant:#6c6b66; --sidebar-spacer:#333330;
+  --icons:#95948e; --icons-hover:#9dbbb5;
+  --links:#9dbbb5; --inline-code-color:#c6ccc4;
+  --quote-bg:#272724; --quote-border:#9dbbb5;
+  --table-border-color:#3a3a36; --table-header-bg:transparent; --table-alternate-bg:transparent;
+  --searchbar-bg:#272724; --searchbar-border-color:#3d3d38; --searchbar-fg:#dcdbd6;
+  --searchbar-shortcut-color:#7d7c77;
+  --theme-popup-bg:#272724; --theme-popup-border:#3d3d38; --theme-hover:#333330;
+  --color-scheme:dark;
+}
+html.coal main h2 { border-left:3px solid #9dbbb5; padding-left:10px; }
+html.coal main h3 { border-left:2px solid #8f8f85; padding-left:9px; }
+html.coal main table { border-bottom:2px solid #cfcfc8; }
+html.coal main thead tr { border-bottom:1px solid #cfcfc8; }
+html.coal .hljs {
+  background:#262624; color:#dcdbd6;
+  border:1px solid #3a3a36; border-left:3px solid #8f8f85;
+}
+html.coal main :not(pre) > code, html.coal main :not(pre) > code.hljs {
+  background:#2a2a27; color:#c6ccc4; border:1px solid #3d3d38; border-radius:4px;
+}
