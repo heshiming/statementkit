@@ -1,5 +1,11 @@
-// Appends the affiliation notice to the bottom of every page.
+// Appends the affiliation notice to the bottom of every page and drops
+// the prev/next navigation nodes.
 (function () {
+  function stripNav() {
+    document
+      .querySelectorAll(".nav-wrapper, .nav-wide-wrapper")
+      .forEach(function (n) { n.remove(); });
+  }
   function add() {
     var m = document.querySelector("main");
     if (!m || m.querySelector(".sk-notice")) return;
@@ -12,9 +18,13 @@
     m.appendChild(hr);
     m.appendChild(p);
   }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", add);
-  } else {
+  function onReady() {
     add();
+    stripNav();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onReady);
+  } else {
+    onReady();
   }
 })();

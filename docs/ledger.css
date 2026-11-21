@@ -125,3 +125,5 @@ html.coal .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-it
 .sidebar-scrollbox .on-this-page a.active {
   color:var(--sidebar-active); font-weight:600; opacity:1;
 }
+/* remove prev/next page navigation arrows (mobile + wide) */
+.nav-wrapper, .nav-wide-wrapper { display:none; }
