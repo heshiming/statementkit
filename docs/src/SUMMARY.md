@@ -1,18 +1,21 @@
 # Summary
 
-[Introduction](index.md)
+[statementkit](index.md)
+
+- [Quick start](quickstart.md)
+- [Python](languages/python.md)
+- [Go](languages/go.md)
+- [Node / TypeScript](languages/node.md)
+- [Rust](languages/rust.md)
+- [C](languages/c.md)
+- [Java](languages/java.md)
+
+# Information extractors
+
+- [Extractors](extractors.md)
+
+# References
 
 - [Architecture](architecture.md)
-- [C ABI](abi.md)
-- [Extractors](extractors.md)
 - [Test vectors](vectors.md)
 - [API references](references.md)
-
-# Language guides
-
-- [C](languages/c.md)
-- [Rust](languages/rust.md)
-- [Python](languages/python.md)
-- [Node / TypeScript](languages/node.md)
-- [Java](languages/java.md)
-- [Go](languages/go.md)

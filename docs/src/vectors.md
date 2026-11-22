@@ -17,9 +17,9 @@ vectors (`income.json`, `risk_series.json`, `twr.json`,
 `wash_sales.json`, …) for every derivation. Fixtures are
 named by shape, not by any real account.
 
-Vectors live only in the root `tests/` tree. Bindings reference them by
-relative path and never hold copies — a fixture copy inside a binding
-is a bug.
+Vectors and fixtures live only in the root `tests/` tree. Binding
+tests reference the root files by relative path and never hold copies
+— a fixture copy inside a binding is a bug.
 
 ## The drill
 

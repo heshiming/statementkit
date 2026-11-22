@@ -60,7 +60,6 @@ html.coal .hljs {
 html.coal main :not(pre) > code, html.coal main :not(pre) > code.hljs {
   background:#2a2a27; color:#c6ccc4; border:1px solid #3d3d38; border-radius:4px;
 }
-html.coal .sidebar-scrollbox .on-this-page { border-left-color:#3f3f3a; }
 html.coal .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-item > span > a { opacity:1; }
 
 /* ---- sidebar navigation tree ----
@@ -93,17 +92,21 @@ html.coal .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-it
   text-transform:uppercase; letter-spacing:.08em; color:var(--sidebar-non-existant);
 }
 
-/* current-page heading tree: indent on a hairline stem */
+/* current-page heading tree: no stem; h2 labels align with chapter text
+   (Q of "1. Quick start" sits 30px from the scrollbox content edge) */
 .sidebar-scrollbox .on-this-page {
-  margin:0.55em 0 0.4em 15px; padding-left:11px;
-  border-left:1px solid #c2bfb0;
+  margin:0.55em 0 0.4em 30px; padding-left:0; border-left:none;
 }
 /* h2 rows act as group labels */
-.sidebar-scrollbox .on-this-page > ol > li.header-item { margin-top:.65em; }
+.sidebar-scrollbox .on-this-page > ol > li.header-item { margin-top:.65em;}
+/* mdBook's default item margins would space flat (childless) rows apart */
+.sidebar-scrollbox .on-this-page > ol.section > li.header-item { margin-block:.65em; }
 .sidebar .sidebar-scrollbox .on-this-page ol ol { padding-left:12px; margin-block:0; }
-.sidebar-scrollbox .on-this-page > ol > li.header-item > span > a {
+/* label rows that head a child list get bottom spacing; childless
+   h2 (e.g. Quick start "Next") stay tight like h3 rows */
+.sidebar-scrollbox .on-this-page > ol > li.header-item:has(ol) > span > a {
   font-size:.76em; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
-  color:var(--sidebar-non-existant); line-height:1.4;
+  color:var(--sidebar-non-existant); line-height:1.4; padding-bottom:.85em;
 }
 .sidebar-scrollbox .on-this-page > ol > li.header-item > span > a:hover { color:var(--sidebar-active); }
 /* h3 rows are the dense target list (explicit 2-level chain:

@@ -34,6 +34,76 @@ try (var s = new StatementKit.Session(new String[] {"income", "trades"},
 The ticker array may be omitted for no selection; the selected form's
 report carries a `filter` fragment.
 
+## Selected extractors
+
+One session over three targets, fed the synthetic monthly fixtures
+from `tests/fixtures/` (your app feeds its own statement bytes):
+
+```java
+try (var s = new StatementKit.Session(
+        new String[] { "income", "dividends", "trades" },
+        new String[0])) {  // empty ticker array: no selection
+    for (String name :
+            new String[] { "income_m1", "dividends_m1", "trades_m1" }) {
+        s.feed(Files.readAllBytes(Path.of("tests/fixtures/" + name + ".csv")));
+        s.endFile();
+    }
+    String text = s.report(); // one pass, three fragments
+}
+```
+
+The report carries one fragment per target. Excerpts below; `...`
+marks elided tails, account numbers are relabeled per the
+[Extractors](../extractors.md) convention, which also gives field
+meanings.
+
+**income** — posted income at account-year grain, accruals beside it,
+never merged:
+
+```json
+{
+  "account_years": [
+    { "account": "UXXXXXXX", "year": "2026", "dividends": 1667, "...": "..." },
+    "..."
+  ],
+  "accruals": { "dividend_gross": 4500, "dividend_tax": -550, "dividend_net": 3950, "...": "..." }
+}
+```
+
+**dividends** — dividend calendar keyed by pay date, with a
+trailing-12-month run rate:
+
+```json
+{
+  "calendar_view": "cash (pay date)",
+  "net_by_pay_month": [
+    { "month": "2025-03", "net": 400 },
+    { "month": "2025-04", "net": 400 },
+    { "month": "2026-03", "net": 1620 },
+    { "month": "2026-06", "net": 1530 }
+  ],
+  "trailing_12m": { "months": 2, "net": 3150, "run_rate_monthly": 262.5 },
+  "...": "..."
+}
+```
+
+**trades** — fills deduplicated and FIFO-matched; hold percentiles
+and realized P/L over close rows only:
+
+```json
+{
+  "blocks": 5,
+  "fills": 14,
+  "transfers": 1,
+  "marker_closes": 1,
+  "closes_matched": 5,
+  "closes_censored": 1,
+  "hold_seconds": { "p25": 14400, "p50": 54300, "p75": 86400, "p90": 974400, "same_day_share": 0.4 },
+  "...": "...",
+  "realized_pnl": { "close_rows": 4, "total": -1185, "identity_ok": 4, "identity_bad": 0, "open_rows_with_pnl": 1 }
+}
+```
+
 ## Library discovery
 
 `$STATEMENTKIT_LIB` (path to the `.so`/`.dll`) overrides; else the

@@ -1,0 +1,84 @@
+# Quick start
+
+statementkit parses brokerage statement content into actionable
+knowledge and numbers. It is a library for upper applications: you feed
+it statement bytes, it returns a structured report. No network I/O, no
+credentials, no telemetry — checkable in a network namespace. Every
+fixture and example is synthetic; the library has never seen a real
+statement and ships none.
+
+Architecture in brief: one pure Rust core (`crates/statementkit`) does
+all parsing and derivation. A stable C ABI (`crates/statementkit-c`)
+sits on top, and every language binding is a thin shell over that
+boundary. A binding never re-implements logic — all bindings run the
+same shared vectors, so any behavioral difference between two of them
+is a bug (see [Test vectors](vectors.md)). Usage is uniform too: open a
+streaming session over a selection of named extractors (targets), feed
+it files, take one compact JSON report carrying one fragment per
+selected target. See [Architecture](architecture.md) and
+[Extractors](extractors.md).
+
+## Install
+
+### Python
+
+```sh
+pip install statementkit
+```
+
+Zero-dependency ctypes shim. Wheels bundle the native library for
+Linux (x86_64, aarch64) and Windows (win_amd64); macOS builds from the
+sdist and needs a Rust toolchain and Xcode command line tools.
+
+### Go
+
+cgo over the static library. The module
+`statementkit/bindings/go` lives in the repository until the public
+module cut, so consumers require it from a checkout:
+
+```sh
+cargo build --release -p statementkit-c   # -> libstatementkit_c.a
+go mod edit -replace statementkit/bindings/go=/path/to/statementkit/bindings/go
+CGO_ENABLED=1 go get statementkit/bindings/go
+```
+
+### Node / TypeScript
+
+```sh
+npm install statementkit
+```
+
+Raw WASM — zero npm dependencies, zero native toolchain. TypeScript
+types ship in the package.
+
+### Rust
+
+```sh
+cargo add statementkit
+```
+
+The crate is pure: no I/O, no FFI types, no network. Full API
+reference: [docs.rs/statementkit](https://docs.rs/statementkit).
+
+### C
+
+Build the library and link it against the hand-maintained header:
+
+```sh
+cargo build --release -p statementkit-c
+# -I crates/statementkit-c/include target/release/libstatementkit_c.a
+# -lm -ldl -lpthread
+```
+
+### Java
+
+JDK 22+, Panama FFM — no JNI, no codegen. The jar embeds the natives
+for linux-x86_64, linux-aarch64 and windows-x86_64:
+
+```xml
+<dependency>
+  <groupId>io.github.heshiming</groupId>
+  <artifactId>statementkit</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```

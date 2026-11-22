@@ -1365,4 +1365,4 @@ Example output:
 }
 ```
 
-Every target is pinned by its vector and runs in every binding suite — see [Test vectors](vectors.md). Selection mechanics: [C ABI](abi.md#streaming-session).
+Every target is pinned by its vector and runs in every binding suite — see [Test vectors](vectors.md). Selection mechanics: [C ABI](architecture.md#streaming-session).
