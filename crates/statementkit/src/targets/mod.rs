@@ -17,6 +17,7 @@ pub mod idle_cash;
 pub mod income;
 pub mod interest;
 pub mod leverage;
+pub mod metrics;
 pub mod nav_series;
 pub mod quality;
 pub mod realized_stlt;

@@ -28,6 +28,7 @@ use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
+use crate::targets::metrics::{Ledger, num, opt_num};
 use crate::tickers::root_up;
 
 fn dec(raw: Option<&str>) -> Option<Dec> {
@@ -283,60 +284,16 @@ impl Target for SubsetCalendar {
 
 /// The K-invariant set over the daily dollar series, annualized ×√252.
 fn stats(pnls: &[f64]) -> Value {
-    let total: f64 = pnls.iter().sum();
-    let mut cum = 0.0f64;
-    let mut peak = 0.0f64;
-    let mut max_dd = 0.0f64;
-    for p in pnls {
-        cum += p;
-        if cum > peak {
-            peak = cum;
-        }
-        if cum - peak < max_dd {
-            max_dd = cum - peak;
-        }
-    }
-    let pos: f64 = pnls.iter().filter(|p| **p > 0.0).sum();
-    let neg: f64 = pnls.iter().filter(|p| **p < 0.0).sum();
-    let n = pnls.len() as f64;
-    let mean = if n > 0.0 { total / n } else { 0.0 };
-    let var = if n > 0.0 {
-        pnls.iter().map(|p| (p - mean) * (p - mean)).sum::<f64>() / n
-    } else {
-        0.0
-    };
-    let sd = var.sqrt();
-    let sharpe = if sd > 0.0 {
-        Some(mean / sd * 252.0f64.sqrt())
-    } else {
-        None
-    };
+    let m = Ledger::new(pnls);
     Value::Obj(vec![
-        ("pnl".to_string(), Value::Num(json::ratio_text(total))),
-        (
-            "max_drawdown_usd".to_string(),
-            Value::Num(json::ratio_text(max_dd)),
-        ),
+        ("pnl".to_string(), num(m.total)),
+        ("max_drawdown_usd".to_string(), num(m.max_dd)),
         (
             "sharpe_annualized".to_string(),
-            sharpe.map_or(Value::Null, |s| Value::Num(json::ratio_text(s))),
+            opt_num(m.sharpe(0.0, Some(252.0))),
         ),
-        (
-            "recovery".to_string(),
-            if max_dd < 0.0 {
-                Value::Num(json::ratio_text(total / max_dd.abs()))
-            } else {
-                Value::Null
-            },
-        ),
-        (
-            "profit_factor".to_string(),
-            if neg < 0.0 {
-                Value::Num(json::ratio_text(pos / neg.abs()))
-            } else {
-                Value::Null
-            },
-        ),
-        ("days".to_string(), Value::Num(pnls.len().to_string())),
+        ("recovery".to_string(), opt_num(m.recovery())),
+        ("profit_factor".to_string(), opt_num(m.profit_factor())),
+        ("days".to_string(), Value::Num(m.n.to_string())),
     ])
 }

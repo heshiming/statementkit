@@ -35,24 +35,11 @@ use std::collections::BTreeMap;
 
 use crate::dates;
 use crate::dec::Dec;
-use crate::json;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
-
-fn bare_id(raw: &str) -> String {
-    raw.split_whitespace()
-        .next()
-        .unwrap_or(raw)
-        .trim_end_matches(',')
-        .to_string()
-}
-
-fn dec(raw: Option<&str>) -> Option<Dec> {
-    raw.and_then(|r| Dec::parse(r).ok())
-}
-
-type DayKey = (String, String, String);
-type Series = Vec<((String, String), Dec)>;
+use crate::targets::metrics::{
+    DayKey, Ledger, bare_id, leg_of, leg_pnl, leg_series, metrics_value, period_spans, pp_year,
+};
 
 pub struct SubaccountLedger {
     base_ccy: String,
@@ -116,30 +103,11 @@ impl Target for SubaccountLedger {
     }
 
     fn on_row(&mut self, row: &RowRef) {
-        let pnl = match row.title {
-            "Trades" => {
-                let r = dec(row.cell("Realized P/L")).unwrap_or(Dec::ZERO);
-                let c = dec(row.cell("Comm/Fee")).unwrap_or(Dec::ZERO);
-                if row.cell("Realized P/L").is_none() && row.cell("Comm/Fee").is_none() {
-                    return;
-                }
-                r + c
-            }
-            "Dividends" | "Interest" => match dec(row.cell("Amount")) {
-                Some(v) => v,
-                None => return,
-            },
-            "Borrow Fee Details" => match dec(row.cell("Borrow Fee")) {
-                Some(v) => v,
-                None => return,
-            },
-            _ => return,
+        let pnl = match leg_pnl(row) {
+            Some(p) => p,
+            None => return,
         };
-        let leg = row
-            .cell("Account")
-            .map(bare_id)
-            .or_else(|| self.file_account.clone())
-            .unwrap_or_else(|| "unknown".to_string());
+        let leg = leg_of(row, &self.file_account);
         if let Some(ccy) = row.cell("Currency") {
             if !self.base_ccy.is_empty() && ccy != self.base_ccy {
                 self.exclude(&leg, row.title);
@@ -150,68 +118,13 @@ impl Target for SubaccountLedger {
     }
 
     fn report(&self) -> Value {
-        let mut legs: BTreeMap<String, Series> = BTreeMap::new();
-        for (leg, from, to) in self
-            .sums
-            .keys()
-            .map(|(leg, from, to)| (leg.clone(), from.clone(), to.clone()))
-        {
-            let pnl = self.sums[&(leg.clone(), from.clone(), to.clone())];
-            legs.entry(leg).or_default().push(((from, to), pnl));
-        }
+        let legs = leg_series(&self.sums);
         let mut list: Vec<Value> = Vec::new();
         for (leg, mut series) in legs {
             series.sort_by(|a, b| a.0.cmp(&b.0));
             let pnls: Vec<f64> = series.iter().map(|(_, p)| p.to_f64()).collect();
-            let total: f64 = pnls.iter().sum();
-            let mut cum = 0.0f64;
-            let mut peak = 0.0f64;
-            let mut max_dd = 0.0f64;
-            for p in &pnls {
-                cum += p;
-                if cum > peak {
-                    peak = cum;
-                }
-                if cum - peak < max_dd {
-                    max_dd = cum - peak;
-                }
-            }
-            let pos: f64 = pnls.iter().filter(|p| **p > 0.0).sum();
-            let neg: f64 = pnls.iter().filter(|p| **p < 0.0).sum();
-            let n = pnls.len() as f64;
-            let mean = total / n;
-            let var = pnls.iter().map(|p| (p - mean) * (p - mean)).sum::<f64>() / n;
-            let sd = var.sqrt();
-            // median period spacing -> periods per year
-            let mut gaps: Vec<i64> = Vec::new();
-            for w in series.windows(2) {
-                if let (Some(a), Some(b)) =
-                    (dates::iso_to_days(&w[0].0.0), dates::iso_to_days(&w[1].0.0))
-                {
-                    gaps.push((b - a).max(1));
-                }
-            }
-            let pp_year = if gaps.is_empty() {
-                None
-            } else {
-                gaps.sort();
-                let median = gaps[gaps.len() / 2] as f64;
-                Some(365.25 / median)
-            };
-            let sharpe = match (sd > 0.0, pp_year) {
-                (true, Some(pp)) => Some(mean / sd * pp.sqrt()),
-                _ => None,
-            };
-            let recovery = if max_dd < 0.0 {
-                Some(total / max_dd.abs())
-            } else {
-                None
-            };
-            let pf = if neg < 0.0 {
-                Some(pos / neg.abs())
-            } else {
-                None
-            };
+            let m = Ledger::new(&pnls);
+            let pp_year = pp_year(&period_spans(&series));
             let series_v: Vec<Value> = series
                 .iter()
                 .map(|((from, to), pnl)| {
@@ -241,33 +154,7 @@ impl Target for SubaccountLedger {
             list.push(Value::Obj(vec![
                 ("account".to_string(), Value::Str(leg)),
                 ("series".to_string(), Value::Arr(series_v)),
-                (
-                    "metrics".to_string(),
-                    Value::Obj(vec![
-                        ("pnl".to_string(), Value::Num(json::ratio_text(total))),
-                        (
-                            "max_drawdown_usd".to_string(),
-                            Value::Num(json::ratio_text(max_dd)),
-                        ),
-                        (
-                            "sharpe_annualized".to_string(),
-                            sharpe.map_or(Value::Null, |s| Value::Num(json::ratio_text(s))),
-                        ),
-                        (
-                            "periods_per_year".to_string(),
-                            pp_year.map_or(Value::Null, |p| Value::Num(json::ratio_text(p))),
-                        ),
-                        (
-                            "recovery".to_string(),
-                            recovery.map_or(Value::Null, |r| Value::Num(json::ratio_text(r))),
-                        ),
-                        (
-                            "profit_factor".to_string(),
-                            pf.map_or(Value::Null, |p| Value::Num(json::ratio_text(p))),
-                        ),
-                        ("periods".to_string(), Value::Num(pnls.len().to_string())),
-                    ]),
-                ),
+                ("metrics".to_string(), metrics_value(&m, pp_year)),
                 ("excluded_rows".to_string(), excluded_v),
             ]));
         }

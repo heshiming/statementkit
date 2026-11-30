@@ -34,9 +34,9 @@ use std::collections::BTreeMap;
 
 use crate::dates;
 use crate::dec::Dec;
-use crate::json;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
+use crate::targets::metrics::{Ledger, NOTIONALS, levels, metrics_value, num, pp_year};
 use crate::tickers::{root_up, ticker_prefix};
 
 fn dec(raw: Option<&str>) -> Option<Dec> {
@@ -287,56 +287,11 @@ fn declared_bases(pnls: &[f64], spans: &[i64], navs: &BTreeMap<String, Dec>) -> 
     if pnls.is_empty() {
         return Vec::new();
     }
-    let total: f64 = pnls.iter().sum();
-    let mean = total / pnls.len() as f64;
-    let var = pnls.iter().map(|p| (p - mean) * (p - mean)).sum::<f64>() / pnls.len() as f64;
-    let sd = var.sqrt();
-    let pp_year = if spans.is_empty() {
-        None
-    } else {
-        let mut g = spans.to_vec();
-        g.sort_unstable();
-        Some(365.25 / g[g.len() / 2] as f64)
-    };
-    let num = |v: f64| Value::Num(json::ratio_text(v));
-    let levels = |kind: &str, k: f64, extra: Vec<(String, Value)>| {
-        let (ann_return, ann_vol) = match pp_year {
-            Some(pp) if k > 0.0 => (Some(mean / k * pp), Some(sd * pp.sqrt() / k)),
-            _ => (None, None),
-        };
-        let mut obj = vec![
-            ("kind".to_string(), Value::Str(kind.to_string())),
-            (
-                "k".to_string(),
-                Value::Num(if k == k.round() {
-                    (k as i64).to_string()
-                } else {
-                    json::ratio_text(k)
-                }),
-            ),
-            (
-                "return_annualized".to_string(),
-                ann_return.map_or(Value::Null, num),
-            ),
-            (
-                "volatility_annualized".to_string(),
-                ann_vol.map_or(Value::Null, num),
-            ),
-            (
-                "cum_ratio".to_string(),
-                if k > 0.0 {
-                    Value::Num(json::ratio_text(total / k))
-                } else {
-                    Value::Null
-                },
-            ),
-        ];
-        obj.extend(extra);
-        Value::Obj(obj)
-    };
+    let m = Ledger::new(pnls);
+    let pp_year = pp_year(spans);
     let mut out = Vec::new();
-    for k in [100_000.0f64, 500_000.0, 2_000_000.0] {
-        out.push(levels("notional", k, Vec::new()));
+    for k in NOTIONALS {
+        out.push(levels("notional", k, &m, pp_year, Vec::new()));
     }
     let vals: Vec<f64> = navs.values().map(|v| v.to_f64()).collect();
     if !vals.is_empty() {
@@ -344,6 +299,8 @@ fn declared_bases(pnls: &[f64], spans: &[i64], navs: &BTreeMap<String, Dec>) -> 
         out.push(levels(
             "family-nav-avg",
             avg,
+            &m,
+            pp_year,
             vec![
                 (
                     "nav_min".to_string(),
@@ -371,72 +328,5 @@ fn span_days(series: &[((String, String), Dec)]) -> Vec<i64> {
 
 /// The K-invariant metric set over a per-period dollar series.
 fn metrics(pnls: &[f64], spans: &[i64]) -> Value {
-    let total: f64 = pnls.iter().sum();
-    let mut cum = 0.0f64;
-    let mut peak = 0.0f64;
-    let mut max_dd = 0.0f64;
-    for p in pnls {
-        cum += p;
-        if cum > peak {
-            peak = cum;
-        }
-        if cum - peak < max_dd {
-            max_dd = cum - peak;
-        }
-    }
-    let pos: f64 = pnls.iter().filter(|p| **p > 0.0).sum();
-    let neg: f64 = pnls.iter().filter(|p| **p < 0.0).sum();
-    let n = pnls.len() as f64;
-    let mean = if n > 0.0 { total / n } else { 0.0 };
-    let var = if n > 0.0 {
-        pnls.iter().map(|p| (p - mean) * (p - mean)).sum::<f64>() / n
-    } else {
-        0.0
-    };
-    let sd = var.sqrt();
-    let pp_year = if spans.is_empty() {
-        None
-    } else {
-        let mut g = spans.to_vec();
-        g.sort_unstable();
-        Some(365.25 / g[g.len() / 2] as f64)
-    };
-    let sharpe = match (sd > 0.0, pp_year) {
-        (true, Some(pp)) => Some(mean / sd * pp.sqrt()),
-        _ => None,
-    };
-    let recovery = if max_dd < 0.0 {
-        Some(total / max_dd.abs())
-    } else {
-        None
-    };
-    let pf = if neg < 0.0 {
-        Some(pos / neg.abs())
-    } else {
-        None
-    };
-    Value::Obj(vec![
-        ("pnl".to_string(), Value::Num(json::ratio_text(total))),
-        (
-            "max_drawdown_usd".to_string(),
-            Value::Num(json::ratio_text(max_dd)),
-        ),
-        (
-            "sharpe_annualized".to_string(),
-            sharpe.map_or(Value::Null, |s| Value::Num(json::ratio_text(s))),
-        ),
-        (
-            "periods_per_year".to_string(),
-            pp_year.map_or(Value::Null, |p| Value::Num(json::ratio_text(p))),
-        ),
-        (
-            "recovery".to_string(),
-            recovery.map_or(Value::Null, |r| Value::Num(json::ratio_text(r))),
-        ),
-        (
-            "profit_factor".to_string(),
-            pf.map_or(Value::Null, |p| Value::Num(json::ratio_text(p))),
-        ),
-        ("periods".to_string(), Value::Num(pnls.len().to_string())),
-    ])
+    metrics_value(&Ledger::new(pnls), pp_year(spans))
 }

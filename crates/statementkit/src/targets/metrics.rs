@@ -1,0 +1,263 @@
+//! Shared per-period dollar-ledger machinery for the ledger targets
+//! (`capital-base`, `subaccount-ledger`, `subset-ledger`, `subset-calendar`).
+//!
+//! Population sd on purpose, matching every shipped ledger Sharpe vector;
+//! the sample sd in `risk-ratios`/`tail-risk` is a separate convention.
+
+use std::collections::BTreeMap;
+
+use crate::dates;
+use crate::dec::Dec;
+use crate::json;
+use crate::json::Value;
+use crate::target::RowRef;
+
+pub(crate) const NOTIONALS: [f64; 3] = [100_000.0, 500_000.0, 2_000_000.0];
+
+pub(crate) type DayKey = (String, String, String);
+pub(crate) type Series = Vec<((String, String), Dec)>;
+
+pub(crate) fn bare_id(raw: &str) -> String {
+    raw.split_whitespace()
+        .next()
+        .unwrap_or(raw)
+        .trim_end_matches(',')
+        .to_string()
+}
+
+fn dec(raw: Option<&str>) -> Option<Dec> {
+    raw.and_then(|r| Dec::parse(r).ok())
+}
+
+/// Ledger P&L of a row: realized + commission, Dividend/Interest postings,
+/// Borrow Fee; None for every other row.
+pub(crate) fn leg_pnl(row: &RowRef) -> Option<Dec> {
+    match row.title {
+        "Trades" => {
+            if row.cell("Realized P/L").is_none() && row.cell("Comm/Fee").is_none() {
+                return None;
+            }
+            let r = dec(row.cell("Realized P/L")).unwrap_or(Dec::ZERO);
+            let c = dec(row.cell("Comm/Fee")).unwrap_or(Dec::ZERO);
+            Some(r + c)
+        }
+        "Dividends" | "Interest" => dec(row.cell("Amount")),
+        "Borrow Fee Details" => dec(row.cell("Borrow Fee")),
+        _ => None,
+    }
+}
+
+/// The leg a row belongs to: its Account cell, else the file's Account ID.
+pub(crate) fn leg_of(row: &RowRef, file_account: &Option<String>) -> String {
+    row.cell("Account")
+        .map(bare_id)
+        .or_else(|| file_account.clone())
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
+/// Period sums grouped into one sorted-by-insertion series per leg.
+pub(crate) fn leg_series(sums: &BTreeMap<DayKey, Dec>) -> BTreeMap<String, Series> {
+    let mut legs: BTreeMap<String, Series> = BTreeMap::new();
+    for (leg, from, to) in sums
+        .keys()
+        .map(|(l, f, t)| (l.clone(), f.clone(), t.clone()))
+    {
+        let pnl = sums[&(leg.clone(), from.clone(), to.clone())];
+        legs.entry(leg).or_default().push(((from, to), pnl));
+    }
+    legs
+}
+
+/// Day gaps between consecutive period starts of a leg series.
+pub(crate) fn period_spans(series: &Series) -> Vec<i64> {
+    series
+        .windows(2)
+        .filter_map(|w| {
+            let a = dates::iso_to_days(&w[0].0.0)?;
+            let b = dates::iso_to_days(&w[1].0.0)?;
+            Some((b - a).max(1))
+        })
+        .collect()
+}
+
+/// Periods per year from the median gap spacing.
+pub(crate) fn pp_year(spans: &[i64]) -> Option<f64> {
+    if spans.is_empty() {
+        return None;
+    }
+    let mut g = spans.to_vec();
+    g.sort_unstable();
+    Some(365.25 / g[g.len() / 2] as f64)
+}
+
+/// Population-sd metrics over one leg's per-period dollar P&L series.
+pub(crate) struct Ledger {
+    pub total: f64,
+    pub n: usize,
+    pub mean: f64,
+    pub sd: f64,
+    pub max_dd: f64,
+    pub pos: f64,
+    pub neg: f64,
+    n_pos: usize,
+    n_neg: usize,
+}
+
+impl Ledger {
+    pub(crate) fn new(pnls: &[f64]) -> Ledger {
+        let total: f64 = pnls.iter().sum();
+        let mut cum = 0.0f64;
+        let mut peak = 0.0f64;
+        let mut max_dd = 0.0f64;
+        for p in pnls {
+            cum += p;
+            if cum > peak {
+                peak = cum;
+            }
+            if cum - peak < max_dd {
+                max_dd = cum - peak;
+            }
+        }
+        let pos: f64 = pnls.iter().filter(|p| **p > 0.0).sum();
+        let neg: f64 = pnls.iter().filter(|p| **p < 0.0).sum();
+        let n = pnls.len();
+        let nf = n as f64;
+        let mean = if nf > 0.0 { total / nf } else { 0.0 };
+        let var = if nf > 0.0 {
+            pnls.iter().map(|p| (p - mean) * (p - mean)).sum::<f64>() / nf
+        } else {
+            0.0
+        };
+        Ledger {
+            total,
+            n,
+            mean,
+            sd: var.sqrt(),
+            max_dd,
+            pos,
+            neg,
+            n_pos: pnls.iter().filter(|p| **p > 0.0).count(),
+            n_neg: pnls.iter().filter(|p| **p < 0.0).count(),
+        }
+    }
+
+    /// Annualized Sharpe of the per-period mean minus `rf` (dollars per
+    /// period, 0 by default); None without spread or annualization factor.
+    pub(crate) fn sharpe(&self, rf: f64, pp_year: Option<f64>) -> Option<f64> {
+        if self.sd > 0.0 {
+            pp_year.map(|pp| (self.mean - rf) / self.sd * pp.sqrt())
+        } else {
+            None
+        }
+    }
+
+    pub(crate) fn recovery(&self) -> Option<f64> {
+        if self.max_dd < 0.0 {
+            Some(self.total / self.max_dd.abs())
+        } else {
+            None
+        }
+    }
+
+    pub(crate) fn profit_factor(&self) -> Option<f64> {
+        if self.neg < 0.0 {
+            Some(self.pos / self.neg.abs())
+        } else {
+            None
+        }
+    }
+
+    // Consumed by `economics` (knobs plan step 7); rendered only where asked.
+    #[allow(dead_code)]
+    pub(crate) fn win_rate(&self) -> Option<f64> {
+        let nz = self.n_pos + self.n_neg;
+        if nz > 0 {
+            Some(self.n_pos as f64 / nz as f64)
+        } else {
+            None
+        }
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn payoff_ratio(&self) -> Option<f64> {
+        if self.n_pos > 0 && self.n_neg > 0 {
+            Some((self.pos / self.n_pos as f64) / (self.neg / self.n_neg as f64).abs())
+        } else {
+            None
+        }
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn expectancy(&self) -> f64 {
+        self.mean
+    }
+}
+
+pub(crate) fn num(x: f64) -> Value {
+    Value::Num(json::ratio_text(x))
+}
+
+pub(crate) fn opt_num(o: Option<f64>) -> Value {
+    o.map_or(Value::Null, num)
+}
+
+/// The K-invariant metric object over one leg: the shared render of
+/// `Ledger` for ledger targets that disclose periods_per_year.
+pub(crate) fn metrics_value(m: &Ledger, pp_year: Option<f64>) -> Value {
+    Value::Obj(vec![
+        ("pnl".to_string(), num(m.total)),
+        ("max_drawdown_usd".to_string(), num(m.max_dd)),
+        (
+            "sharpe_annualized".to_string(),
+            opt_num(m.sharpe(0.0, pp_year)),
+        ),
+        ("periods_per_year".to_string(), opt_num(pp_year)),
+        ("recovery".to_string(), opt_num(m.recovery())),
+        ("profit_factor".to_string(), opt_num(m.profit_factor())),
+        ("periods".to_string(), Value::Num(m.n.to_string())),
+    ])
+}
+
+/// Declared-K percent disclosure: levels are cumulated % of K, never
+/// CAGR; K is constant and never compounded.
+pub(crate) fn levels(
+    kind: &str,
+    k: f64,
+    m: &Ledger,
+    pp_year: Option<f64>,
+    extra: Vec<(String, Value)>,
+) -> Value {
+    let (ann_return, ann_vol) = match pp_year {
+        Some(pp) if k > 0.0 => (Some(m.mean / k * pp), Some(m.sd * pp.sqrt() / k)),
+        _ => (None, None),
+    };
+    let mut obj = vec![
+        ("kind".to_string(), Value::Str(kind.to_string())),
+        (
+            "k".to_string(),
+            Value::Num(if k == k.round() {
+                (k as i64).to_string()
+            } else {
+                json::ratio_text(k)
+            }),
+        ),
+        (
+            "return_annualized".to_string(),
+            ann_return.map_or(Value::Null, num),
+        ),
+        (
+            "volatility_annualized".to_string(),
+            ann_vol.map_or(Value::Null, num),
+        ),
+        (
+            "cum_ratio".to_string(),
+            if k > 0.0 {
+                num(m.total / k)
+            } else {
+                Value::Null
+            },
+        ),
+    ];
+    obj.extend(extra);
+    Value::Obj(obj)
+}
