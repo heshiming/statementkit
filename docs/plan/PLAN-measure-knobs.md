@@ -67,10 +67,17 @@ re-introduces a name the standardization retires.
 
 | Knob | Accepted on | Limits | Default |
 |---|---|---|---|
-| `rf` | `risk-ratios`, `tail-risk`, `xirr`, `subaccount-ledger`, `subset-ledger`, `subset-calendar`, `capital-base` | |rf| ≤ 0.5 (annual decimal) | 0 |
+| `rf` | `risk-ratios`, `tail-risk`, `xirr` | |rf| ≤ 0.5 (annual decimal) | 0 |
 | `alpha` | `tail-risk` | 0.5 < α < 0.999; adds a level beside defaults {0.95, 0.99} | — |
 | `horizon` | `tail-risk` | integer 1..252 days | 1 |
 | `vol_target` | `capital-base` | 0 < v ≤ 1 | 0.15 |
+
+Decision (2026-11-30): `rf` is OFFERED NOWHERE on the dollar-ledger targets
+(`capital-base`, `subaccount-ledger`, `subset-ledger`, `subset-calendar`). An
+annual decimal needs a capital base to become dollars, and these targets'
+Sharpe is base-free by design (K cancels at rf=0, not otherwise); a dollar rf
+would be a different knob with a different limit. rf applies only where the
+series or the result is itself a decimal rate.
 
 ### Measure conventions — `risk-ratios` (curve returns r_i, n points, freq =
 existing `annual_freq`, rf_pp = rf/freq; all ratios f64)
@@ -212,9 +219,8 @@ file Ending Values, min/max disclosed; ledger legs keyed as in `capital_base`)
 
 ### Step 6 — knobs on existing targets
 
-- `?rf=` on the four ledger targets: sharpe becomes (mean − rf_pp)/sd_pop ×
-  √pp_year; metrics object echoes `"rf"` only when the knob was given (default
-  bytes frozen).
+- `?rf=` on the four ledger targets: NOT OFFERED — see the knob-table
+  decision; the dollar mean admits no annual decimal deduction.
 - `capital-base?vol_target=` replaces the 15% constant (output already echoes
   `vol_target`); `xirr?rf=` adds root `"rf"` + per-record
   `"excess_return_annualized"` = xirr_annualized − rf.
