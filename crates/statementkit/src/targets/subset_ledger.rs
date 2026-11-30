@@ -249,7 +249,7 @@ impl Target for SubsetLedger {
             ("roots".to_string(), Value::Arr(root_list)),
             ("subset_periods".to_string(), Value::Arr(period_v)),
             (
-                "subset_metrics".to_string(),
+                "metrics".to_string(),
                 metrics(&subset_pnls, &subset_spans),
             ),
             (
@@ -418,7 +418,7 @@ fn metrics(pnls: &[f64], spans: &[i64]) -> Value {
     Value::Obj(vec![
         ("pnl".to_string(), Value::Num(json::ratio_text(total))),
         (
-            "max_drawdown".to_string(),
+            "max_drawdown_usd".to_string(),
             Value::Num(json::ratio_text(max_dd)),
         ),
         (

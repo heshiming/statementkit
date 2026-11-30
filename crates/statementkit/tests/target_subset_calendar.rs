@@ -31,7 +31,7 @@ fn weekly_rollup_and_day_counts() {
 fn daily_stats_annualize_by_252() {
     let report = report(&[], 6);
     // series [98, -202]: maxDD -202, PF 98/202, Sharpe mean/sd x sqrt(252)
-    assert!(report.contains("\"max_drawdown\":-202"), "{report}");
+    assert!(report.contains("\"max_drawdown_usd\":-202"), "{report}");
     assert!(report.contains("\"profit_factor\":0.485149"), "{report}");
     assert!(
         report.contains("\"sharpe_annualized\":-5.503163"),

@@ -246,7 +246,7 @@ impl Target for SubaccountLedger {
                     Value::Obj(vec![
                         ("pnl".to_string(), Value::Num(json::ratio_text(total))),
                         (
-                            "max_drawdown".to_string(),
+                            "max_drawdown_usd".to_string(),
                             Value::Num(json::ratio_text(max_dd)),
                         ),
                         (

@@ -213,7 +213,7 @@ impl Target for SubsetCalendar {
             ),
             ("total".to_string(), Value::num(&total)),
             ("weeks".to_string(), Value::Arr(week_v)),
-            ("stats".to_string(), stats(&pnls)),
+            ("metrics".to_string(), stats(&pnls)),
         ];
         let mut notes = vec![
             Value::Str("trades-only grain: the dailies template carries no Dividends or Borrow Fee Details section".to_string()),
@@ -314,7 +314,7 @@ fn stats(pnls: &[f64]) -> Value {
     Value::Obj(vec![
         ("pnl".to_string(), Value::Num(json::ratio_text(total))),
         (
-            "max_drawdown".to_string(),
+            "max_drawdown_usd".to_string(),
             Value::Num(json::ratio_text(max_dd)),
         ),
         (

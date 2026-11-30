@@ -134,7 +134,7 @@ and realized P/L over close rows only:
   "blocks": 5,
   "fills": 14,
   "transfers": 1,
-  "marker_closes": 1,
+  "marker_close_rows": 1,
   "closes_matched": 5,
   "closes_censored": 1,
   "hold_seconds": { "p25": 14400, "p50": 54300, "p75": 86400, "p90": 974400, "same_day_share": 0.4 },

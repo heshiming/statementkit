@@ -611,7 +611,7 @@ Example output:
       "grain": "day",
       "opening_nav": 6540000,
       "closing_nav": 6552100,
-      "day_pnl": 12100,
+      "period_pnl": 12100,
       "components": {
         "Mark-to-Market": 12100,
         "Interest": 100,
@@ -835,7 +835,7 @@ Example output:
       "account": "UXXXXXXX",
       "ratios": {
         "sharpe_annualized": -1.448286,
-        "max_drawdown": -2010,
+        "max_drawdown_usd": -2010,
         "recovery": -0.154229,
         "profit_factor": 0.845771
       },
@@ -925,7 +925,7 @@ Example output:
       ],
       "metrics": {
         "pnl": -310,
-        "max_drawdown": -2010,
+        "max_drawdown_usd": -2010,
         "sharpe_annualized": -1.448286,
         "recovery": -0.154229,
         "profit_factor": 0.845771,
@@ -949,7 +949,7 @@ Example output:
       ],
       "metrics": {
         "pnl": 495,
-        "max_drawdown": 0,
+        "max_drawdown_usd": 0,
         "sharpe_annualized": null,
         "recovery": null,
         "profit_factor": null,
@@ -981,7 +981,7 @@ Example output:
       "total": -59,
       "metrics": {
         "pnl": -59,
-        "max_drawdown": -202,
+        "max_drawdown_usd": -202,
         "sharpe_annualized": -0.587012,
         "recovery": -0.292079,
         "profit_factor": 0.707921,
@@ -997,7 +997,7 @@ Example output:
       "total": 794,
       "metrics": {
         "pnl": 794,
-        "max_drawdown": 0,
+        "max_drawdown_usd": 0,
         "sharpe_annualized": 13.627142,
         "recovery": null,
         "profit_factor": null,
@@ -1042,9 +1042,9 @@ Example output:
         "days_with_money": 2
       }
     ],
-    "stats": {
+    "metrics": {
       "pnl": -104,
-      "max_drawdown": -202,
+      "max_drawdown_usd": -202,
       "sharpe_annualized": -5.503163,
       "recovery": -0.514851,
       "profit_factor": 0.485149,
@@ -1082,7 +1082,7 @@ Example output:
 {
   "blocks": 4,
   "fills": 12,
-  "marker_closes": 1,
+  "marker_close_rows": 1,
   "closes_matched": 4,
   "closes_censored": 1,
   "hold_seconds": {

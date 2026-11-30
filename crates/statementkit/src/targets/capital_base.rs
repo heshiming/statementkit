@@ -237,7 +237,7 @@ impl Target for CapitalBase {
                             }),
                         ),
                         (
-                            "max_drawdown".to_string(),
+                            "max_drawdown_usd".to_string(),
                             Value::Num(json::ratio_text(max_dd)),
                         ),
                         (

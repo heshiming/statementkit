@@ -23,7 +23,7 @@ fn fifo_holds_percentiles_and_censoring() {
     let report = report_csvs(&[&fixture("trades_m1.csv")], 7);
     assert!(report.contains("\"blocks\":4"), "{report}");
     assert!(report.contains("\"transfers\":1"), "{report}");
-    assert!(report.contains("\"marker_closes\":1"), "{report}");
+    assert!(report.contains("\"marker_close_rows\":1"), "{report}");
     assert!(report.contains("\"closes_matched\":4"), "{report}");
     assert!(report.contains("\"closes_censored\":1"), "{report}");
     // holds: EUR 30m, SPY 4h, ES 15h05, expiry 11d6h40
@@ -68,7 +68,7 @@ fn open_row_pnl_artifact_counted_and_excluded() {
 #[test]
 fn expiry_marker_kept_in_holds_excluded_from_hours() {
     let report = report_csvs(&[&fixture("trades_m1.csv")], 4096);
-    assert!(report.contains("\"marker_closes\":1"), "{report}");
+    assert!(report.contains("\"marker_close_rows\":1"), "{report}");
     // no hour-16 bucket at all: the 16:20 expiry print is excluded
     assert!(!report.contains("\"hour\":16"), "{report}");
 }

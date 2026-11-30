@@ -326,7 +326,10 @@ impl Target for Trades {
                 Value::Num(self.fills.len().to_string()),
             ),
             ("transfers".to_string(), Value::Num(transfers.to_string())),
-            ("marker_closes".to_string(), Value::Num(markers.to_string())),
+            (
+                "marker_close_rows".to_string(),
+                Value::Num(markers.to_string()),
+            ),
             (
                 "closes_matched".to_string(),
                 Value::Num(matched.to_string()),

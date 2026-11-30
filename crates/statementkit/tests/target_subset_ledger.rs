@@ -51,7 +51,7 @@ fn booking_period_is_the_files_period() {
 #[test]
 fn capital_free_metrics_only() {
     let report = report_fixture_set(5);
-    assert!(report.contains("\"max_drawdown\":-202"), "{report}");
+    assert!(report.contains("\"max_drawdown_usd\":-202"), "{report}");
     assert!(report.contains("\"profit_factor\":0.707921"), "{report}");
     assert!(report.contains("\"recovery\":-0.292079"), "{report}");
     assert!(report.contains("no %-return, no subset TWR"), "{report}");

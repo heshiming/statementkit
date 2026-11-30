@@ -236,7 +236,7 @@ fn record_json(block: Block, bad_identity: &mut usize, bad_period: &mut usize) -
             },
         ),
         (
-            "day_pnl".to_string(),
+            "period_pnl".to_string(),
             match day_pnl {
                 Some(v) => Value::num(&v),
                 None => Value::Null,

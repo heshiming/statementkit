@@ -27,7 +27,7 @@ fn realized_plus_carry_sums() {
 #[test]
 fn metrics_without_capital_base() {
     let report = report_fixture_set(5);
-    assert!(report.contains("\"max_drawdown\":-2010"), "{report}");
+    assert!(report.contains("\"max_drawdown_usd\":-2010"), "{report}");
     assert!(report.contains("\"profit_factor\":0.845771"), "{report}");
     assert!(report.contains("\"recovery\":-0.154229"), "{report}");
     assert!(
