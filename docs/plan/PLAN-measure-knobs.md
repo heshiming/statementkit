@@ -280,4 +280,23 @@ file Ending Values, min/max disclosed; ledger legs keyed as in `capital_base`)
 
 ## Results
 
-(to be recorded by the implementation run)
+Landed as 10 commits (step 6 split when the ledger-`?rf=` decision arose),
+each green on the full battery:
+
+1. `9f57f25` knob grammar (Params, BadSpec, dup-base reject)
+2. `8bfdd0f` shared curve ingest (risk_series.json byte-identical gate)
+3. `a06a342` risk-ratios + rf knob (registry 32 -> 33)
+4. `a323d14` tail-risk + alpha/horizon knobs (33 -> 34)
+5. `465aabb` shared ledger metrics (all four ledger vectors byte-identical)
+6. `7b3734f` xirr rf + capital-base vol_target knobs
+   (`c71074f` plan decision: rf stays OFF the dollar-ledger targets — the
+   dollar mean admits no annual decimal deduction)
+7. `9efb299` economics target (34 -> 35)
+8. `ceb74a8` cross-binding drill: stream.json extended to 32 files and
+   knobbed specs; all four bindings green with zero binding source changes
+   (go re-run with `-count=1` to defeat test caching over runtime reads)
+
+Every knob-bearing fragment echoes its knob only when given; defaults stay
+byte-identical to the pre-plan baseline vectors; floors render null with
+naming notes. Docs rebuild clean (`scripts/docs.sh`, no warnings);
+`grep TODO/FIXME crates/statementkit/src` empty; extractors.md ships 35.
