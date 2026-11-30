@@ -1,6 +1,7 @@
 //! Target interface: one extraction goal per implementation file,
 //! registered by name, selected at session open, mutually ignorant.
 
+use crate::dec::Dec;
 use crate::json::Value;
 use crate::targets;
 
@@ -34,101 +35,295 @@ pub trait Target {
     fn report(&self) -> Value;
 }
 
-/// Every built target, by name.
-type Factory = fn() -> Box<dyn Target>;
+/// Caller-declared scalar knobs from a spec query (`name?k=v&k=v`).
+/// Values are bare finite decimals; a target takes the knobs it knows
+/// with [`Params::take_f64`], and a key no target took is rejected.
+#[derive(Default)]
+pub struct Params {
+    pairs: Vec<(String, Dec)>,
+    taken: Vec<bool>,
+}
 
-pub(crate) fn registry() -> &'static [(&'static str, Factory)] {
+impl Params {
+    /// Parse the part after `?`; the error names the offending part.
+    fn parse(query: &str) -> Result<Params, String> {
+        if query.is_empty() {
+            return Err("empty query".to_string());
+        }
+        let mut pairs: Vec<(String, Dec)> = Vec::new();
+        for part in query.split('&') {
+            let (k, v) = part
+                .split_once('=')
+                .ok_or_else(|| format!("'{part}' is not k=v"))?;
+            if k.is_empty()
+                || !k.starts_with(|c: char| c.is_ascii_lowercase() || c == '_')
+                || !k
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+            {
+                return Err(format!("knob key '{k}' is not snake_case"));
+            }
+            if !is_bare_decimal(v) {
+                return Err(format!("knob value '{v}' is not a bare finite decimal"));
+            }
+            let d = Dec::parse(v).map_err(|_| format!("knob value '{v}' is not a decimal"))?;
+            if pairs.iter().any(|(ek, _)| ek == k) {
+                return Err(format!("knob '{k}' given twice"));
+            }
+            pairs.push((k.to_string(), d));
+        }
+        Ok(Params {
+            taken: vec![false; pairs.len()],
+            pairs,
+        })
+    }
+
+    /// Take a knob by key within `[lo, hi]`; `Ok(None)` when absent,
+    /// `Err` when present but out of bounds.
+    pub fn take_f64(&mut self, key: &str, lo: f64, hi: f64) -> Result<Option<f64>, String> {
+        let Some(i) = self.pairs.iter().position(|(k, _)| k == key) else {
+            return Ok(None);
+        };
+        self.taken[i] = true;
+        let v = self.pairs[i].1.to_f64();
+        if !v.is_finite() || v < lo || v > hi {
+            return Err(format!("knob '{key}' must be within [{lo}, {hi}]"));
+        }
+        Ok(Some(v))
+    }
+
+    /// Keys the caller gave that no target took.
+    pub fn untouched(&self) -> Vec<&str> {
+        self.pairs
+            .iter()
+            .zip(&self.taken)
+            .filter(|(_, t)| !**t)
+            .map(|((k, _), _)| k.as_str())
+            .collect()
+    }
+}
+
+/// Optional sign, digits, at most one `.`: no parens, no separators,
+/// no ISO affix, no `NaN`, no percent. Statement cell forms are not
+/// knob forms.
+fn is_bare_decimal(s: &str) -> bool {
+    let t = s.strip_prefix('-').unwrap_or(s);
+    !t.is_empty()
+        && t.chars().all(|c| c.is_ascii_digit() || c == '.')
+        && t.matches('.').count() <= 1
+}
+
+type Factory = fn(&mut Params) -> Option<Box<dyn Target>>;
+
+/// Registry entries: name, constructor, accepted knob keys.
+pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static str])] {
     &[
-        ("nav-series", || {
-            Box::new(targets::nav_series::NavSeries::new())
-        }),
-        ("attribution", || {
-            Box::new(targets::attribution::Attribution::new())
-        }),
-        ("risk-series", || {
-            Box::new(targets::risk_series::RiskSeries::new())
-        }),
-        ("twr", || Box::new(targets::twr::Twr::new())),
-        ("xirr", || Box::new(targets::xirr::Xirr::new())),
-        ("interest", || Box::new(targets::interest::Interest::new())),
-        ("basis-recon", || {
-            Box::new(targets::basis_recon::BasisRecon::new())
-        }),
-        ("borrow-fees", || {
-            Box::new(targets::borrow_fees::BorrowFees::new())
-        }),
-        ("leverage", || Box::new(targets::leverage::Leverage::new())),
-        ("cash-coverage", || {
-            Box::new(targets::cash_coverage::CashCoverage::new())
-        }),
-        ("allocation", || Box::new(targets::alloc::Allocation::new())),
-        ("weights", || Box::new(targets::weights::Weights::new())),
-        ("trades", || Box::new(targets::trades::Trades::new())),
-        ("quality", || Box::new(targets::quality::Quality::new())),
-        ("income", || Box::new(targets::income::Income::new())),
-        ("realized-stlt", || {
-            Box::new(targets::realized_stlt::RealizedStlt::new())
-        }),
-        ("symbol-pnl", || {
-            Box::new(targets::symbol_pnl::SymbolPnl::new())
-        }),
-        ("dividends", || {
-            Box::new(targets::dividends::Dividends::new())
-        }),
-        ("stock-loan", || {
-            Box::new(targets::stock_loan::StockLoan::new())
-        }),
+        (
+            "nav-series",
+            |p| plain(p, targets::nav_series::NavSeries::new()),
+            &[],
+        ),
+        (
+            "attribution",
+            |p| plain(p, targets::attribution::Attribution::new()),
+            &[],
+        ),
+        (
+            "risk-series",
+            |p| plain(p, targets::risk_series::RiskSeries::new()),
+            &[],
+        ),
+        ("twr", |p| plain(p, targets::twr::Twr::new()), &[]),
+        ("xirr", |p| plain(p, targets::xirr::Xirr::new()), &[]),
+        (
+            "interest",
+            |p| plain(p, targets::interest::Interest::new()),
+            &[],
+        ),
+        (
+            "basis-recon",
+            |p| plain(p, targets::basis_recon::BasisRecon::new()),
+            &[],
+        ),
+        (
+            "borrow-fees",
+            |p| plain(p, targets::borrow_fees::BorrowFees::new()),
+            &[],
+        ),
+        (
+            "leverage",
+            |p| plain(p, targets::leverage::Leverage::new()),
+            &[],
+        ),
+        (
+            "cash-coverage",
+            |p| plain(p, targets::cash_coverage::CashCoverage::new()),
+            &[],
+        ),
+        (
+            "allocation",
+            |p| plain(p, targets::alloc::Allocation::new()),
+            &[],
+        ),
+        (
+            "weights",
+            |p| plain(p, targets::weights::Weights::new()),
+            &[],
+        ),
+        ("trades", |p| plain(p, targets::trades::Trades::new()), &[]),
+        (
+            "quality",
+            |p| plain(p, targets::quality::Quality::new()),
+            &[],
+        ),
+        ("income", |p| plain(p, targets::income::Income::new()), &[]),
+        (
+            "realized-stlt",
+            |p| plain(p, targets::realized_stlt::RealizedStlt::new()),
+            &[],
+        ),
+        (
+            "symbol-pnl",
+            |p| plain(p, targets::symbol_pnl::SymbolPnl::new()),
+            &[],
+        ),
+        (
+            "dividends",
+            |p| plain(p, targets::dividends::Dividends::new()),
+            &[],
+        ),
+        (
+            "stock-loan",
+            |p| plain(p, targets::stock_loan::StockLoan::new()),
+            &[],
+        ),
         (
             "idle-cash",
-            || Box::new(targets::idle_cash::IdleCash::new()),
+            |p| plain(p, targets::idle_cash::IdleCash::new()),
+            &[],
         ),
-        ("fx-exposure", || {
-            Box::new(targets::fx_exposure::FxExposure::new())
-        }),
-        ("wash-sales", || {
-            Box::new(targets::wash_sales::WashSales::new())
-        }),
-        ("roll-yield", || {
-            Box::new(targets::roll_yield::RollYield::new())
-        }),
-        ("flow-timing", || {
-            Box::new(targets::flow_timing::FlowTiming::new())
-        }),
-        ("family-stated", || {
-            Box::new(targets::family_stated::FamilyStated::new())
-        }),
-        ("family-detected", || {
-            Box::new(targets::family_detected::FamilyDetected::new())
-        }),
-        ("subaccount-ledger", || {
-            Box::new(targets::subaccount_ledger::SubaccountLedger::new())
-        }),
-        ("capital-base", || {
-            Box::new(targets::capital_base::CapitalBase::new())
-        }),
-        ("financing-legs", || {
-            Box::new(targets::financing_legs::FinancingLegs::new())
-        }),
-        ("ticker-map", || {
-            Box::new(targets::ticker_map::TickerMap::new())
-        }),
-        ("subset-ledger", || {
-            Box::new(targets::subset_ledger::SubsetLedger::new())
-        }),
-        ("subset-calendar", || {
-            Box::new(targets::subset_calendar::SubsetCalendar::new())
-        }),
+        (
+            "fx-exposure",
+            |p| plain(p, targets::fx_exposure::FxExposure::new()),
+            &[],
+        ),
+        (
+            "wash-sales",
+            |p| plain(p, targets::wash_sales::WashSales::new()),
+            &[],
+        ),
+        (
+            "roll-yield",
+            |p| plain(p, targets::roll_yield::RollYield::new()),
+            &[],
+        ),
+        (
+            "flow-timing",
+            |p| plain(p, targets::flow_timing::FlowTiming::new()),
+            &[],
+        ),
+        (
+            "family-stated",
+            |p| plain(p, targets::family_stated::FamilyStated::new()),
+            &[],
+        ),
+        (
+            "family-detected",
+            |p| plain(p, targets::family_detected::FamilyDetected::new()),
+            &[],
+        ),
+        (
+            "subaccount-ledger",
+            |p| plain(p, targets::subaccount_ledger::SubaccountLedger::new()),
+            &[],
+        ),
+        (
+            "capital-base",
+            |p| plain(p, targets::capital_base::CapitalBase::new()),
+            &[],
+        ),
+        (
+            "financing-legs",
+            |p| plain(p, targets::financing_legs::FinancingLegs::new()),
+            &[],
+        ),
+        (
+            "ticker-map",
+            |p| plain(p, targets::ticker_map::TickerMap::new()),
+            &[],
+        ),
+        (
+            "subset-ledger",
+            |p| plain(p, targets::subset_ledger::SubsetLedger::new()),
+            &[],
+        ),
+        (
+            "subset-calendar",
+            |p| plain(p, targets::subset_calendar::SubsetCalendar::new()),
+            &[],
+        ),
     ]
+}
+
+/// Constructor shim for knobless targets.
+fn plain<T: Target + 'static>(_p: &mut Params, t: T) -> Option<Box<dyn Target>> {
+    Some(Box::new(t))
+}
+
+/// Base name of a spec, the part before any `?` query.
+pub(crate) fn base_of(spec: &str) -> &str {
+    spec.split('?').next().unwrap_or(spec)
+}
+
+/// Why a spec failed to build. `Unknown` keeps the unknown-name error
+/// path byte-identical (the node suite asserts its message text).
+pub(crate) enum BuildError {
+    Unknown,
+    Bad(String),
+}
+
+pub(crate) fn build(spec: &str) -> Result<Box<dyn Target>, BuildError> {
+    let (base, query) = match spec.split_once('?') {
+        Some((b, q)) => (b, Some(q)),
+        None => (spec, None),
+    };
+    let Some((name, f, knobs)) = registry().iter().find(|(n, _, _)| *n == base).copied() else {
+        return Err(BuildError::Unknown);
+    };
+    let accepts = || {
+        if knobs.is_empty() {
+            format!("target '{name}' accepts no knobs")
+        } else {
+            format!("target '{name}' accepts: {}", knobs.join(", "))
+        }
+    };
+    let mut params = match query {
+        None => Params::default(),
+        Some(q) => Params::parse(q).map_err(|e| BuildError::Bad(format!("{e}; {}", accepts())))?,
+    };
+    if let Some(k) = params
+        .pairs
+        .iter()
+        .map(|(k, _)| k)
+        .find(|k| !knobs.contains(&k.as_str()))
+    {
+        return Err(BuildError::Bad(format!(
+            "unknown knob '{k}'; {}",
+            accepts()
+        )));
+    }
+    match f(&mut params) {
+        None => Err(BuildError::Bad(format!("bad knob value: {}", accepts()))),
+        Some(t) if params.untouched().is_empty() => Ok(t),
+        Some(_) => Err(BuildError::Bad(format!(
+            "knobs left unused: {}; {}",
+            params.untouched().join(", "),
+            accepts()
+        ))),
+    }
 }
 
 /// Names accepted by [`crate::Session::open`].
 pub fn target_names() -> Vec<&'static str> {
-    registry().iter().map(|(n, _)| *n).collect()
-}
-
-pub(crate) fn build(name: &str) -> Option<Box<dyn Target>> {
-    registry()
-        .iter()
-        .find(|(n, _)| *n == name)
-        .map(|(_, f)| f())
+    registry().iter().map(|(n, _, _)| *n).collect()
 }

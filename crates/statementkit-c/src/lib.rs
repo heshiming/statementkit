@@ -78,7 +78,9 @@ unsafe fn write_err(err: *mut c_char, cap: usize, msg: &str) {
 /// non-empty, the session applies that ticker selection and emits a
 /// `filter` report fragment. On success `*out` holds the session; on
 /// failure the status is returned and, if `err` is non-null, a message
-/// is written into it. An unknown target name is `SK_INVALID`.
+/// is written into it. An unknown target name, a bad spec
+/// (`name?k=v` grammar), an unknown knob, or an out-of-limit value
+/// is `SK_INVALID`.
 ///
 /// # Safety
 /// `out` writable; `names`/`tickers` per [`read_str_array`]; `err`

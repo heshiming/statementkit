@@ -26,7 +26,11 @@ const char *sk_version(void);
    never as unwinding into C. */
 typedef struct SkSession SkSession;
 
-/* Open a session over the named targets. With n_tickers > 0, the
+/* Open a session over the named targets. Names are `name` or
+   `name?k=v&k=v` (caller-declared scalar knobs, bare finite
+   decimal values; e.g. "risk-ratios?rf=0.03"). An unknown target
+   name, a bad spec, an unknown knob key or an out-of-limit value
+   is SK_INVALID. With n_tickers > 0, the ticker selection applies;
    session applies that ticker selection and its report carries a
    "filter" fragment. On SK_OK *out is a live session; otherwise *out
    is NULL and, if err != NULL, the message is written into err (NUL,

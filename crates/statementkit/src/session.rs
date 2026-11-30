@@ -238,6 +238,9 @@ pub enum SessionError {
     /// Requested target names that do not exist; carries the unknown
     /// names in request order.
     UnknownTargets(Vec<String>),
+    /// A spec failed to parse, named a knob its target does not
+    /// accept, or duplicated another spec's base name.
+    BadSpec(String),
 }
 
 impl fmt::Display for SessionError {
@@ -249,6 +252,9 @@ impl fmt::Display for SessionError {
                 names.join(", "),
                 target::target_names().join(", ")
             ),
+            SessionError::BadSpec(reason) => {
+                write!(f, "bad target spec: {reason}")
+            }
         }
     }
 }
@@ -275,17 +281,33 @@ impl Session {
     }
 
     /// Session with the named targets; fails listing the unknown names.
+    /// Specs may carry knob queries (`"risk-ratios?rf=0.03"`); a bad
+    /// spec or a duplicated base name is [`SessionError::BadSpec`].
     pub fn open(names: &[&str]) -> Result<Self, SessionError> {
         let mut targets = Vec::new();
         let mut unknown = Vec::new();
         for name in names {
             match target::build(name) {
-                Some(t) => targets.push(t),
-                None => unknown.push((*name).to_string()),
+                Ok(t) => targets.push(t),
+                Err(target::BuildError::Unknown) => unknown.push((*name).to_string()),
+                Err(target::BuildError::Bad(reason)) => {
+                    return Err(SessionError::BadSpec(format!("'{name}': {reason}")));
+                }
             }
         }
         if !unknown.is_empty() {
             return Err(SessionError::UnknownTargets(unknown));
+        }
+        for (i, a) in names.iter().enumerate() {
+            if let Some(b) = names[i + 1..]
+                .iter()
+                .find(|b| target::base_of(b) == target::base_of(a))
+            {
+                return Err(SessionError::BadSpec(format!(
+                    "duplicate target '{}': '{a}' and '{b}'",
+                    target::base_of(a)
+                )));
+            }
         }
         let mut s = Session {
             targets,
