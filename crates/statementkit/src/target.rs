@@ -138,6 +138,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             |p| targets::risk_ratios::RiskRatios::new(p).map(|t| Box::new(t) as Box<dyn Target>),
             &["rf"],
         ),
+        (
+            "tail-risk",
+            |p| targets::tail_risk::TailRisk::new(p).map(|t| Box::new(t) as Box<dyn Target>),
+            &["rf", "alpha", "horizon"],
+        ),
         ("twr", |p| plain(p, targets::twr::Twr::new()), &[]),
         ("xirr", |p| plain(p, targets::xirr::Xirr::new()), &[]),
         (

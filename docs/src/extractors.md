@@ -1,6 +1,6 @@
 # Extractors
 
-The library ships 33 pluggable extractors — *targets*. A session opens over a selection of them and the report carries exactly one fragment per target, keyed by name:
+The library ships 34 pluggable extractors — *targets*. A session opens over a selection of them and the report carries exactly one fragment per target, keyed by name:
 
 ```python
 from statementkit import Session
@@ -43,6 +43,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 | [flow-timing](#flow-timing) | Monthly |
 | [risk-series](#risk-series) | Daily+Monthly |
 | [risk-ratios](#risk-ratios) | Daily+Monthly |
+| [tail-risk](#tail-risk) | Daily+Monthly |
 | [attribution](#attribution) | Any cadence |
 | [capital-base](#capital-base) | Monthly |
 | [realized-stlt](#realized-stlt) | Annual |
@@ -817,6 +818,38 @@ Example output (day grain, 32 points, no rf):
   ],
   "notes": [
     "ratios are f64 rounded to 6 decimals; a measure below its point-count floor is null"
+  ]
+}
+```
+
+### tail-risk
+
+Historical VaR/CVaR levels per grain on the shared curve, on excess returns `x_i = r_i − rf/freq`. Quantiles are type-7 linear interpolation; `z(α)` is the Acklam rational approximation with two Halley refinements (exact to ~1e-12; tabulated: z(0.05) = −1.644854, z(0.01) = −2.326348). Levels default to {0.95, 0.99}; the `alpha` knob adds one (`0.5 < α < 0.999`). `horizon` (integer days) scales the magnitude ratios and amounts by √h — iid assumption, noted; `tail_ratio`, `skew` and `excess_kurtosis` are shape measures and stay unscaled. Amounts are ratio × final de-flowed equity, statement base currency (no suffix: `_usd` is reserved for rate-converted money). Floors: VaR/CVaR historical and amounts n≥20, normal VaR n≥2, Cornish–Fisher VaR n≥30, skew n≥3, kurtosis n≥4 — a confident number from a thin sample is banned; below-floor measures render null.
+
+**Statements:** Daily+Monthly — the dense 32-point day curve clears every floor (risk_d1-d4 + curve_d01-d28); a 1-point range record pins the all-null regime.
+
+Example output (day grain record, defaults):
+
+```json
+{
+  "grain": "day",
+  "points": 32,
+  "from": "2026-01-05",
+  "to": "2026-02-05",
+  "skew": -2.599402,
+  "excess_kurtosis": 14.076041,
+  "tail_ratio": 4.146939,
+  "levels": [
+    {
+      "alpha": 0.95,
+      "var_hist_ratio": 0.005038,
+      "cvar_hist_ratio": 0.052525,
+      "var_norm_ratio": 0.035768,
+      "var_cf_ratio": 0.043265,
+      "var_amount": 5289.706106,
+      "cvar_amount": 55151.515152
+    },
+    "..."
   ]
 }
 ```

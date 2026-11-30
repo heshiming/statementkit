@@ -28,6 +28,7 @@ pub mod subaccount_ledger;
 pub mod subset_calendar;
 pub mod subset_ledger;
 pub mod symbol_pnl;
+pub mod tail_risk;
 pub mod ticker_map;
 pub mod trades;
 pub mod twr;
