@@ -262,7 +262,7 @@ impl Target for FlowTiming {
             ];
             if nav > Dec::ZERO {
                 obj.push((
-                    "flow_pct_of_nav".to_string(),
+                    "flow_over_nav".to_string(),
                     Value::Num(json::ratio_text(fl.to_f64() / nav.to_f64())),
                 ));
             }
@@ -321,7 +321,7 @@ impl Target for FlowTiming {
                         Value::Num(json::ratio_text(twr_total)),
                     ),
                     (
-                        "annualized".to_string(),
+                        "return_annualized".to_string(),
                         Value::Num(if twr_ann.is_finite() {
                             json::ratio_text(twr_ann)
                         } else {
@@ -335,7 +335,7 @@ impl Target for FlowTiming {
                 xirr.map_or(Value::Null, |x| Value::Num(json::ratio_text(x))),
             ),
             (
-                "behavior_gap_pp_yr".to_string(),
+                "behavior_gap_annualized".to_string(),
                 gap.map_or(Value::Null, |g| Value::Num(json::ratio_text(g))),
             ),
             (

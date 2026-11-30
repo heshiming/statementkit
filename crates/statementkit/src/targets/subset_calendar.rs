@@ -246,7 +246,7 @@ impl Target for SubsetCalendar {
                     ("legs".to_string(), Value::Num(legs.to_string())),
                     ("mark_usd".to_string(), Value::num(v)),
                     (
-                        "pct_of_nav".to_string(),
+                        "weight".to_string(),
                         pct.map_or(Value::Null, |p| Value::Num(json::ratio_text(p))),
                     ),
                 ]));

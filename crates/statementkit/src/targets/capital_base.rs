@@ -15,7 +15,7 @@
 //!   the capital whose risk budget equals the risk actually taken.
 //!
 //! K is held constant and never compounded: levels annualize
-//! additively (`ann_return = mean(pnl)/K x periods/yr`) and the
+//! additively (`return_annualized = mean(pnl)/K x periods/yr`) and the
 //! level label is "cumulated % of notional capital", never CAGR.
 //! Across every base Sharpe, Recovery and PF are identical — the
 //! level is the convention, the ratios are the fact.
@@ -311,12 +311,15 @@ fn levels(
             }),
         ),
         (
-            "ann_return".to_string(),
+            "return_annualized".to_string(),
             ann_return.map_or(Value::Null, num),
         ),
-        ("ann_vol".to_string(), ann_vol.map_or(Value::Null, num)),
         (
-            "cum_pct".to_string(),
+            "volatility_annualized".to_string(),
+            ann_vol.map_or(Value::Null, num),
+        ),
+        (
+            "cum_ratio".to_string(),
             Value::Num(if k > 0.0 {
                 json::ratio_text(total / k)
             } else {

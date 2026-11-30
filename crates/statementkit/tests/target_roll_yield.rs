@@ -54,8 +54,8 @@ fn unmatched_close_stays_out() {
 #[test]
 fn cost_shares_of_nav() {
     let report = report_csvs(&[&fixture("roll_m1.csv")], 8);
-    assert!(report.contains("\"cost_pct_of_nav\":0.01"), "{report}");
-    assert!(report.contains("\"cost_pct_of_nav\":0.00625"), "{report}");
+    assert!(report.contains("\"cost_over_nav\":0.01"), "{report}");
+    assert!(report.contains("\"cost_over_nav\":0.00625"), "{report}");
 }
 
 #[test]

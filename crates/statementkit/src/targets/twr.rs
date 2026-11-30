@@ -231,7 +231,7 @@ impl Target for Twr {
                         json::ratio(Some(factor - 1.0))
                     },
                 ),
-                ("annualized".to_string(), json::ratio(annualized)),
+                ("return_annualized".to_string(), json::ratio(annualized)),
             ])
         };
         let mut notes = vec![Value::Str(

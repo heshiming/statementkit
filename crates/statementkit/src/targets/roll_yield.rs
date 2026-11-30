@@ -285,7 +285,10 @@ impl Target for RollYield {
                     ("quantity".to_string(), Value::num(&take)),
                     ("multiplier".to_string(), Value::num(&mult_c)),
                     ("roll_cost".to_string(), Value::num(&cost)),
-                    ("gap_pct".to_string(), Value::Num(json::ratio_text(gap_pct))),
+                    (
+                        "gap_ratio".to_string(),
+                        Value::Num(json::ratio_text(gap_pct)),
+                    ),
                     (
                         "gap_annualized".to_string(),
                         Value::Num(json::ratio_text(ann)),
@@ -294,7 +297,7 @@ impl Target for RollYield {
                 if let Some(nav) = self.file_nav(c) {
                     if nav > Dec::ZERO {
                         obj.push((
-                            "cost_pct_of_nav".to_string(),
+                            "cost_over_nav".to_string(),
                             Value::Num(json::ratio_text(cost.to_f64() / nav.to_f64())),
                         ));
                     }

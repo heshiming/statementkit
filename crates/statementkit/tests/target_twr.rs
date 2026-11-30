@@ -54,7 +54,10 @@ fn chain_is_multiplicative_with_overlap_note() {
         report.contains("\"cumulative_return\":-0.015293"),
         "{report}"
     );
-    assert!(report.contains("\"annualized\":-0.089549"), "{report}");
+    assert!(
+        report.contains("\"return_annualized\":-0.089549"),
+        "{report}"
+    );
     assert!(
         report.contains("overlapping statement periods chained anyway: 1"),
         "{report}"

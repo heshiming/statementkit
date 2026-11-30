@@ -54,7 +54,7 @@ fn marks_are_signed_and_converted_at_the_files_own_rate() {
     let report = report(&["ABC"], 4);
     // short EUR option leg: -500 x 1.10
     assert!(
-        report.contains("{\"root\":\"ABC\",\"legs\":1,\"mark_usd\":-550,\"pct_of_nav\":-0.000579}"),
+        report.contains("{\"root\":\"ABC\",\"legs\":1,\"mark_usd\":-550,\"weight\":-0.000579}"),
         "{report}"
     );
     assert!(report.contains("premium notional"), "{report}");

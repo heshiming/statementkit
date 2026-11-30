@@ -25,8 +25,14 @@ fn notional_bases_disclose_k() {
     );
     assert!(report.contains("\"k\":2000000"), "{report}");
     // same period ledger at 100k vs 2M: level spread is 20x
-    assert!(report.contains("\"ann_return\":-0.377425"), "{report}");
-    assert!(report.contains("\"ann_return\":-0.018871"), "{report}");
+    assert!(
+        report.contains("\"return_annualized\":-0.377425"),
+        "{report}"
+    );
+    assert!(
+        report.contains("\"return_annualized\":-0.018871"),
+        "{report}"
+    );
 }
 
 #[test]
@@ -44,9 +50,12 @@ fn family_nav_base_is_time_average_disclosed() {
 #[test]
 fn vol_target_base_returns_equal_target_vol() {
     let report = report_fixture_set(6);
-    // K = realized annual $-vol / 15% -> ann_vol is 0.15 by construction
+    // K = realized annual $-vol / 15% -> volatility_annualized is 0.15 by construction
     assert!(report.contains("\"kind\":\"vol-target\""), "{report}");
-    assert!(report.contains("\"ann_vol\":0.15"), "{report}");
+    assert!(
+        report.contains("\"volatility_annualized\":0.15"),
+        "{report}"
+    );
 }
 
 #[test]

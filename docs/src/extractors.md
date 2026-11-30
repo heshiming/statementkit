@@ -655,7 +655,7 @@ Example output:
     "to": "2026-10-31",
     "years": 0.164271,
     "cumulative_return": -0.015293,
-    "annualized": -0.089549
+    "return_annualized": -0.089549
   }
 }
 ```
@@ -713,10 +713,10 @@ Example output:
   },
   "twr": {
     "cumulative_return": -0.0408,
-    "annualized": -0.119081
+    "return_annualized": -0.119081
   },
   "mwr_xirr_annualized": 0.504705,
-  "behavior_gap_pp_yr": 0.623786,
+  "behavior_gap_annualized": 0.623786,
   "flow_periods": 2,
   "events": [
     {
@@ -843,16 +843,16 @@ Example output:
         {
           "kind": "notional",
           "k": 100000,
-          "ann_return": -0.377425,
-          "ann_vol": 0.260601,
-          "cum_pct": -0.0031
+          "return_annualized": -0.377425,
+          "volatility_annualized": 0.260601,
+          "cum_ratio": -0.0031
         },
         {
           "kind": "family-nav",
           "k": 1000000,
-          "ann_return": -0.037742,
-          "ann_vol": 0.02606,
-          "cum_pct": -0.00031,
+          "return_annualized": -0.037742,
+          "volatility_annualized": 0.02606,
+          "cum_ratio": -0.00031,
           "nav_min": 900000,
           "nav_max": 1100000
         },
@@ -1058,7 +1058,7 @@ Example output:
         "root": "XYZ",
         "legs": 1,
         "mark_usd": 2500,
-        "pct_of_nav": 0.0025
+        "weight": 0.0025
       }
     ],
     "total": 2500,
@@ -1150,9 +1150,9 @@ Example output:
       "quantity": 2,
       "multiplier": 1000,
       "roll_cost": 2000,
-      "gap_pct": -0.014286,
+      "gap_ratio": -0.014286,
       "gap_annualized": -0.171429,
-      "cost_pct_of_nav": 0.01
+      "cost_over_nav": 0.01
     },
     {
       "flat_date": "2026-06-15",
@@ -1163,9 +1163,9 @@ Example output:
       "quantity": 5,
       "multiplier": 5,
       "roll_cost": 1250,
-      "gap_pct": 0.010417,
+      "gap_ratio": 0.010417,
       "gap_annualized": 0.125,
-      "cost_pct_of_nav": 0.00625
+      "cost_over_nav": 0.00625
     }
   ],
   "unmatched_closes": 1,

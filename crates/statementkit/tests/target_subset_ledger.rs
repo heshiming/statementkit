@@ -68,10 +68,10 @@ fn non_usd_counted_not_mixed() {
 #[test]
 fn declared_bases_move_ratios_do_not() {
     let report = report_fixture_set(6);
-    // subset stream [640, 95]: cum_pct of the declared K, labeled
+    // subset stream [640, 95]: cum_ratio of the declared K, labeled
     // percent-of-capital, never CAGR
     assert!(
-        report.contains("{\"kind\":\"notional\",\"k\":100000,\"ann_return\":0.0433,\"ann_vol\":0.009354,\"cum_pct\":0.00735}"),
+        report.contains("{\"kind\":\"notional\",\"k\":100000,\"return_annualized\":0.0433,\"volatility_annualized\":0.009354,\"cum_ratio\":0.00735}"),
         "{report}"
     );
     assert!(

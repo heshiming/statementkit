@@ -315,12 +315,15 @@ fn declared_bases(pnls: &[f64], spans: &[i64], navs: &BTreeMap<String, Dec>) -> 
                 }),
             ),
             (
-                "ann_return".to_string(),
+                "return_annualized".to_string(),
                 ann_return.map_or(Value::Null, num),
             ),
-            ("ann_vol".to_string(), ann_vol.map_or(Value::Null, num)),
             (
-                "cum_pct".to_string(),
+                "volatility_annualized".to_string(),
+                ann_vol.map_or(Value::Null, num),
+            ),
+            (
+                "cum_ratio".to_string(),
                 if k > 0.0 {
                     Value::Num(json::ratio_text(total / k))
                 } else {
