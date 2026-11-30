@@ -257,6 +257,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &["vol_target"],
         ),
         (
+            "economics",
+            |p| plain(p, targets::economics::Economics::new()),
+            &[],
+        ),
+        (
             "financing-legs",
             |p| plain(p, targets::financing_legs::FinancingLegs::new()),
             &[],

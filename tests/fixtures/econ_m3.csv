@@ -1,0 +1,16 @@
+Statement,Header,Account ID,Currency,Period,When Generated
+Statement,Data,Account ID,AAA0000002
+Statement,Data,Currency,USD
+Statement,Data,Period,"March 1, 2026 - March 31, 2026"
+Statement,Data,When Generated,"April 1, 2026, 04:02:11 EDT"
+Trades,Header,Account,Symbol,Date/Time,Currency,Buy/Sell,Quantity,Trade Price,Realized P/L,Comm/Fee
+Trades,Data,AAA0000002,GHI,2026-03-04 10:00:00,USD,BUY,300,50,0,-15
+Trades,Data,AAA0000002,GHI,2026-03-25 15:00:00,USD,SELL,-300,55,1500,-15
+Dividends,Header,Account,Symbol,Ex Date,Amount,Description
+Dividends,Data,AAA0000002,GHI,20260318,200,CASH DIVIDEND
+Interest,Header,Currency,Account,Date,Description,Amount
+Interest,Data,USD,AAA0000002,20260331,CREDIT INTEREST,25
+Cash Report,Header,Category,Currency,Total,Securities,Futures,Paxos
+Cash Report,Data,Base Currency Summary,USD,400000,400000,0,0
+Change in Combined NAV,Header,Field,Value
+Change in NAV,Data,Ending Value,402000

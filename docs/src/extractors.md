@@ -1,6 +1,6 @@
 # Extractors
 
-The library ships 34 pluggable extractors — *targets*. A session opens over a selection of them and the report carries exactly one fragment per target, keyed by name:
+The library ships 35 pluggable extractors — *targets*. A session opens over a selection of them and the report carries exactly one fragment per target, keyed by name:
 
 ```python
 from statementkit import Session
@@ -31,6 +31,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 | [borrow-fees](#borrow-fees) | Monthly |
 | [financing-legs](#financing-legs) | Monthly |
 | [stock-loan](#stock-loan) | Annual |
+| [economics](#economics) | Monthly |
 | [allocation](#allocation) | Daily+Monthly |
 | [weights](#weights) | Daily |
 | [leverage](#leverage) | Any cadence (one point per file) |
@@ -343,6 +344,39 @@ Example output:
       "residual": 0
     }
   ]
+}
+```
+
+### economics
+
+Extracts the decision-table activity keys per account-year: one record per (leg, year), the leg keyed as in [capital-base](#capital-base). `avg_nav` is the mean of the file `Ending Value` NAVs in the group (month-average; min/max disclosed). `turnover_pct` = min(gross buys, gross sells) / avg_nav x 100 on PERCENT scale (the SEC-prospectus convention; gross is |Quantity x Trade Price| on base-ccy Trades rows). `cost_ratio` = (|commissions| + |borrow fees|) / avg_nav. `income_yield` = gross_div / avg_nav with gross_div = Dividends − Withholding Tax, so `tax_efficiency` = 1 − |wwt| / gross_div reads on the gross basis. `effective_borrow_rate` = |debit interest| / mean negative Cash Report balance, null without a negative day. `win_rate`/`payoff_ratio`/`expectancy` run on the file-grain ledger series (realized + carry). Sign classification, never description wording; foreign-currency rows are counted in `non_usd_rows` and dropped, never mixed.
+
+**Statements:** Monthly — one record per account-year rolled across the monthlies.
+
+Example output:
+
+```json
+{
+  "records": [
+    {
+      "account": "AAA0000001",
+      "year": "2026",
+      "months": 2,
+      "avg_nav": 1035000,
+      "nav_min": 1010000,
+      "nav_max": 1060000,
+      "turnover_pct": 4.202899,
+      "cost_ratio": 0.000243,
+      "income_yield": 0.00058,
+      "tax_efficiency": 0.833333,
+      "effective_borrow_rate": 0.022,
+      "win_rate": 0.5,
+      "payoff_ratio": 1.10083,
+      "expectancy": 79,
+      "non_usd_rows": 1
+    }
+  ],
+  "notes": ["..."]
 }
 ```
 

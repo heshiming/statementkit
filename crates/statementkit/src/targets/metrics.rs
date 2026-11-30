@@ -167,8 +167,7 @@ impl Ledger {
         }
     }
 
-    // Consumed by `economics` (knobs plan step 7); rendered only where asked.
-    #[allow(dead_code)]
+    // Consumed by `economics`; ledger series keep these for step 7 keys.
     pub(crate) fn win_rate(&self) -> Option<f64> {
         let nz = self.n_pos + self.n_neg;
         if nz > 0 {
@@ -178,18 +177,12 @@ impl Ledger {
         }
     }
 
-    #[allow(dead_code)]
     pub(crate) fn payoff_ratio(&self) -> Option<f64> {
         if self.n_pos > 0 && self.n_neg > 0 {
             Some((self.pos / self.n_pos as f64) / (self.neg / self.n_neg as f64).abs())
         } else {
             None
         }
-    }
-
-    #[allow(dead_code)]
-    pub(crate) fn expectancy(&self) -> f64 {
-        self.mean
     }
 }
 

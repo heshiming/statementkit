@@ -1,0 +1,23 @@
+Statement,Header,Account ID,Currency,Period,When Generated
+Statement,Data,Account ID,AAA0000001
+Statement,Data,Currency,USD
+Statement,Data,Period,"January 1, 2026 - January 31, 2026"
+Statement,Data,When Generated,"February 1, 2026, 04:02:11 EDT"
+Trades,Header,Account,Symbol,Date/Time,Currency,Buy/Sell,Quantity,Trade Price,Realized P/L,Comm/Fee
+Trades,Data,AAA0000001,ABC,2026-01-05 10:00:00,USD,BUY,200,150,0,-30
+Trades,Data,AAA0000001,ABC,2026-01-08 09:35:00,USD,BUY,100,100,0,-20
+Trades,Data,AAA0000001,ABC,2026-01-20 15:00:00,USD,SELL,-150,160,1500,-25
+Trades,Data,AAA0000001,EURX,2026-01-22 11:00:00,EUR,BUY,10,80,0,-2
+Dividends,Header,Account,Symbol,Ex Date,Amount,Description
+Dividends,Data,AAA0000001,ABC,20260115,500,CASH DIVIDEND
+Withholding Tax,Header,Currency,Account,Symbol,Date,Description,Amount
+Withholding Tax,Data,USD,AAA0000001,ABC,20260115,WITHHOLDING TAX,-100
+Interest,Header,Currency,Account,Date,Description,Amount
+Interest,Data,USD,AAA0000001,20260131,CREDIT INTEREST,60
+Interest,Data,USD,AAA0000001,20260131,BROKER INTEREST PAID,-200
+Borrow Fee Details,Header,Account,Symbol,Currency,Date,Borrow Quantity,Borrow Fee
+Borrow Fee Details,Data,AAA0000001,ABC,USD,20260131,100,-60
+Cash Report,Header,Category,Currency,Total,Securities,Futures,Paxos
+Cash Report,Data,Base Currency Summary,USD,1050000,1050000,0,0
+Change in Combined NAV,Header,Field,Value
+Change in NAV,Data,Ending Value,1060000
