@@ -13,11 +13,15 @@
 //! same period P&L over three denominators: start (TWR-style),
 //! end (ROI-style), days-weighted average investment (ROAI-style).
 //! Ratios are f64; money stays exact decimal.
+//!
+//! `?rf=` (annual decimal) adds per-record
+//! `excess_return_annualized` = xirr_annualized − rf and a root `"rf"`
+//! echo; without the knob neither appears.
 
 use crate::dates;
 use crate::dec::Dec;
 use crate::json::{self, Value};
-use crate::target::{RowRef, Target};
+use crate::target::{Params, RowRef, Target};
 
 const NAV_SECTION: &str = "Change in Combined NAV";
 
@@ -40,6 +44,7 @@ struct File {
 }
 
 pub struct Xirr {
+    rf: Option<f64>,
     file: File,
     records: Vec<Value>,
     no_solve: usize,
@@ -49,15 +54,17 @@ pub struct Xirr {
 }
 
 impl Xirr {
-    pub fn new() -> Self {
-        Xirr {
+    pub fn new(params: &mut Params) -> Option<Self> {
+        let rf = params.take_f64("rf", -0.5, 0.5).ok()?;
+        Some(Xirr {
+            rf,
             file: File::default(),
             records: Vec::new(),
             no_solve: 0,
             net_mismatch: 0,
             outside: 0,
             skipped_ccy: 0,
-        }
+        })
     }
 
     fn finish_file(&mut self) {
@@ -175,6 +182,12 @@ impl Xirr {
             ("xirr_period".to_string(), json::ratio(period_r)),
             ("xirr_annualized".to_string(), json::ratio(annualized)),
         ];
+        if let Some(rf) = self.rf {
+            members.push((
+                "excess_return_annualized".to_string(),
+                json::ratio(annualized.map(|a| a - rf)),
+            ));
+        }
         if source == "none" {
             members.push(("xirr_note".to_string(), Value::Str("no flow".to_string())));
         } else if period_r.is_none() {
@@ -333,9 +346,11 @@ impl Target for Xirr {
                 self.skipped_ccy
             )));
         }
-        Value::Obj(vec![
-            ("records".to_string(), Value::Arr(self.records.clone())),
-            ("notes".to_string(), Value::Arr(notes)),
-        ])
+        let mut root = vec![("records".to_string(), Value::Arr(self.records.clone()))];
+        if let Some(rf) = self.rf {
+            root.push(("rf".to_string(), Value::Num(json::ratio_text(rf))));
+        }
+        root.push(("notes".to_string(), Value::Arr(notes)));
+        Value::Obj(root)
     }
 }

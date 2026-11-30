@@ -144,7 +144,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &["rf", "alpha", "horizon"],
         ),
         ("twr", |p| plain(p, targets::twr::Twr::new()), &[]),
-        ("xirr", |p| plain(p, targets::xirr::Xirr::new()), &[]),
+        (
+            "xirr",
+            |p| targets::xirr::Xirr::new(p).map(|t| Box::new(t) as Box<dyn Target>),
+            &["rf"],
+        ),
         (
             "interest",
             |p| plain(p, targets::interest::Interest::new()),
@@ -249,8 +253,8 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
         ),
         (
             "capital-base",
-            |p| plain(p, targets::capital_base::CapitalBase::new()),
-            &[],
+            |p| targets::capital_base::CapitalBase::new(p).map(|t| Box::new(t) as Box<dyn Target>),
+            &["vol_target"],
         ),
         (
             "financing-legs",

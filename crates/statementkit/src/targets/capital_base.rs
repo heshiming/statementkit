@@ -11,8 +11,9 @@
 //!   time-average of the file `Ending Value` NAVs; watch outlier
 //!   months (one deposit can multiply the base and silently dilute
 //!   the ratio — the base min/max is disclosed);
-//! - `vol-target`: K = realized annual $-vol ÷ target-vol (15%),
-//!   the capital whose risk budget equals the risk actually taken.
+//! - `vol-target`: K = realized annual $-vol ÷ target-vol (15%
+//!   default, `?vol_target=` knob), the capital whose risk budget
+//!   equals the risk actually taken.
 //!
 //! K is held constant and never compounded: levels annualize
 //! additively (`return_annualized = mean(pnl)/K x periods/yr`) and the
@@ -30,7 +31,7 @@ use crate::dates;
 use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{Params, RowRef, Target};
 use crate::targets::metrics::{
     DayKey, Ledger, NOTIONALS, bare_id, leg_of, leg_pnl, leg_series, levels, num, opt_num,
     period_spans, pp_year,
@@ -39,6 +40,7 @@ use crate::targets::metrics::{
 const VOL_TARGET: f64 = 0.15;
 
 pub struct CapitalBase {
+    vol_target: f64,
     base_ccy: String,
     period: Option<(String, String)>,
     file_account: Option<String>,
@@ -48,15 +50,22 @@ pub struct CapitalBase {
 }
 
 impl CapitalBase {
-    pub fn new() -> Self {
-        CapitalBase {
+    pub fn new(params: &mut Params) -> Option<Self> {
+        let v = params.take_f64("vol_target", 0.0, 1.0).ok()?;
+        let vol_target = match v {
+            Some(v) if v > 0.0 => v,
+            Some(_) => return None,
+            None => VOL_TARGET,
+        };
+        Some(CapitalBase {
+            vol_target,
             base_ccy: String::new(),
             period: None,
             file_account: None,
             sums: BTreeMap::new(),
             navs: BTreeMap::new(),
             excluded_non_usd: 0,
-        }
+        })
     }
 }
 
@@ -139,7 +148,7 @@ impl Target for CapitalBase {
             }
             if m.sd > 0.0 {
                 if let Some(pp) = pp_year {
-                    let k = m.sd * pp.sqrt() / VOL_TARGET;
+                    let k = m.sd * pp.sqrt() / self.vol_target;
                     bases.push(levels("vol-target", k, &m, pp_year, Vec::new()));
                 }
             }
@@ -175,7 +184,7 @@ impl Target for CapitalBase {
             ("legs".to_string(), Value::Arr(list)),
             (
                 "vol_target".to_string(),
-                Value::Num(json::ratio_text(VOL_TARGET)),
+                Value::Num(json::ratio_text(self.vol_target)),
             ),
             ("notes".to_string(), Value::Arr(notes)),
         ])

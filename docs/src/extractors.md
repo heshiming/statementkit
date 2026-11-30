@@ -670,6 +670,8 @@ Money-weighted return per statement period, which IB does not publish: solves pr
 
 **Statements:** Any cadence (one point per file) — Solves one record per file's period; fixtures span monthly and annual grain (monthly_sample.csv, xirr_annual.csv).
 
+**Knob:** `?rf=` (annual decimal, |rf| ≤ 0.5) adds per-record `excess_return_annualized` = xirr_annualized − rf plus a root `"rf"` echo; without the knob neither appears.
+
 Example output:
 
 ```json
@@ -901,6 +903,8 @@ Example output:
 Expresses the per-leg dollar ledger (trades realized + commission, dividends, interest, borrow fees) as percent levels against declared capital K: notional (100k/500k/2M), family-nav (time-average of file Ending Values), or vol-target. K is constant, never compounded; Sharpe, Recovery and PF are identical across bases — the level is the convention, the ratios are the fact.
 
 **Statements:** Monthly — Vector uses cap_m1..cap_m3 monthlies; the family-nav base K needs multiple monthly Ending Values (min/max disclosed).
+
+**Knob:** `?vol_target=` (0 < v ≤ 1, default 0.15) replaces the risk budget of the vol-target base; the root `vol_target` echoes the value used. Notional and family-nav bases, and the base-free ratios, do not move.
 
 Example output:
 

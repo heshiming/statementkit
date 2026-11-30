@@ -152,3 +152,37 @@ fn chunk_invariance() {
         assert_eq!(report_csvs(&[&a, &m], size), whole, "chunk {size}");
     }
 }
+
+fn spec_report(spec: &str, csv: &[u8]) -> String {
+    let mut s = Session::open(&[spec]).expect("target exists");
+    for part in csv.chunks(11) {
+        s.feed(part);
+    }
+    s.end_file();
+    s.report_text()
+}
+
+#[test]
+fn rf_knob_echoes_and_subtracts() {
+    let a = fixture("xirr_annual.csv");
+    let report = spec_report("xirr?rf=0.03", &a);
+    assert!(report.contains("\"rf\":0.03"), "{report}");
+    // 0.179554 annualized minus 0.03
+    assert!(
+        report.contains("\"excess_return_annualized\":0.149554"),
+        "{report}"
+    );
+    let plain = spec_report("xirr", &a);
+    assert!(!plain.contains("\"rf\":"), "{plain}");
+    assert!(!plain.contains("excess_return_annualized"), "{plain}");
+}
+
+#[test]
+fn rf_out_of_limit_rejected() {
+    for spec in ["xirr?rf=2", "xirr?rf=-2", "xirr?rf=abc", "xirr?rf="] {
+        match Session::open(&[spec]) {
+            Ok(_) => panic!("spec {spec} must not open"),
+            Err(e) => assert!(e.to_string().contains(spec), "{e}"),
+        }
+    }
+}

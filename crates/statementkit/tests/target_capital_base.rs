@@ -100,3 +100,52 @@ fn chunk_invariance() {
         assert_eq!(report_fixture_set(size), whole, "chunk {size}");
     }
 }
+
+fn report_spec(spec: &str, chunk: usize) -> String {
+    let names = ["cap_m1.csv", "cap_m2.csv", "cap_m3.csv"];
+    let mut s = Session::open(&[spec]).expect("target exists");
+    for name in names {
+        let path = format!("{}/../../tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+        let bytes = std::fs::read(path).expect("fixture missing");
+        for part in bytes.chunks(chunk.max(1)) {
+            s.feed(part);
+        }
+        s.end_file();
+    }
+    s.report_text()
+}
+
+/// Number after the first occurrence of `key`.
+fn num_after(report: &str, key: &str) -> f64 {
+    let at = report.find(key).expect(key) + key.len();
+    let tail = &report[at..];
+    let end = tail.find([',', '}', ']']).expect("number end");
+    tail[..end].parse().expect("number")
+}
+
+#[test]
+fn vol_target_knob_rescales_base() {
+    let default = report_spec("capital-base", 7);
+    assert!(default.contains("\"vol_target\":0.15"), "{default}");
+    let k15 = num_after(&default, "\"kind\":\"vol-target\",\"k\":");
+    let tuned = report_spec("capital-base?vol_target=0.3", 7);
+    assert!(tuned.contains("\"vol_target\":0.3"), "{tuned}");
+    // double the risk budget -> half the implied capital
+    let k30 = num_after(&tuned, "\"kind\":\"vol-target\",\"k\":");
+    assert!((k30 * 2.0 - k15).abs() <= 1e-3, "k15 {k15} k30 {k30}");
+}
+
+#[test]
+fn vol_target_out_of_limit_rejected() {
+    for spec in [
+        "capital-base?vol_target=0",
+        "capital-base?vol_target=2",
+        "capital-base?vol_target=-0.1",
+        "capital-base?vol_target=NaN",
+    ] {
+        match Session::open(&[spec]) {
+            Ok(_) => panic!("spec {spec} must not open"),
+            Err(e) => assert!(e.to_string().contains(spec), "{e}"),
+        }
+    }
+}
