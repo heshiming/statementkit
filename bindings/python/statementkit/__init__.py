@@ -80,7 +80,7 @@ _lib.sk_version.restype = ctypes.c_char_p
 
 
 def version() -> str:
-    return _lib.sk_version().decode()
+    return _lib.sk_version().decode("utf-8")
 
 
 _lib.sk_session_open.argtypes = [ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_char_p),

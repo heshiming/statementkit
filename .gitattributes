@@ -1,0 +1,5 @@
+# Byte-exact checkouts: vectors and fixtures are cross-platform test
+# contracts; sources are LF everywhere.
+* text=auto eol=lf
+*.csv -text
+*.json -text

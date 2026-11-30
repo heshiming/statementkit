@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 VECTORS = ROOT / "tests" / "vectors"
 
 for name in ("stream.json", "stream_filter.json"):
-    vec = json.loads((VECTORS / name).read_text())
+    vec = json.loads((VECTORS / name).read_text(encoding="utf-8"))
     files = [(VECTORS / f).resolve() for f in vec["files"]]
     with Session(vec["targets"], vec.get("tickers") or []) as s:
         for f in files:
@@ -24,7 +24,7 @@ for name in ("stream.json", "stream_filter.json"):
         assert parsed["files"] == len(files)
 
 # numeric literals must survive as exact decimals
-vec = json.loads((VECTORS / "stream_filter.json").read_text())
+vec = json.loads((VECTORS / "stream_filter.json").read_text(encoding="utf-8"))
 with Session(vec["targets"], vec["tickers"]) as s:
     for f in vec["files"]:
         s.feed((VECTORS / f).resolve().read_bytes())

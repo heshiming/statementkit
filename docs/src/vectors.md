@@ -21,6 +21,13 @@ Vectors and fixtures live only in the root `tests/` tree. Binding
 tests reference the root files by relative path and never hold copies
 — a fixture copy inside a binding is a bug.
 
+Vector files are UTF-8 and expected fragments are byte-exact
+agreement with the report text, which carries notes verbatim
+(`—`, `−`). Readers must therefore specify `encoding="utf-8"`
+explicitly — a locale decode (Windows cp1252) silently garbles the
+fragments and the vectors fail on that platform alone. `.gitattributes`
+keeps fixtures and vectors byte-exact at checkout on every OS.
+
 ## The drill
 
 ```sh
