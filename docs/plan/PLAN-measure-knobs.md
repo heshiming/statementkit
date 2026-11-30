@@ -240,11 +240,15 @@ file Ending Values, min/max disclosed; ledger legs keyed as in `capital_base`)
 ### Step 8 — cross-binding drill via stream.json
 
 - Extend `tests/vectors/stream.json` `targets` with
-  `risk-ratios`, `tail-risk`, `economics`, `risk-ratios?rf=0.04`,
-  `tail-risk?alpha=0.99&horizon=10` and `files` with the curve + econ
-  fixtures (income/trades fragments unchanged — curve/econ fixtures carry no
-  dividends/trades rows that move them; verify income fragment expect substrings
-  still pass, adjust expect array with new dense substrings).
+  `risk-ratios?rf=0.04`, `tail-risk?alpha=0.99&horizon=10`, `economics`
+  and `files` with the curve + econ fixtures. Plain-base variants are
+  NOT added: step 1 rejects duplicate base names in one session, so the
+  knobbed spec carries each base (knob marshaling is the point of the
+  drill; default bytes are pinned by each target's own vector).
+  income/trades expect fragments regenerated as dense slices from the
+  combined report — the econ fixtures' dividends/interest/trades rows
+  do move the income fragment, so the expect array is regenerated, not
+  hand-edited.
 - Gate is `scripts/bindings-test.sh` green with `git diff` proving ZERO binding
   source changes — that identity is the drill's point; record it in the commit
   message.
