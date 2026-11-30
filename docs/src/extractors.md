@@ -1,6 +1,6 @@
 # Extractors
 
-The library ships 32 pluggable extractors — *targets*. A session opens over a selection of them and the report carries exactly one fragment per target, keyed by name:
+The library ships 33 pluggable extractors — *targets*. A session opens over a selection of them and the report carries exactly one fragment per target, keyed by name:
 
 ```python
 from statementkit import Session
@@ -42,6 +42,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 | [xirr](#xirr) | Any cadence (one point per file) |
 | [flow-timing](#flow-timing) | Monthly |
 | [risk-series](#risk-series) | Daily+Monthly |
+| [risk-ratios](#risk-ratios) | Daily+Monthly |
 | [attribution](#attribution) | Any cadence |
 | [capital-base](#capital-base) | Monthly |
 | [realized-stlt](#realized-stlt) | Annual |
@@ -776,6 +777,46 @@ Example output:
   ],
   "notes": [
     "volatility and drawdown are f64 ratios rounded to 6 decimals"
+  ]
+}
+```
+
+### risk-ratios
+
+Risk-adjusted return ratios on the same shared curve as `risk-series`, one record per grain: geometric `return_annualized` by `freq` (252 daily, mean calendar spacing otherwise); Sharpe and Sortino against a caller-declared `rf` (default 0, spec `risk-ratios?rf=0.03`, echoed as `"rf":0.03` only when given); `omega`; `calmar`/`sterling`/`burke`/`k_ratio` from drawdown episodes (peak→trough→recovery; an open episode contributes its trough depth); `ulcer_index`/`ulcer_performance_ratio`/`time_under_water`; `sharpe_std_error` (iid assumption); `excess_return_cum`/`excess_return_annualized` against `rf` over the real span. Sample sd is the `risk-series` engine ÷(n−1), reused verbatim. A measure below its point-count floor renders null — never a confident number from a thin sample.
+
+**Statements:** Daily+Monthly — dailies carry the dense curve (32 points over risk_d1-d4 + curve_d01-d28 clear every floor); a 2-point range record clears only the excess-return floor.
+
+Example output (day grain, 32 points, no rf):
+
+```json
+{
+  "series": [
+    {
+      "grain": "day",
+      "points": 32,
+      "from": "2026-01-05",
+      "to": "2026-02-05",
+      "return_annualized": 0.486786,
+      "volatility_annualized": 0.362937,
+      "sharpe_annualized": 1.34124,
+      "sortino_annualized": 1.652114,
+      "omega": 1.338156,
+      "calmar": 3.313286,
+      "sterling": 3.620225,
+      "burke": 3.958001,
+      "k_ratio": 0.79423,
+      "ulcer_index": 0.327675,
+      "ulcer_performance_ratio": 1.485576,
+      "time_under_water": 0.612903,
+      "sharpe_std_error": 2.902954,
+      "excess_return_cum": 0.05,
+      "excess_return_annualized": 0.486786
+    },
+    "..."
+  ],
+  "notes": [
+    "ratios are f64 rounded to 6 decimals; a measure below its point-count floor is null"
   ]
 }
 ```

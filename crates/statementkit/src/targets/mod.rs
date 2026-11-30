@@ -20,6 +20,7 @@ pub mod leverage;
 pub mod nav_series;
 pub mod quality;
 pub mod realized_stlt;
+pub mod risk_ratios;
 pub mod risk_series;
 pub mod roll_yield;
 pub mod stock_loan;
