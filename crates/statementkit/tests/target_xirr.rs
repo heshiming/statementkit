@@ -28,9 +28,15 @@ fn dated_flows_solve_and_annualize() {
     assert!(report.contains("\"xirr_annualized\":0.179554"), "{report}");
     assert!(report.contains("\"date\":\"2026-03-14\""), "{report}");
     // same P&L (200,000) over the three denominators
-    assert!(report.contains("\"twr_style\":0.2"), "{report}");
-    assert!(report.contains("\"roi_style\":0.153846"), "{report}");
-    assert!(report.contains("\"roai_style\":0.178782"), "{report}");
+    assert!(report.contains("\"twr_approx\":0.2"), "{report}");
+    assert!(
+        report.contains("\"return_on_opening_capital\":0.153846"),
+        "{report}"
+    );
+    assert!(
+        report.contains("\"return_on_average_capital\":0.178782"),
+        "{report}"
+    );
 }
 
 #[test]
@@ -66,7 +72,7 @@ fn no_flow_month_still_gets_ratios() {
     assert!(report.contains("\"flow_source\":\"none\""), "{report}");
     assert!(report.contains("\"xirr_note\":\"no flow\""), "{report}");
     assert!(report.contains("\"xirr_period\":null"), "{report}");
-    assert!(report.contains("\"twr_style\":0.1"), "{report}");
+    assert!(report.contains("\"twr_approx\":0.1"), "{report}");
 }
 
 #[test]
@@ -116,7 +122,10 @@ fn no_solve_note_on_zero_closing_nav() {
     let report = report_csvs(&[csv], 8);
     assert!(report.contains("\"xirr_note\":\"no solve\""), "{report}");
     assert!(report.contains("\"xirr_period\":null"), "{report}");
-    assert!(report.contains("\"roi_style\":null"), "{report}");
+    assert!(
+        report.contains("\"return_on_opening_capital\":null"),
+        "{report}"
+    );
 }
 
 #[test]

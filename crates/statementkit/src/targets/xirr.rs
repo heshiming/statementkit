@@ -182,15 +182,15 @@ impl Xirr {
         }
         members.extend(vec![
             (
-                "twr_style".to_string(),
+                "twr_approx".to_string(),
                 json::ratio(ratio(pnl_f, prior.to_f64())),
             ),
             (
-                "roi_style".to_string(),
+                "return_on_opening_capital".to_string(),
                 json::ratio(ratio(pnl_f, current.to_f64())),
             ),
             (
-                "roai_style".to_string(),
+                "return_on_average_capital".to_string(),
                 json::ratio(ratio(pnl_f, weighted_avg)),
             ),
         ]);

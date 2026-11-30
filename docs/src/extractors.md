@@ -687,9 +687,9 @@ Example output:
       "pnl": 202100,
       "xirr_period": 0.031697,
       "xirr_annualized": 0.481445,
-      "twr_style": 0.031578,
-      "roi_style": 0.030845,
-      "roai_style": 0.031698
+      "twr_approx": 0.031578,
+      "return_on_opening_capital": 0.030845,
+      "return_on_average_capital": 0.031698
     },
     "..."
   ]
