@@ -298,7 +298,7 @@ impl Target for FamilyStated {
                     Value::Num(fam.combined_nav_files.to_string()),
                 ),
                 (
-                    "twr_cells".to_string(),
+                    "twr_rate_rows".to_string(),
                     Value::Num(fam.twr_cells.to_string()),
                 ),
                 ("tagged_rows".to_string(), Value::Arr(totals)),

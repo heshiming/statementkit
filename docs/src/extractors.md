@@ -130,7 +130,7 @@ Example output:
     "net": 400
   },
   "withholding_tax": {
-    "present": "true",
+    "present": true,
     "amount": -540
   }
 }
@@ -309,12 +309,12 @@ Example output:
 
 ```json
 {
-  "present": "true",
+  "present": true,
   "symbols": [
     {
       "symbol": "XYZ",
       "currency": "USD",
-      "interest_paid": 328.77,
+      "interest_paid_to_customer": 328.77,
       "fee_earned": 41.1,
       "total_lending_income": 369.87,
       "annualized_yield_on_collateral": 0.045001
@@ -1225,7 +1225,7 @@ Example output:
       "files": 1,
       "nav_files": 1,
       "combined_nav_files": 1,
-      "twr_cells": 1,
+      "twr_rate_rows": 1,
       "tagged_rows": [
         {
           "section": "Trades",
@@ -1331,30 +1331,30 @@ Example output:
   "checks": [
     {
       "check": "nav_pnl_identity",
-      "ok": 1,
-      "bad": 0
+      "passed": 1,
+      "failed": 0
     },
     {
       "check": "position_value_identity",
-      "ok": 3,
-      "bad": 1
+      "passed": 3,
+      "failed": 1
     },
     {
       "check": "unrealized_identity",
-      "ok": 3,
-      "bad": 1
+      "passed": 3,
+      "failed": 1
     },
     {
       "check": "close_identity_rate",
-      "ok": 1,
-      "bad": 1
+      "passed": 1,
+      "failed": 1
     }
   ],
   "shares": {
     "sign_mismatches": 0,
     "open_rows_with_realized": {
       "rows": 2,
-      "artifacts": 1,
+      "marker_like": 1,
       "share": 0.5
     }
   },

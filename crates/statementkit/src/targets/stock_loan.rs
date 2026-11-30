@@ -160,7 +160,7 @@ impl Target for StockLoan {
     fn report(&self) -> Value {
         if !self.present {
             return Value::Obj(vec![
-                ("present".to_string(), Value::Str("false".to_string())),
+                ("present".to_string(), Value::Bool(false)),
                 (
                     "notes".to_string(),
                     Value::Arr(vec![Value::Str(
@@ -183,7 +183,10 @@ impl Target for StockLoan {
                 let mut obj = vec![
                     ("symbol".to_string(), Value::Str(symbol.clone())),
                     ("currency".to_string(), Value::Str(ccy.clone())),
-                    ("interest_paid".to_string(), Value::num(&b.interest)),
+                    (
+                        "interest_paid_to_customer".to_string(),
+                        Value::num(&b.interest),
+                    ),
                     ("fee_earned".to_string(), Value::num(&b.fee)),
                     ("total_lending_income".to_string(), Value::num(&total)),
                 ];
@@ -227,7 +230,7 @@ impl Target for StockLoan {
             })
             .collect();
         Value::Obj(vec![
-            ("present".to_string(), Value::Str("true".to_string())),
+            ("present".to_string(), Value::Bool(true)),
             ("symbols".to_string(), Value::Arr(symbols)),
             ("loan_windows".to_string(), Value::Arr(windows)),
             ("control".to_string(), Value::Arr(control)),

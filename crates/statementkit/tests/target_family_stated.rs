@@ -65,11 +65,11 @@ fn member_named_rows_counted() {
 }
 
 #[test]
-fn family_blocks_and_twr_cells_recorded() {
+fn family_blocks_and_twr_rate_rows_recorded() {
     let report = report_fixture_set(3);
     assert!(report.contains("\"nav_files\":1"), "{report}");
     assert!(report.contains("\"combined_nav_files\":1"), "{report}");
-    assert!(report.contains("\"twr_cells\":1"), "{report}");
+    assert!(report.contains("\"twr_rate_rows\":1"), "{report}");
     assert!(report.contains("cells are the family's"), "{report}");
 }
 

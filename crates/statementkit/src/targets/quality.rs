@@ -216,8 +216,8 @@ impl Target for Quality {
         let counter = |label: &str, ok: usize, bad: usize| {
             Value::Obj(vec![
                 ("check".to_string(), Value::Str(label.to_string())),
-                ("ok".to_string(), Value::Num(ok.to_string())),
-                ("bad".to_string(), Value::Num(bad.to_string())),
+                ("passed".to_string(), Value::Num(ok.to_string())),
+                ("failed".to_string(), Value::Num(bad.to_string())),
             ])
         };
         Value::Obj(vec![
@@ -245,7 +245,7 @@ impl Target for Quality {
                                 Value::Num(agg.open_rows.to_string()),
                             ),
                             (
-                                "artifacts".to_string(),
+                                "marker_like".to_string(),
                                 Value::Num(agg.open_artifacts.to_string()),
                             ),
                             (

@@ -209,13 +209,10 @@ impl Target for Dividends {
             "withholding_tax".to_string(),
             match self.withholding {
                 Some(w) => Value::Obj(vec![
-                    ("present".to_string(), Value::Str("true".to_string())),
+                    ("present".to_string(), Value::Bool(true)),
                     ("amount".to_string(), Value::num(&w)),
                 ]),
-                None => Value::Obj(vec![(
-                    "present".to_string(),
-                    Value::Str("false".to_string()),
-                )]),
+                None => Value::Obj(vec![("present".to_string(), Value::Bool(false))]),
             },
         ));
         obj.push((

@@ -22,7 +22,7 @@ fn fixture(name: &str) -> Vec<u8> {
 fn nav_identity_passes_on_balanced_file() {
     let report = report_csvs(&[&fixture("quality_m1.csv")], 7);
     assert!(
-        report.contains("{\"check\":\"nav_pnl_identity\",\"ok\":1,\"bad\":0}"),
+        report.contains("{\"check\":\"nav_pnl_identity\",\"passed\":1,\"failed\":0}"),
         "{report}"
     );
 }
@@ -37,7 +37,7 @@ fn nav_identity_fails_on_unbalanced_file() {
                 Change in Combined NAV,Data,Net Asset Value,Mark-to-Market Performance (Price),90,,USD\n";
     let report = report_csvs(&[&fixture("quality_m1.csv"), bad], 5);
     assert!(
-        report.contains("{\"check\":\"nav_pnl_identity\",\"ok\":1,\"bad\":1}"),
+        report.contains("{\"check\":\"nav_pnl_identity\",\"passed\":1,\"failed\":1}"),
         "{report}"
     );
 }
@@ -46,15 +46,15 @@ fn nav_identity_fails_on_unbalanced_file() {
 fn row_level_identities_counted() {
     let report = report_csvs(&[&fixture("quality_m1.csv")], 9);
     assert!(
-        report.contains("{\"check\":\"position_value_identity\",\"ok\":3,\"bad\":1}"),
+        report.contains("{\"check\":\"position_value_identity\",\"passed\":3,\"failed\":1}"),
         "{report}"
     );
     assert!(
-        report.contains("{\"check\":\"unrealized_identity\",\"ok\":3,\"bad\":1}"),
+        report.contains("{\"check\":\"unrealized_identity\",\"passed\":3,\"failed\":1}"),
         "{report}"
     );
     assert!(
-        report.contains("{\"check\":\"close_identity_rate\",\"ok\":1,\"bad\":1}"),
+        report.contains("{\"check\":\"close_identity_rate\",\"passed\":1,\"failed\":1}"),
         "{report}"
     );
 }
@@ -63,7 +63,7 @@ fn row_level_identities_counted() {
 fn open_row_artifact_share() {
     let report = report_csvs(&[&fixture("quality_m1.csv")], 4);
     assert!(
-        report.contains("\"open_rows_with_realized\":{\"rows\":2,\"artifacts\":1,\"share\":0.5}"),
+        report.contains("\"open_rows_with_realized\":{\"rows\":2,\"marker_like\":1,\"share\":0.5}"),
         "{report}"
     );
     assert!(report.contains("\"sign_mismatches\":0"), "{report}");

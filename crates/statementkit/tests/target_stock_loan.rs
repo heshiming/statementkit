@@ -25,7 +25,7 @@ fn two_cash_lines_kept_separate_and_labeled() {
     let report = report_csvs(&[&fixture("syep_m1.csv")], 7);
     assert!(
         report.contains(
-            "{\"symbol\":\"XYZ\",\"currency\":\"USD\",\"interest_paid\":328.77,\
+            "{\"symbol\":\"XYZ\",\"currency\":\"USD\",\"interest_paid_to_customer\":328.77,\
              \"fee_earned\":41.1,\"total_lending_income\":369.87,\
              \"annualized_yield_on_collateral\":0.045001}"
         ),
@@ -76,7 +76,7 @@ fn control_residual_reported_not_absorbed() {
 #[test]
 fn absent_without_tables_or_bucket() {
     let report = report_csvs(&[&fixture("quality_m1.csv")], 8);
-    assert!(report.contains("\"present\":\"false\""), "{report}");
+    assert!(report.contains("\"present\":false"), "{report}");
 }
 
 #[test]

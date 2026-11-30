@@ -75,12 +75,12 @@ fn posting_unmatched_by_pay_month_counted_not_rendered() {
 fn withholding_flag_tracks_section_presence() {
     let report = report_csvs(&[&fixture("dividends_m1.csv")], 8);
     assert!(
-        report.contains("\"withholding_tax\":{\"present\":\"true\",\"amount\":-540}"),
+        report.contains("\"withholding_tax\":{\"present\":true,\"amount\":-540}"),
         "{report}"
     );
     let report = report_csvs(&[&fixture("quality_m1.csv")], 8);
     assert!(
-        report.contains("\"withholding_tax\":{\"present\":\"false\"}"),
+        report.contains("\"withholding_tax\":{\"present\":false}"),
         "{report}"
     );
 }
