@@ -220,4 +220,30 @@ cross-reference note is written as a correction instead of a preemption.
 
 ## Results
 
-(to be recorded by the implementation run)
+Landed 2026-11-30, seven rename commits + this sweep commit, every gate
+(fmt/clippy/test/c-smoke/bindings-test) green at every commit, zero
+`bindings/` paths in every commit's `git show --stat`.
+
+| Step | Commit | Verified |
+|---|---|---|
+| 1 | docs: codify units and affix vocabulary rules | docs-only, `extractors.md` +2 lines |
+| 2 | rename: unify annualization and ratio affixes | 6 vectors re-pinned; `stream.json` untouched |
+| 3 | rename: grain-honest pnl, drawdown units, one metrics name | `risk_series` ratio `max_drawdown` unchanged (pin still -0.1) |
+| 4 | rename: signed money rule in interest and income | `net_equals_received_plus_paid` pins 200.6 + -253.75 = -53.15 exactly; `stream.json` income fragment re-pinned, bindings green with zero binding changes |
+| 5 | fix: honest labels and JSON booleans in report values | `"present":true` Bool renders; quality counts renamed |
+| 6 | rename: generic segment key and snake_case classifier values | brand out of key + note; kebab set zero-hit |
+| 7 | rename: xirr approximations named | `xirr.json` re-pinned |
+| 8 | this commit | sweep pattern zero hits outside allowlist; internal `twr_cells` struct field also renamed |
+
+Deviations (recorded, not silent): `subset-ledger` `capital_bases` rows
+emitted the same `ann_return`/`ann_vol`/`cum_pct` keys as `capital-base` —
+renamed in step 2 together (one concept one name forces it);
+`marker_close_rows`/`dividend_withholding` also appear in the six
+`docs/src/languages/*` excerpts — updated in the same commits; the
+`interest` reconciliation test fn renamed to match the new key.
+Allowlist hits that legitimately keep old tokens: `tests/fixtures/*.csv`
+statement text (`Paxos` column), matchers (`row.cell("Paxos")`), module-doc
+prose naming statement columns, this plan doc.
+One concept one name: `weight`, `metrics`, `_over_nav`, `dividend_withholding`
++ `withholding_tax`, `*_annualized` — each resolves to a single vocabulary.
+Release vehicle (0.3.0 + publish): pending explicit go-ahead.

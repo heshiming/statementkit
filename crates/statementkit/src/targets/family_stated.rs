@@ -48,7 +48,7 @@ struct Family {
     tagged: BTreeMap<String, BTreeMap<String, usize>>,
     nav_files: usize,
     combined_nav_files: usize,
-    twr_cells: usize,
+    twr_rate_rows: usize,
 }
 
 pub struct FamilyStated {
@@ -156,7 +156,7 @@ impl Target for FamilyStated {
                 .account_meta
                 .clone()
                 .unwrap_or_else(|| "unknown".to_string());
-            self.family_for(&f).twr_cells += 1;
+            self.family_for(&f).twr_rate_rows += 1;
         }
         if TAGGED.contains(&row.title) {
             if let Some(acct) = row.cell("Account") {
@@ -299,7 +299,7 @@ impl Target for FamilyStated {
                 ),
                 (
                     "twr_rate_rows".to_string(),
-                    Value::Num(fam.twr_cells.to_string()),
+                    Value::Num(fam.twr_rate_rows.to_string()),
                 ),
                 ("tagged_rows".to_string(), Value::Arr(totals)),
                 ("tagged_by_account".to_string(), Value::Arr(by_account)),
