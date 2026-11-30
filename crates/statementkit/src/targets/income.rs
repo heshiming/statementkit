@@ -203,7 +203,7 @@ impl Target for Income {
                 "accruals".to_string(),
                 Value::Obj(vec![
                     ("dividend_gross".to_string(), Value::num(&a.div_gross)),
-                    ("dividend_tax".to_string(), Value::num(&a.div_tax)),
+                    ("dividend_withholding".to_string(), Value::num(&a.div_tax)),
                     ("dividend_net".to_string(), Value::num(&a.div_net)),
                     (
                         "interest_accrued_paid".to_string(),

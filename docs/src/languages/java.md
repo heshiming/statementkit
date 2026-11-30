@@ -66,7 +66,7 @@ never merged:
     { "account": "UXXXXXXX", "year": "2026", "dividends": 1667, "...": "..." },
     "..."
   ],
-  "accruals": { "dividend_gross": 4500, "dividend_tax": -550, "dividend_net": 3950, "...": "..." }
+  "accruals": { "dividend_gross": 4500, "dividend_withholding": -550, "dividend_net": 3950, "...": "..." }
 }
 ```
 

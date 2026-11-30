@@ -90,7 +90,7 @@ Example output:
   ],
   "accruals": {
     "dividend_gross": 100,
-    "dividend_tax": -10,
+    "dividend_withholding": -10,
     "dividend_net": 90,
     "interest_accrued_paid": -1,
     "interest_accrued_received": 2
@@ -153,22 +153,22 @@ Example output:
       "bucket": "credit",
       "currency_group": "base",
       "rows": 3,
-      "usd_received": 170,
-      "usd_paid": 200
+      "received_usd": 170,
+      "paid_usd": -200
     },
     {
       "bucket": "credit",
       "currency_group": "forex",
       "rows": 1,
-      "usd_received": 30.6,
-      "usd_paid": 0
+      "received_usd": 30.6,
+      "paid_usd": 0
     },
     "..."
   ],
-  "usd_received": 200.6,
-  "usd_paid": 253.75,
+  "received_usd": 200.6,
+  "paid_usd": -253.75,
   "net": -53.15,
-  "nav_anchor": 61.9,
+  "nav_interest_component": 61.9,
   "residual": -115.05
 }
 ```

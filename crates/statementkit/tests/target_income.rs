@@ -53,7 +53,7 @@ fn accruals_stay_separate_from_postings() {
     let report = report_csvs(&[&fixture("income_m1.csv")], 4);
     assert!(
         report.contains(
-            "\"accruals\":{\"dividend_gross\":100,\"dividend_tax\":-10,\
+            "\"accruals\":{\"dividend_gross\":100,\"dividend_withholding\":-10,\
              \"dividend_net\":90,\"interest_accrued_paid\":-1,\
              \"interest_accrued_received\":2}"
         ),

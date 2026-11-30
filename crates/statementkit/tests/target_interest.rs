@@ -28,7 +28,7 @@ fn dedup_and_sign_classification() {
     );
     // the `Credit Interest from <acct>` row is booked negative: sign wins
     assert!(report.contains(
-        "\"bucket\":\"credit\",\"currency_group\":\"base\",\"rows\":3,\"usd_received\":170,\"usd_paid\":200"
+        "\"bucket\":\"credit\",\"currency_group\":\"base\",\"rows\":3,\"received_usd\":170,\"paid_usd\":-200"
     ), "{report}");
     assert!(report.contains("names a related account: 1"), "{report}");
 }
@@ -37,13 +37,13 @@ fn dedup_and_sign_classification() {
 fn forex_split_at_statement_rates() {
     let report = report_files(&BOTH, 5);
     // JPY 4500 * 0.0068 = 30.6 received
-    assert!(report.contains("\"usd_received\":30.6"), "{report}");
+    assert!(report.contains("\"received_usd\":30.6"), "{report}");
     // GBP 30*1.27 + CAD 5*0.73 = 41.75 paid
     assert!(report.contains(
-        "\"bucket\":\"debit\",\"currency_group\":\"forex\",\"rows\":2,\"usd_received\":0,\"usd_paid\":41.75"
+        "\"bucket\":\"debit\",\"currency_group\":\"forex\",\"rows\":2,\"received_usd\":0,\"paid_usd\":-41.75"
     ), "{report}");
-    assert!(report.contains("\"usd_received\":200.6"), "{report}");
-    assert!(report.contains("\"usd_paid\":253.75"), "{report}");
+    assert!(report.contains("\"received_usd\":200.6"), "{report}");
+    assert!(report.contains("\"paid_usd\":-253.75"), "{report}");
 }
 
 #[test]
@@ -56,12 +56,25 @@ fn unconvertible_currency_is_counted_not_guessed() {
 }
 
 #[test]
-fn reconciliation_residual_against_nav_anchor() {
+fn reconciliation_residual_against_nav_interest_component() {
     let report = report_files(&BOTH, 4096);
     // anchor = Interest 108.90 + Change in Interest Accruals -47.00
     assert!(report.contains("\"net\":-53.15"), "{report}");
-    assert!(report.contains("\"nav_anchor\":61.9"), "{report}");
+    assert!(
+        report.contains("\"nav_interest_component\":61.9"),
+        "{report}"
+    );
     assert!(report.contains("\"residual\":-115.05"), "{report}");
+}
+
+#[test]
+fn net_equals_received_plus_paid() {
+    let report = report_files(&BOTH, 7);
+    // paid is signed negative: the identity net = received_usd + paid_usd
+    // holds exactly (200.6 + -253.75 = -53.15), no magnitude columns
+    assert!(report.contains("\"received_usd\":200.6"), "{report}");
+    assert!(report.contains("\"paid_usd\":-253.75"), "{report}");
+    assert!(report.contains("\"net\":-53.15"), "{report}");
 }
 
 #[test]
@@ -99,7 +112,7 @@ fn nearest_earlier_rate_is_a_counted_fallback() {
         report.contains("nearest earlier statement date: 1"),
         "{report}"
     );
-    assert!(report.contains("\"usd_paid\":125"), "{report}");
+    assert!(report.contains("\"paid_usd\":-125"), "{report}");
 }
 
 #[test]

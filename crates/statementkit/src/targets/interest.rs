@@ -234,8 +234,8 @@ impl Target for Interest {
                     ("bucket".to_string(), Value::Str(b.clone())),
                     ("currency_group".to_string(), Value::Str(g.clone())),
                     ("rows".to_string(), Value::Num(n.to_string())),
-                    ("usd_received".to_string(), Value::num(rec)),
-                    ("usd_paid".to_string(), Value::num(pd)),
+                    ("received_usd".to_string(), Value::num(rec)),
+                    ("paid_usd".to_string(), Value::num(&-*pd)),
                 ])
             })
             .collect();
@@ -290,11 +290,11 @@ impl Target for Interest {
                 Value::Num(self.rates.len().to_string()),
             ),
             ("buckets".to_string(), Value::Arr(list)),
-            ("usd_received".to_string(), Value::num(&received)),
-            ("usd_paid".to_string(), Value::num(&paid)),
+            ("received_usd".to_string(), Value::num(&received)),
+            ("paid_usd".to_string(), Value::num(&-paid)),
             ("net".to_string(), Value::num(&net)),
             (
-                "nav_anchor".to_string(),
+                "nav_interest_component".to_string(),
                 match anchor {
                     Some(a) => Value::num(&a),
                     None => Value::Null,
