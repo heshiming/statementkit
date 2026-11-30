@@ -79,6 +79,6 @@ for linux-x86_64, linux-aarch64 and windows-x86_64:
 <dependency>
   <groupId>io.github.heshiming</groupId>
   <artifactId>statementkit</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```

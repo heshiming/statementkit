@@ -13,7 +13,7 @@ and Xcode command line tools on PATH.
 
 ```python
 import statementkit
-statementkit.version()   # "0.2.0"
+statementkit.version()   # "0.3.0"
 ```
 
 Errors mirror the ABI status codes: `NullInputError`, `EmptyInputError`,

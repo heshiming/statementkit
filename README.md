@@ -9,8 +9,11 @@ LLC.
 
 ## Status
 
-Version `0.2.0`: exact-decimal numerics plus a streaming session over
-named statement targets, with optional ticker selection. The full stack
+Version `0.3.0`: exact-decimal numerics, a streaming session over 35
+named statement targets with optional ticker selection, and measure
+targets (risk ratios, tail-risk, economics) parameterized by
+caller-declared knobs (`"risk-ratios?rf=0.03"`). Output fields are
+standardized. The full stack
 is live: Rust core → Rust tests → C ABI → header → linked C consumer →
 published Python, Node, and Java bindings. Expect additive APIs at
 `0.x`.

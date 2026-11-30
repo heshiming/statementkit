@@ -10,8 +10,9 @@ binding, is a bug — every binding runs the same shared test vectors.
 
 ## At a glance
 
-- Version 0.2.0: numeric parsing plus a streaming session over named
-  statement targets, with optional ticker selection.
+- Version 0.3.0: streaming session over 35 named statement targets
+  with standardized output fields, optional ticker selection, and
+  caller-declared knobs (`"risk-ratios?rf=0.03"`).
 - Published: crates.io (Rust), PyPI (Python), npm (Node, raw WASM),
   Maven Central (Java, natives embedded in the jar). Go via cgo source.
 - No network I/O, no credentials, no telemetry — checkable in a network
