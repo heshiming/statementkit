@@ -247,10 +247,10 @@ impl Target for FlowTiming {
             let prior = drift(i.saturating_sub(3)..i);
             let next = drift(i + 1..(i + 4).min(rets.len()));
             let class = match prior {
-                Some(d) if d >= 0.02 && fl > Dec::ZERO => "bought-strength",
-                Some(d) if d <= -0.02 && fl > Dec::ZERO => "bought-weakness",
-                Some(d) if d >= 0.02 && fl < Dec::ZERO => "sold-strength",
-                Some(d) if d <= -0.02 && fl < Dec::ZERO => "sold-weakness",
+                Some(d) if d >= 0.02 && fl > Dec::ZERO => "bought_strength",
+                Some(d) if d <= -0.02 && fl > Dec::ZERO => "bought_weakness",
+                Some(d) if d >= 0.02 && fl < Dec::ZERO => "sold_strength",
+                Some(d) if d <= -0.02 && fl < Dec::ZERO => "sold_weakness",
                 Some(_) => "neutral-timing",
                 None => "no-prior-window",
             };

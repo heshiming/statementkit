@@ -47,7 +47,7 @@ fn non_base_currency_flow_dropped_and_counted() {
 fn net_key_becomes_one_midpoint_flow() {
     // monthly: -50,000 at Sept 16 (d0 + round(29/2)), exponent 14/29
     let report = report_csvs(&[&fixture("monthly_sample.csv")], 9);
-    assert!(report.contains("\"flow_source\":\"net-key\""), "{report}");
+    assert!(report.contains("\"flow_source\":\"net_key\""), "{report}");
     assert!(report.contains("\"date\":\"2026-09-16\""), "{report}");
     assert!(report.contains("\"xirr_period\":0.031697"), "{report}");
     assert!(report.contains("\"xirr_annualized\":0.481445"), "{report}");
@@ -102,7 +102,7 @@ fn flow_outside_period_dropped_and_counted() {
         "{report}"
     );
     // dated list becomes empty -> net key leg takes over at midpoint
-    assert!(report.contains("\"flow_source\":\"net-key\""), "{report}");
+    assert!(report.contains("\"flow_source\":\"net_key\""), "{report}");
 }
 
 #[test]

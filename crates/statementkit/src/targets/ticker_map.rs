@@ -50,12 +50,12 @@ fn is_ticker_prefix(desc: &str) -> bool {
 
 fn carrier_of(title: &str, has_symbol_col: bool) -> &'static str {
     if has_symbol_col {
-        "symbol-column"
+        "symbol_column"
     } else if matches!(
         title,
         "Dividends" | "Option Cash Settlements" | "Corporate Actions"
     ) {
-        "description-prefix"
+        "description_prefix"
     } else {
         "none"
     }
@@ -92,11 +92,11 @@ impl Target for TickerMap {
         s.rows += 1;
         s.carrier = carrier_of(row.title, s.has_symbol_col);
         let has = match s.carrier {
-            "symbol-column" => row
+            "symbol_column" => row
                 .cell("Symbol")
                 .map(|v| !v.trim().is_empty())
                 .unwrap_or(false),
-            "description-prefix" => is_ticker_prefix(row.cell("Description").unwrap_or("")),
+            "description_prefix" => is_ticker_prefix(row.cell("Description").unwrap_or("")),
             _ => false,
         };
         if has {

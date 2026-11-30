@@ -197,7 +197,7 @@ Example output:
     "cash_total": 1200000,
     "securities": 1200000,
     "futures": 0,
-    "paxos": 0
+    "digital_asset_cash": 0
   },
   "months": [
     {
@@ -676,7 +676,7 @@ Example output:
       "opening_nav": 6400000,
       "closing_nav": 6552100,
       "flows_net": -50000,
-      "flow_source": "net-key",
+      "flow_source": "net_key",
       "flows": [
         {
           "date": "2026-09-16",
@@ -723,7 +723,7 @@ Example output:
       "period_from": "2026-01-01",
       "flow_usd": 300000,
       "prior_drift": 0.09,
-      "class": "bought-strength"
+      "class": "bought_strength"
     },
     "..."
   ],
@@ -1262,7 +1262,7 @@ Example output:
       "nav_twin": "twin",
       "account_column_sections": 3,
       "member_rows": 1,
-      "combine_reason": "securities + digital-asset accounts"
+      "combine_reason": "securities_digital_asset_accounts"
     },
     {
       "account": "UYYYYYYY",
@@ -1294,17 +1294,17 @@ Example output:
 {
   "sections": {
     "Trades": {
-      "carrier": "symbol-column",
+      "carrier": "symbol_column",
       "rows": 3,
       "with_ticker": 3
     },
     "Dividends": {
-      "carrier": "description-prefix",
+      "carrier": "description_prefix",
       "rows": 2,
       "with_ticker": 1
     },
     "Borrow Fee Details": {
-      "carrier": "symbol-column",
+      "carrier": "symbol_column",
       "rows": 2,
       "with_ticker": 1
     },

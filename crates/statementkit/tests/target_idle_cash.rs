@@ -98,7 +98,7 @@ fn latest_segments_reported() {
     assert!(
         report.contains(
             "\"latest_segments\":{\"cash_total\":800000,\"securities\":800000,\
-             \"futures\":0,\"paxos\":0}"
+             \"futures\":0,\"digital_asset_cash\":0}"
         ),
         "{report}"
     );

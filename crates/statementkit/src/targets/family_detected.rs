@@ -181,11 +181,11 @@ impl Target for FamilyDetected {
                 nav_only += 1;
             }
             let combine_reason = if f.digital_asset {
-                "securities + digital-asset accounts"
+                "securities_digital_asset_accounts"
             } else if f.combined_stated {
-                "combined statement (framing not classified)"
+                "combined_statement_framing_not_classified"
             } else {
-                "no combined-statement disclaimer"
+                "no_combined_statement_disclaimer"
             };
             detections.push(Value::Obj(vec![
                 ("account".to_string(), Value::Str(f.account.clone())),

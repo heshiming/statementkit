@@ -30,13 +30,13 @@ fn chain_twr_from_flow_adjusted_periods() {
 fn deposit_after_strength_classified() {
     let report = report_fixture_set(5);
     assert!(report.contains("\"prior_drift\":0.09"), "{report}");
-    assert!(report.contains("\"class\":\"bought-strength\""), "{report}");
+    assert!(report.contains("\"class\":\"bought_strength\""), "{report}");
 }
 
 #[test]
 fn withdrawal_after_weakness_classified() {
     let report = report_fixture_set(6);
-    assert!(report.contains("\"class\":\"sold-weakness\""), "{report}");
+    assert!(report.contains("\"class\":\"sold_weakness\""), "{report}");
     assert!(report.contains("\"flow_periods\":2"), "{report}");
 }
 

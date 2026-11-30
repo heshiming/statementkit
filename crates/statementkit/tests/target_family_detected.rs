@@ -38,11 +38,11 @@ fn member_rows_and_combine_reason() {
     // m1 posts one D&W row naming the listed member
     assert!(report.contains("\"member_rows\":1"), "{report}");
     assert!(
-        report.contains("\"combine_reason\":\"securities + digital-asset accounts\""),
+        report.contains("\"combine_reason\":\"securities_digital_asset_accounts\""),
         "{report}"
     );
     assert!(
-        report.contains("\"combine_reason\":\"no combined-statement disclaimer\""),
+        report.contains("\"combine_reason\":\"no_combined_statement_disclaimer\""),
         "{report}"
     );
 }

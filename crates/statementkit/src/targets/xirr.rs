@@ -108,7 +108,7 @@ impl Xirr {
         let source = if used_dated {
             "dated"
         } else if used_key {
-            "net-key"
+            "net_key"
         } else {
             "none"
         };

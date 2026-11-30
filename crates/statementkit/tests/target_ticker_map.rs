@@ -20,12 +20,12 @@ fn report_fixture_set(chunk: usize) -> String {
 fn carriers_match_the_verified_shapes() {
     let report = report_fixture_set(7);
     assert!(
-        report.contains("\"Trades\":{\"carrier\":\"symbol-column\",\"rows\":3,\"with_ticker\":3}"),
+        report.contains("\"Trades\":{\"carrier\":\"symbol_column\",\"rows\":3,\"with_ticker\":3}"),
         "{report}"
     );
     assert!(
         report.contains(
-            "\"Dividends\":{\"carrier\":\"description-prefix\",\"rows\":2,\"with_ticker\":1}"
+            "\"Dividends\":{\"carrier\":\"description_prefix\",\"rows\":2,\"with_ticker\":1}"
         ),
         "{report}"
     );

@@ -64,7 +64,7 @@ impl Twr {
         let source = if f.stated.is_some() {
             "table2"
         } else if rate.is_some() {
-            "nav-chain"
+            "nav_chain"
         } else {
             "none"
         };

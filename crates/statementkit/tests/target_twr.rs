@@ -29,7 +29,7 @@ fn missing_table2_falls_back_to_nav_chain() {
     let report = report_files(&FIXTURES[..3], 3);
     // oct: (6,252,100 - 6,552,100 - 0) / 6,552,100
     assert!(
-        report.contains("\"twr_stated\":null,\"fallback\":-0.045787,\"source\":\"nav-chain\""),
+        report.contains("\"twr_stated\":null,\"fallback\":-0.045787,\"source\":\"nav_chain\""),
         "{report}"
     );
     assert!(

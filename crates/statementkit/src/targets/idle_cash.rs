@@ -278,7 +278,7 @@ impl Target for IdleCash {
                     ),
                     ("securities".to_string(), Value::num(&f.securities)),
                     ("futures".to_string(), Value::num(&f.futures)),
-                    ("paxos".to_string(), Value::num(&f.paxos)),
+                    ("digital_asset_cash".to_string(), Value::num(&f.paxos)),
                 ]),
             ));
         }
@@ -287,7 +287,7 @@ impl Target for IdleCash {
         obj.push((
             "notes".to_string(),
             Value::Arr(vec![
-                Value::Str("sweep vs brokerage vs futures vs Paxos cash earn different rates; one blended number hides that".to_string()),
+                Value::Str("sweep vs brokerage vs futures vs digital-asset cash earn different rates; one blended number hides that".to_string()),
                 Value::Str("posting-vs-accrual timing: the two views are two honest answers, never averaged together".to_string()),
                 Value::Str("the accrual block balance is a running ledger sum; cash is the denominator".to_string()),
                 Value::Str("risk-free comparison line needs external data (docs 04), not fetched".to_string()),
