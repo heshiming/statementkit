@@ -10,7 +10,7 @@ binding, is a bug — every binding runs the same shared test vectors.
 
 ## At a glance
 
-- Version 0.3.1: streaming session over 35 named statement targets
+- Version 0.3.2: streaming session over 35 named statement targets
   with standardized output fields, optional ticker selection, and
   caller-declared knobs (`"risk-ratios?rf=0.03"`).
 - Published: crates.io (Rust), PyPI (Python), npm (Node, raw WASM),
