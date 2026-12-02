@@ -9,7 +9,7 @@ LLC.
 
 ## Status
 
-Version `0.3.0`: exact-decimal numerics, a streaming session over 35
+Version `0.3.1`: exact-decimal numerics, a streaming session over 35
 named statement targets with optional ticker selection, and measure
 targets (risk ratios, tail-risk, economics) parameterized by
 caller-declared knobs (`"risk-ratios?rf=0.03"`). Output fields are

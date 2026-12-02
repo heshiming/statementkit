@@ -10,11 +10,13 @@ binding, is a bug — every binding runs the same shared test vectors.
 
 ## At a glance
 
-- Version 0.3.0: streaming session over 35 named statement targets
+- Version 0.3.1: streaming session over 35 named statement targets
   with standardized output fields, optional ticker selection, and
   caller-declared knobs (`"risk-ratios?rf=0.03"`).
 - Published: crates.io (Rust), PyPI (Python), npm (Node, raw WASM),
-  Maven Central (Java, natives embedded in the jar). Go via cgo source.
+  Maven Central (Java, natives embedded in the jar), and a
+  remotely-fetchable Go module (cgo; `go get
+  github.com/heshiming/statementkit/bindings/go`).
 - No network I/O, no credentials, no telemetry — checkable in a network
   namespace.
 - Every fixture and example is synthetic. The library has never seen a

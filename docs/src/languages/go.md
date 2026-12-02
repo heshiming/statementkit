@@ -7,7 +7,7 @@ statementkit-c` — the cgo flags are `${SRCDIR}`-relative.
 ## Version
 
 ```go
-statementkit.Version() // "0.3.0"
+statementkit.Version() // "0.3.1"
 ```
 
 Sentinels: `ErrEmpty`, `ErrInvalid`, `ErrPanic`, `ErrNullInput`
