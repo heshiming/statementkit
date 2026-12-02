@@ -100,9 +100,10 @@ and realized P/L over close rows only:
 }
 ```
 
-## Distribution note
+## Distribution
 
-Consumers need CGO enabled and the static library present at the
-relative path, or a packaging step that bundles
-`libstatementkit_c.a`. The module path is in-repo until the public
-module cut; see [API references](../references.md).
+`go get github.com/heshiming/statementkit/bindings/go` fetches the
+module; the header ships inside it, the static library does not.
+Build the library (`cargo build --release -p statementkit-c`) and
+export `CGO_LDFLAGS=-L<dir containing libstatementkit_c.a>` when
+building your app. See [API references](../references.md).

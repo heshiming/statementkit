@@ -32,14 +32,13 @@ sdist and needs a Rust toolchain and Xcode command line tools.
 
 ### Go
 
-cgo over the static library. The module
-`statementkit/bindings/go` lives in the repository until the public
-module cut, so consumers require it from a checkout:
+cgo over the static library. The header ships in the module; the
+library does not — build it, then point the linker at it:
 
 ```sh
 cargo build --release -p statementkit-c   # -> libstatementkit_c.a
-go mod edit -replace statementkit/bindings/go=/path/to/statementkit/bindings/go
-CGO_ENABLED=1 go get statementkit/bindings/go
+CGO_ENABLED=1 CGO_LDFLAGS=-L/path/to/statementkit/target/release \
+  go get github.com/heshiming/statementkit/bindings/go
 ```
 
 ### Node / TypeScript

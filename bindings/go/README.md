@@ -26,6 +26,8 @@ Sentinels: `ErrEmpty`, `ErrInvalid`, `ErrPanic`, `ErrNullInput`
 
 Test: `go test ./...` (shared vectors from `tests/vectors/`).
 
-Distribution note: consumers need CGO and the static lib present at the
-relative path, or a packaging step bundling `libstatementkit_c.a`; the
-module path is local until the public repo URL exists.
+Distribution: `go get github.com/heshiming/statementkit/bindings/go`
+fetches the module (header included). The static library is not in the
+module zip: build it with `cargo build --release -p statementkit-c` and
+export `CGO_LDFLAGS=-L<dir containing libstatementkit_c.a>` when
+building your app (CGO enabled).
