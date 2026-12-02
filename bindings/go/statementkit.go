@@ -4,11 +4,13 @@
 // library links from ../../target/release via ${SRCDIR}-relative flags.
 // From the public module the library is absent (build artifacts are not
 // in the module zip), so export CGO_LDFLAGS=-L<dir containing
-// libstatementkit_c.a> when building; the header is in the zip.
+// libstatementkit_c.a> when building. The header ships in include/,
+// kept byte-identical to the ABI header by a gate in
+// scripts/bindings-test.sh.
 package statementkit
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/../../crates/statementkit-c/include
+#cgo CFLAGS: -I${SRCDIR}/include
 #cgo LDFLAGS: -L${SRCDIR}/../../target/release -Wl,-Bstatic -lstatementkit_c -Wl,-Bdynamic -lm -ldl -lpthread
 #include "statementkit.h"
 #include <stdlib.h>

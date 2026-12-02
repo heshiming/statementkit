@@ -12,6 +12,7 @@ echo '== python (ctypes) =='
 python3 bindings/python/test_stream.py
 
 echo '== go (cgo) =='
+cmp crates/statementkit-c/include/statementkit.h bindings/go/include/statementkit.h
 (cd bindings/go && go test ./...)
 
 echo '== node (raw wasm) =='

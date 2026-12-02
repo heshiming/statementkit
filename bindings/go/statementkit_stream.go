@@ -1,7 +1,7 @@
 package statementkit
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/../../crates/statementkit-c/include
+#cgo CFLAGS: -I${SRCDIR}/include
 #include "statementkit.h"
 #include <stdlib.h>
 */
