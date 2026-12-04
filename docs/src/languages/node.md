@@ -13,7 +13,7 @@ TypeScript types ship with the package (`lib/index.d.ts`).
 ```js
 import { ready, version } from "statementkit";
 await ready();
-await version();   // "0.3.2"
+await version();   // "0.3.3"
 ```
 
 ## Streaming session
