@@ -41,6 +41,6 @@ fn arithmetic_is_exact() {
         sum = sum + a;
     }
     assert_eq!(sum.to_text(), "1");
-    let big = Dec::parse("9,223,372,036.85477580").unwrap();
-    assert_eq!(big.to_scaled(), 922_337_203_685_477_580);
+    let big = Dec::parse("9,223,372,036.854775807").unwrap();
+    assert_eq!(big.to_scaled(), 9_223_372_036_854_775_807);
 }

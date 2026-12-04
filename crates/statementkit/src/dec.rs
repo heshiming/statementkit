@@ -1,4 +1,5 @@
-//! Fixed-point decimal money: i128 scaled by 1e8 (IB prints <= 8 dp).
+//! Fixed-point decimal money: i128 scaled by 1e9 (real exports print
+// up to 9 dp: interest, FX and NAV columns).
 //!
 //! Parsing accepts exactly the cell forms real statement exports use;
 //! anything else is rejected, never truncated. JSON output is plain
@@ -6,8 +7,8 @@
 
 use std::fmt;
 
-const UNIT: i128 = 100_000_000;
-const FRAC_DIGITS: usize = 8;
+const UNIT: i128 = 1_000_000_000;
+const FRAC_DIGITS: usize = 9;
 
 /// Failure reasons for decimal cell parsing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,7 +19,7 @@ pub enum DecError {
     Invalid,
 }
 
-/// Decimal scaled by 1e8; exact for all statement values.
+/// Decimal scaled by 1e9; exact for all statement values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
 pub struct Dec(i128);
 
@@ -42,9 +43,9 @@ impl Dec {
     /// Parse a statement numeric cell.
     ///
     /// Accepted: optional sign, digits with `,` thousands separators, at
-    /// most 8 fraction digits, whole-form negatives in parentheses, and a
+    /// most 9 fraction digits, whole-form negatives in parentheses, and a
     /// 3-letter ISO-4217 affix with spaces (`USD 123.45`, `123.45 USD`).
-    /// Rejected: exponent forms, `NaN`/`Infinity`, more than 8 fraction
+    /// Rejected: exponent forms, `NaN`/`Infinity`, more than 9 fraction
     /// digits, anything else.
     pub fn parse(text: &str) -> Result<Dec, DecError> {
         let mut s = text.trim();
@@ -117,7 +118,7 @@ impl std::ops::Neg for Dec {
 
 impl std::ops::Mul for Dec {
     type Output = Dec;
-    /// Product rounded to the 1e8 scale (half away from zero). Used for
+    /// Product rounded to the 1e9 scale (half away from zero). Used for
     /// FX conversion; inputs stay exact, only the product rounds.
     fn mul(self, other: Dec) -> Dec {
         let neg = (self.0 < 0) != (other.0 < 0);

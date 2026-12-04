@@ -1,0 +1,32 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Broker Test LLC
+Statement,Data,Title,Activity Statement
+Statement,Data,Period,"January 1, 2026 - January 31, 2026"
+Statement,Data,WhenGenerated,"2026-02-05, 09:00:00 EST"
+Statement,Data,Base Currency,USD
+Statement,Data,Currency,USD
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Test Person
+Account Information,Data,Account,U90000001 (Custom Consolidated)
+Account Information,Data,Accounts Included,"U90000001, U90000001-D (Digital)"
+Account Information,Data,Base Currency,USD
+Net Asset Value,Header,Asset Class,Prior Total,Current Long,Current Short,Current Total,Change
+Net Asset Value,Data,Cash ,1000.000000001,999.999999999,0,999.999999999,-0.000000002
+Net Asset Value,Data,    Broker Cash,1000.000000001,999.999999999,0,999.999999999,-0.000000002
+Net Asset Value,Data,Stocks,0,600.000000000,0,600.000000000,600.000000000
+Net Asset Value,Data,Total,1000.000000001,1599.999999999,0,1599.999999999,599.999999998
+Net Asset Value,Header,Time Weighted Rate of Return
+Net Asset Value,Data,6.25%
+Change in Combined NAV,Header,Field Name,Field Value
+Change in NAV,Data,Starting Value,1000.000000001
+Change in NAV,Data,Mark-to-Market,100.000000001
+Change in NAV,Data,Commissions,-0.000000003
+Change in NAV,Data,Deposits & Withdrawals,500
+Change in NAV,Data,Ending Value,1599.999999999
+Deposits & Withdrawals,Header,Currency,Account,Settle Date,Description,Amount
+Deposits & Withdrawals,Data,USD,U90000001,2026-02-03,Deposit,500
+Trades,Header,DataDiscriminator,Asset Category,Currency,Account,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Stocks,USD,U90000001,AAA,"2026-01-10, 10:00:00",100,10.000000001,10.000000001,-1000.000000100,-0.000000003,1000.000000103,0,0,C
+Trades,Data,Order,Stocks,USD,U90000001,AAA,"2026-01-20, 14:30:00",50,12,12,600,-0.000000002,-500.000000052,99.999999950,0,C;P
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
+Open Positions,Data,Summary,Stocks,USD,AAA,50,1,10.000000001,500.000000050,12,600.000000000,99.999999950,

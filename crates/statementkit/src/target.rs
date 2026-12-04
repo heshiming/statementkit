@@ -12,14 +12,26 @@ pub struct RowRef<'a> {
     pub cells: &'a [String],
 }
 
+/// Same column, two export families: activity-statement CSVs print the
+/// EAV headers as `Field Name`/`Field Value` and the trade price as
+/// `T. Price`; other exports print `Field`/`Value`/`Trade Price`.
+const ALIASES: [(&str, &str); 3] = [
+    ("Field", "Field Name"),
+    ("Value", "Field Value"),
+    ("Trade Price", "T. Price"),
+];
+
 impl<'a> RowRef<'a> {
-    /// Cell under the named header field, if present.
+    /// Cell under the named header field, or its alias when the header
+    /// omits the primary name.
     pub fn cell(&self, field: &str) -> Option<&'a str> {
-        self.fields
-            .iter()
-            .position(|f| f == field)
-            .and_then(|i| self.cells.get(i))
-            .map(String::as_str)
+        let mut i = self.fields.iter().position(|f| f == field);
+        if i.is_none() {
+            if let Some((_, alt)) = ALIASES.iter().find(|(n, _)| *n == field) {
+                i = self.fields.iter().position(|f| f == alt);
+            }
+        }
+        i.and_then(|i| self.cells.get(i)).map(String::as_str)
     }
 }
 
