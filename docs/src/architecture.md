@@ -84,6 +84,33 @@ sk_session_open ─▶ sk_session_feed* ─▶ sk_session_end_file ─▶ (more 
   small a capacity is `SK_INVALID` with the buffer untouched.
 - **Destroy.** sk_session_close releases the session.
 
+### Ingest formats and the decoder seam
+
+The first content byte of a file selects the decoder and stays sticky
+until the file ends: `<` (after BOM and whitespace) means FLEX XML,
+anything else means CSV. Both decoders meet at one seam — the same
+`section | row-type | cells…` row protocol the CSV files already
+carry — so the session's section bookkeeping, counters, meta and
+targets are format-blind past that point.
+
+```text
+feed bytes ─▶ feeder (CSV lines │ XML byte FSM)
+                 │  flexmap: frozen element/attribute vocabulary
+                 ▼
+        section | row type | cells…   (one row protocol)
+                 ▼
+        session sections ─▶ targets ─▶ report
+```
+
+In the XML leg the FSM is resumable (any chunk split yields the same
+report); malformed elements count into `bad_rows`; one
+`FlexStatement` block is one file unit — its statement attributes
+become the `Statement` meta rows, including a synthesized `Period`.
+Wide XML sections (cash report, accruals, NAV) unfold to the long
+CSV-twin shape; every element and attribute name resolves through the
+frozen tables in `flexmap.rs`, with a visible Title-Cased fallback for
+vocabulary the vendor adds later.
+
 In bindings this lifecycle becomes idiomatic objects — Python
 `Session` as a context manager, Java `Session` as `AutoCloseable`, Go
 `s.Close()` — always with the same semantics.

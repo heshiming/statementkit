@@ -10,7 +10,7 @@ from statementkit import Session  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VECTORS = ROOT / "tests" / "vectors"
 
-for name in ("stream.json", "stream_filter.json"):
+for name in ("stream.json", "stream_filter.json", "flex_stream.json"):
     vec = json.loads((VECTORS / name).read_text(encoding="utf-8"))
     files = [(VECTORS / f).resolve() for f in vec["files"]]
     with Session(vec["targets"], vec.get("tickers") or []) as s:

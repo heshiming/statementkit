@@ -10,8 +10,9 @@ LLC.
 ## Status
 
 Version `0.3.3`: exact-decimal numerics, a streaming session over 35
-named statement targets with optional ticker selection, and measure
-targets (risk ratios, tail-risk, economics) parameterized by
+named statement targets with optional ticker selection, per-file format
+detection — CSV and FLEX XML statement exports feed the same session and
+project to the same sections — and measure targets (risk ratios, tail-risk, economics) parameterized by
 caller-declared knobs (`"risk-ratios?rf=0.03"`). Output fields are
 standardized. The full stack
 is live: Rust core → Rust tests → C ABI → header → linked C consumer →

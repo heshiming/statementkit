@@ -57,6 +57,8 @@ func runStreamVector(t *testing.T, name string) {
 func TestStreamVector(t *testing.T)     { runStreamVector(t, "stream.json") }
 func TestStreamFilterVector(t *testing.T) { runStreamVector(t, "stream_filter.json") }
 
+func TestFlexStreamVector(t *testing.T)   { runStreamVector(t, "flex_stream.json") }
+
 func TestUnknownTargetMessage(t *testing.T) {
 	_, err := NewSession([]string{"nope"}, nil)
 	if err == nil || !strings.Contains(err.Error(), "unknown targets: nope") {
