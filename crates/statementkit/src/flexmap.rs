@@ -1038,6 +1038,16 @@ pub fn known_field(attr: &str) -> bool {
     FIELDS.iter().any(|(a, _)| *a == attr)
 }
 
+/// Frozen element→title pairs; coverage tests iterate these.
+pub fn section_entries() -> &'static [(&'static str, &'static str)] {
+    &SECTIONS
+}
+
+/// Frozen attribute→name pairs; coverage tests iterate these.
+pub fn field_entries() -> &'static [(&'static str, &'static str)] {
+    &FIELDS
+}
+
 pub fn section_title(el: &str) -> String {
     SECTIONS
         .iter()

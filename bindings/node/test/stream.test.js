@@ -31,6 +31,7 @@ async function runVector(name) {
 test("stream vector", () => runVector("stream.json"));
 test("stream filter vector", () => runVector("stream_filter.json"));
 test("flex stream vector", () => runVector("flex_stream.json"));
+test("flex full vector", () => runVector("flex_full.json"));
 
 test("unknown target carries ABI message", async () => {
   await assert.rejects(() => openSession(["nope"]), (e) => {
