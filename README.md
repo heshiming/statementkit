@@ -5,7 +5,7 @@ A library for upper applications: a pure Rust core, a stable C ABI, and
 thin bindings for other languages on top.
 
 Supported inputs: Interactive Brokers activity-statement CSV exports and
-FLEX XML exports. The parsing entry point is the same for both — one
+Flex XML exports. The parsing entry point is the same for both — one
 streaming session, one `feed`; each file's format is detected from its
 first bytes.
 
@@ -16,7 +16,7 @@ LLC.
 
 Version `0.3.3`: exact-decimal numerics, a streaming session over 35
 named statement targets with optional ticker selection, per-file format
-detection — Interactive Brokers activity-statement CSV and FLEX XML
+detection — Interactive Brokers activity-statement CSV and Flex XML
 exports feed the same session and project to the same sections — and
 measure targets (risk ratios, tail-risk, economics) parameterized by
 caller-declared knobs (`"risk-ratios?rf=0.03"`). Output fields are
@@ -55,7 +55,7 @@ scripts/c-smoke.sh            # builds release static lib, compiles and runs C s
 scripts/bindings-test.sh      # python + go + node + java suites vs shared vectors
 ```
 
-C usage — stream a statement file (CSV or FLEX XML, auto-detected)
+C usage — stream a statement file (CSV or Flex XML, auto-detected)
 through a session:
 
 ```c

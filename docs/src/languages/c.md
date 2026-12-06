@@ -12,8 +12,10 @@ cargo build --release -p statementkit-c
 
 ## Streaming session
 
-Read a statement file (CSV or **FLEX XML**, auto-detected by the session),
-feed it, take the report:
+One streaming session reads both supported inputs — Interactive
+Brokers activity-statement CSV and Flex XML exports. Read a statement
+file, feed its bytes, take the report; the format is detected from
+each file's first bytes, so the calls are identical for both.
 
 ```c
 #include "statementkit.h"
@@ -51,13 +53,13 @@ sk_session_close(s);
 free(data);
 ```
 
-```c
-const char *ver = sk_version(void);   /* static string; do not free */
-```
-
 (Link flags as in `scripts/c-smoke.sh`:
 `-I crates/statementkit-c/include target/release/libstatementkit_c.a
 -lm -ldl -lpthread`.)
+
+A Flex XML export — `tests/fixtures/flex_sample.xml` is the synthetic
+fixture every binding runs against — goes through the same calls:
+`fopen` the XML file, feed its bytes, take the report.
 
 ## Selected extractors
 

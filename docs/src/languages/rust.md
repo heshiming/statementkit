@@ -19,6 +19,11 @@ assert_eq!(d.to_text(), "12.25");
 
 ## Streaming session
 
+One streaming session reads both supported inputs — Interactive
+Brokers activity-statement CSV and Flex XML exports. `feed` takes
+file bytes and each file's format is detected from its first bytes,
+so the reader is the same for both; only the bytes differ.
+
 ```rust
 use statementkit::{Session, target_names};
 
@@ -38,6 +43,18 @@ let value = s.report();                 // structured Value
 carries a `filter` fragment in the report. Per-file summaries are
 available via `s.files()`. The crate is pure: no I/O, no FFI types,
 no network.
+
+A Flex XML export — the synthetic fixture in `tests/fixtures/` — feeds
+the same session through the same calls:
+
+```rust
+use statementkit::Session;
+
+let mut s = Session::open(&["trades"])?;
+s.feed(&std::fs::read("tests/fixtures/flex_sample.xml")?);
+s.end_file();
+let value = s.report();
+```
 
 ## Selected extractors
 

@@ -156,7 +156,28 @@
     }
   }
 
-  function start() { wordmark(); tabs(); tocIcons(); }
+  // Theme picker: Auto/Light only plus Coal relabeled Dark (the theme the
+  // canon overrides hang on). book.js snapshots its ids before this runs,
+  // so a stale saved theme (rust/navy/ayu) is cleared here too.
+  function themes() {
+    var list = document.getElementById("mdbook-theme-list");
+    if (!list) return;
+    var keep = { "mdbook-theme-default_theme": 0, "mdbook-theme-light": 0, "mdbook-theme-coal": "Dark" };
+    list.querySelectorAll("button.theme").forEach(function (b) {
+      if (!keep.hasOwnProperty(b.id)) b.remove();
+      else if (keep[b.id]) b.textContent = keep[b.id];
+    });
+    var saved = null;
+    try { saved = localStorage.getItem("mdbook-theme"); } catch (e) {}
+    if (saved !== null && saved !== "light" && saved !== "coal") {
+      try { localStorage.removeItem("mdbook-theme"); } catch (e) {}
+      // book.js already applied the stale theme this load; re-run its handler
+      var auto = document.getElementById("mdbook-theme-default_theme");
+      if (auto) auto.click();
+    }
+  }
+
+  function start() { wordmark(); tabs(); tocIcons(); themes(); }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);
   } else start();

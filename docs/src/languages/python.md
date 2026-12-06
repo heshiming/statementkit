@@ -9,18 +9,16 @@ native library for Linux (x86_64, aarch64) and Windows (win_amd64); on
 macOS the same install builds from the sdist and needs a Rust toolchain
 and Xcode command line tools on PATH.
 
-## Version
-
-```python
-import statementkit
-statementkit.version()   # "0.3.3"
-```
-
 Errors mirror the ABI status codes: `NullInputError`, `EmptyInputError`,
 `InvalidInputError`, `PanicError`, all `StatementKitError` subclasses
 with a `.code`.
 
 ## Streaming session
+
+One streaming session reads both supported inputs — Interactive
+Brokers activity-statement CSV and Flex XML exports. `feed` takes
+file bytes and each file's format is detected from its first bytes,
+so the reader is the same for both; only the bytes differ.
 
 ```python
 from statementkit import Session
@@ -34,6 +32,18 @@ with Session(["income", "trades"], tickers=["ABC"]) as s:
 
 Ticker selection is optional; without it the report carries no `filter`
 fragment.
+
+A Flex XML export — the synthetic fixture in `tests/fixtures/` — feeds
+the same session through the same calls:
+
+```python
+from statementkit import Session
+
+with Session(["trades"]) as s:
+    s.feed(open("tests/fixtures/flex_sample.xml", "rb").read())
+    s.end_file()
+    text = s.report()   # trades fragment: blocks, fills
+```
 
 ## Selected extractors
 

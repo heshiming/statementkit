@@ -53,11 +53,6 @@ exceptions, Java exceptions, Go sentinel errors).
 - The session handle is opaque; destroy it only with sk_session_close
   (a NULL argument is a no-op `SK_OK`).
 
-### Version
-
-`sk_version` returns the library version as a static, NUL-terminated
-string; the caller frees nothing.
-
 ### Streaming session
 
 A session parses caller-fed bytes for a selection of named targets;
@@ -87,7 +82,7 @@ sk_session_open ─▶ sk_session_feed* ─▶ sk_session_end_file ─▶ (more 
 ### Ingest formats and the decoder seam
 
 The first content byte of a file selects the decoder and stays sticky
-until the file ends: `<` (after BOM and whitespace) means **FLEX XML**,
+until the file ends: `<` (after BOM and whitespace) means **Flex XML**,
 anything else means CSV. Both decoders meet at one seam (the same
 `section | row-type | cells…` row protocol the CSV files already
 carry), so the session's section bookkeeping, counters, meta and

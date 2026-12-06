@@ -8,15 +8,12 @@ Raw WASM: the C ABI crate compiled to `wasm32-unknown-unknown`, loaded
 by `lib/index.js`. Zero npm dependencies, zero native toolchain.
 TypeScript types ship with the package (`lib/index.d.ts`).
 
-## Version
-
-```js
-import { ready, version } from "statementkit";
-await ready();
-await version();   // "0.3.3"
-```
-
 ## Streaming session
+
+One streaming session reads both supported inputs — Interactive
+Brokers activity-statement CSV and Flex XML exports. `feed` takes
+file bytes and each file's format is detected from its first bytes,
+so the reader is the same for both; only the bytes differ.
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -37,6 +34,20 @@ unquoted: read them with a decimal-lossless JSON reader
 Errors are the `StatementKitError` subclasses. WASM traps (possible
 only under `panic=abort`, the wasm target's only mode) surface as
 `PanicError`.
+
+A Flex XML export — the synthetic fixture in `tests/fixtures/` — feeds
+the same session through the same calls:
+
+```js
+import { readFile } from "node:fs/promises";
+import { openSession } from "statementkit";
+
+const s = await openSession(["trades"]);
+s.feed(new Uint8Array(await readFile("tests/fixtures/flex_sample.xml")));
+s.endFile();
+const text = s.report();
+s.close();
+```
 
 ## Selected extractors
 

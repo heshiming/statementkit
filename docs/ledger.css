@@ -221,12 +221,11 @@ main table th { background:var(--table-header-bg); color:var(--sk-ink); font-wei
 .sidebar { border-right:1px solid var(--sk-hair); }
 .sidebar-scrollbox { padding-top:8px; }
 .sidebar-scrollbox ol.chapter > li.chapter-item { margin-block:0; }
-/* the book-title entry is the statementkit mention: always bold */
-.sidebar-scrollbox ol.chapter > li:first-child .chapter-link-wrapper > a,
-.sidebar-scrollbox ol.chapter > li:first-child > a[href$="index.html"] { font-weight:600; }
+/* the Welcome entry is the front page: always bold */
+.sidebar-scrollbox ol.chapter .chapter-link-wrapper > a[href$="index.html"] { font-weight:600; }
 .sidebar-scrollbox li.chapter-item > span > a,
 .sidebar-scrollbox li.chapter-item > a {
-  display:block; padding:5px 12px 5px 13px; line-height:1.45;
+  display:block; padding:5px 12px 5px 31px; line-height:1.45;
   font-size:13.5px; font-weight:500;
   border-left:2px solid transparent; color:var(--sidebar-fg);
 }
@@ -237,17 +236,15 @@ main table th { background:var(--table-header-bg); color:var(--sk-ink); font-wei
   border-left-color:var(--sidebar-active);
   color:var(--sk-ink); font-weight:600; background:transparent;
 }
-/* chapter numbers de-emphasized */
-.sidebar-scrollbox li.chapter-item a strong,
-.sidebar-scrollbox li.chapter-item a.active strong {
-  color:var(--sidebar-non-existant); font-weight:400;
-}
+/* chapter numbers off: entries hang under the group label column
+   (part-title: 13px pad + 13px icon + 7px gap = 33px label column) */
+.sidebar-scrollbox ol.chapter a strong[aria-hidden="true"] { display:none; }
 
 /* "# Group" headers: sentence case, drawn icon, no uppercase tracking */
 .sidebar-scrollbox li.part-title {
   display:flex; align-items:center; gap:7px;
   margin:1.6em 0 .45em; padding-left:13px;
-  font-size:.86em; font-weight:600; letter-spacing:0;
+  font-size:13.5px; font-weight:600; letter-spacing:0;
   text-transform:none; color:var(--sk-ink);
 }
 .sidebar-scrollbox li.part-title::before {
@@ -273,18 +270,18 @@ main table th { background:var(--table-header-bg); color:var(--sk-ink); font-wei
 
 /* current-page heading tree: h2 labels, h3 entries */
 .sidebar-scrollbox .on-this-page {
-  margin:0.55em 0 0.4em 30px; padding-left:0; border-left:none;
+  margin:0.55em 0 0.4em 33px; padding-left:0; border-left:none;
 }
 .sidebar-scrollbox .on-this-page > ol > li.header-item { margin-top:.65em; }
 .sidebar-scrollbox .on-this-page > ol.section > li.header-item { margin-block:.65em; }
 .sidebar .sidebar-scrollbox .on-this-page ol ol { padding-left:12px; margin-block:0; }
 .sidebar-scrollbox .on-this-page > ol > li.header-item:has(ol) > span > a {
-  font-size:.8em; font-weight:600; letter-spacing:0; text-transform:none;
+  font-size:13.5px; font-weight:600; letter-spacing:0; text-transform:none;
   color:var(--sk-muted); line-height:1.4; padding-bottom:.7em;
 }
 .sidebar-scrollbox .on-this-page > ol > li.header-item > span > a:hover { color:var(--sidebar-active); }
 .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-item > span > a {
-  font-size:.86em; font-weight:400; text-transform:none; letter-spacing:0;
+  font-size:13.5px; font-weight:400; text-transform:none; letter-spacing:0;
   color:var(--sidebar-fg); opacity:.92;
   line-height:1.35; padding:1px 0;
 }
@@ -293,7 +290,7 @@ main table th { background:var(--table-header-bg); color:var(--sk-ink); font-wei
 }
 /* childless h2 sections are entries, not labels */
 .sidebar-scrollbox .on-this-page > ol > li.header-item:not(:has(ol)) > span > a {
-  font-size:.86em; font-weight:400; text-transform:none; letter-spacing:0;
+  font-size:13.5px; font-weight:400; text-transform:none; letter-spacing:0;
   color:var(--sidebar-fg); opacity:.92;
 }
 .sidebar-scrollbox .on-this-page a.active {

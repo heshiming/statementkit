@@ -4,16 +4,15 @@ cgo over the static library. In the repository, a plain
 `go test ./...` works right after `cargo build --release -p
 statementkit-c`; the cgo flags are `${SRCDIR}`-relative.
 
-## Version
-
-```go
-statementkit.Version() // "0.3.3"
-```
-
 Sentinels: `ErrEmpty`, `ErrInvalid`, `ErrPanic`, `ErrNullInput`
 (the last is unreachable: Go strings cannot be null).
 
 ## Streaming session
+
+One streaming session reads both supported inputs — Interactive
+Brokers activity-statement CSV and Flex XML exports. `Feed` takes
+file bytes and each file's format is detected from its first bytes,
+so the reader is the same for both; only the bytes differ.
 
 ```go
 data, err := os.ReadFile("statement.csv") // the library opens no files
@@ -29,6 +28,20 @@ text, err := s.Report() // compact JSON; decode with json.Number for exact text
 
 The ticker selection may be nil; the selected form's report carries a
 `filter` fragment.
+
+A Flex XML export — the synthetic fixture in `tests/fixtures/` — feeds
+the same session through the same calls:
+
+```go
+data, err := os.ReadFile("tests/fixtures/flex_sample.xml")
+if err != nil { panic(err) }
+s, err := statementkit.NewSession([]string{"trades"}, nil)
+if err != nil { panic(err) }
+defer s.Close()
+s.Feed(data)
+s.EndFile()
+text, err := s.Report()
+```
 
 ## Selected extractors
 

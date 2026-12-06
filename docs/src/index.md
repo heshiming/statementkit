@@ -1,20 +1,18 @@
-# **statementkit**
+# Welcome to statementkit
 
-Parse brokerage statement content into actionable knowledge and numbers.
-A library for upper applications: a pure Rust core, a stable C ABI, and
-thin bindings for other languages on top.
+**statementkit** parses brokerage statement content into actionable
+knowledge and numbers. A library for upper applications: a pure Rust
+core, a stable C ABI, and thin bindings for other languages on top.
 
 All parsing and derivation logic lives in the Rust core and nowhere else.
 A binding that re-implements logic, or behaves differently from another
 binding, is a bug; every binding runs the same shared test vectors.
 
-## At a glance
-
 - Version 0.3.3: streaming session over 35 named statement targets
   with standardized output fields, optional ticker selection, and
   caller-declared knobs (`"risk-ratios?rf=0.03"`).
 - Supported inputs: **Interactive Brokers activity-statement CSV** exports
-  and **FLEX XML** exports. The parsing entry point is the same for both (one streaming
+  and **Flex XML** exports. The parsing entry point is the same for both (one streaming
   session, one `feed`), and each file's format is
   detected from its first bytes.
 - Published: crates.io (Rust), PyPI (Python), npm (Node, raw WASM),
@@ -37,20 +35,13 @@ bindings/node            raw-WASM npm package, TypeScript types included
 bindings/java            Panama FFM, JDK 22+, no JNI
 bindings/go              cgo over the static lib
 tests/vectors/           shared ground-truth vectors every binding runs
-tests/fixtures/          synthetic mock statement CSVs and FLEX XML
+tests/fixtures/          synthetic mock statement CSVs and Flex XML
 ```
-
-## Status
-
-The API is `0.x`: expect additive changes. The C ABI discriminant
-values and the status-code contract are stable; see
-[Architecture](architecture.md#c-abi).
-Numeric handling is moving to an exact decimal type.
 
 - [Quick start](quickstart.md) installs the library in every language
   and points at your first session.
 - Start with [Architecture](architecture.md) to see where logic lives.
-- [Extractors](extractors.md) covers the 32 pluggable targets: what each
+- [Extractors](extractors.md) covers the 35 pluggable targets: what each
   one is for, which statement cadence it reads, and an example output.
 - [API references](references.md) links the per-ecosystem reference
   docs; this site covers concepts and guides, not signatures.

@@ -1,9 +1,8 @@
 # Summary
 
-[statementkit](index.md)
+# Getting started
 
-# Get started
-
+- [Welcome](index.md)
 - [Quick start](quickstart.md)
 - [Python](languages/python.md)
 - [Go](languages/go.md)

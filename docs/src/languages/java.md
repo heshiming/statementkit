@@ -14,13 +14,12 @@ Panama FFM, JDK 22+. No JNI, no codegen. The jar embeds
 `libstatementkit_c` for linux-x86_64, linux-aarch64 and
 windows-x86_64 and extracts the right one at class-load.
 
-## Version
-
-```java
-String lib = StatementKit.version();
-```
-
 ## Streaming session
+
+One streaming session reads both supported inputs — Interactive
+Brokers activity-statement CSV and Flex XML exports. `feed` takes
+file bytes and each file's format is detected from its first bytes,
+so the reader is the same for both; only the bytes differ.
 
 ```java
 try (var s = new StatementKit.Session(new String[] {"income", "trades"},
@@ -33,6 +32,18 @@ try (var s = new StatementKit.Session(new String[] {"income", "trades"},
 
 The ticker array may be omitted for no selection; the selected form's
 report carries a `filter` fragment.
+
+A Flex XML export — the synthetic fixture in `tests/fixtures/` — feeds
+the same session through the same calls:
+
+```java
+try (var s = new StatementKit.Session(new String[] {"trades"},
+                                      new String[0])) {
+    s.feed(Files.readAllBytes(Path.of("tests/fixtures/flex_sample.xml")));
+    s.endFile();
+    String text = s.report();
+}
+```
 
 ## Selected extractors
 
