@@ -9,7 +9,7 @@
 ```js
 import { ready, version } from "statementkit";
 await ready();
-await version();   // "0.3.3"
+await version();   // "0.4.0"
 ```
 
 Streaming session over named targets (ticker selection optional):
