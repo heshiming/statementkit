@@ -15,6 +15,7 @@ pub mod session;
 pub mod target;
 mod targets;
 pub mod tickers;
+pub mod xml;
 
 pub use dec::{Dec, DecError};
 pub use json::Value;
