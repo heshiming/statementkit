@@ -13,6 +13,10 @@ binding, is a bug — every binding runs the same shared test vectors.
 - Version 0.3.3: streaming session over 35 named statement targets
   with standardized output fields, optional ticker selection, and
   caller-declared knobs (`"risk-ratios?rf=0.03"`).
+- Supported inputs: Interactive Brokers activity-statement CSV exports
+  and FLEX XML exports. The parsing entry point is the same for both —
+  one streaming session, one `feed` — and each file's format is
+  detected from its first bytes.
 - Published: crates.io (Rust), PyPI (Python), npm (Node, raw WASM),
   Maven Central (Java, natives embedded in the jar), and a
   remotely-fetchable Go module (cgo; `go get
@@ -33,7 +37,7 @@ bindings/node            raw-WASM npm package, TypeScript types included
 bindings/java            Panama FFM, JDK 22+, no JNI
 bindings/go              cgo over the static lib
 tests/vectors/           shared ground-truth vectors every binding runs
-tests/fixtures/          synthetic mock statement CSVs
+tests/fixtures/          synthetic mock statement CSVs and FLEX XML
 ```
 
 ## Status

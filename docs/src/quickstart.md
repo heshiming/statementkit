@@ -2,7 +2,10 @@
 
 statementkit parses brokerage statement content into actionable
 knowledge and numbers. It is a library for upper applications: you feed
-it statement bytes, it returns a structured report. No network I/O, no
+it statement bytes, it returns a structured report. Supported inputs are
+Interactive Brokers activity-statement CSV exports and FLEX XML exports;
+the parsing entry point is the same for either — the session detects
+each file's format from its first bytes. No network I/O, no
 credentials, no telemetry — checkable in a network namespace. Every
 fixture and example is synthetic; the library has never seen a real
 statement and ships none.

@@ -12,7 +12,8 @@ cargo build --release -p statementkit-c
 
 ## Streaming session
 
-Read a CSV statement, feed it, take the report:
+Read a statement file — CSV or FLEX XML, auto-detected by the session —
+feed it, take the report:
 
 ```c
 #include "statementkit.h"

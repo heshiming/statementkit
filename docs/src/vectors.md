@@ -8,14 +8,14 @@ drill that catches it.
 
 ```text
 tests/vectors/     ground-truth inputs and expected outputs
-tests/fixtures/    synthetic mock statement CSVs (per target shape)
+tests/fixtures/    synthetic mock statement CSVs and FLEX XML (per target shape)
 ```
 
 `tests/vectors/` holds `dec.tsv` for the decimal parser, `stream.json`
-and `stream_filter.json` for the session lifecycle, and per-topic JSON
-vectors (`income.json`, `risk_series.json`, `twr.json`,
-`wash_sales.json`, …) for every derivation. Fixtures are
-named by shape, not by any real account.
+and `stream_filter.json` for the session lifecycle, `flex_stream.json`
+for FLEX XML ingest, and per-topic JSON vectors (`income.json`,
+`risk_series.json`, `twr.json`, `wash_sales.json`, …) for every
+derivation. Fixtures are named by shape, not by any real account.
 
 Vectors and fixtures live only in the root `tests/` tree. Binding
 tests reference the root files by relative path and never hold copies

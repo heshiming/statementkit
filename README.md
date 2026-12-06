@@ -4,6 +4,11 @@ Parse brokerage statement content into actionable knowledge and numbers.
 A library for upper applications: a pure Rust core, a stable C ABI, and
 thin bindings for other languages on top.
 
+Supported inputs: Interactive Brokers activity-statement CSV exports and
+FLEX XML exports. The parsing entry point is the same for both — one
+streaming session, one `feed`; each file's format is detected from its
+first bytes.
+
 Independent tool. Not affiliated with or endorsed by Interactive Brokers
 LLC.
 
@@ -11,8 +16,9 @@ LLC.
 
 Version `0.3.3`: exact-decimal numerics, a streaming session over 35
 named statement targets with optional ticker selection, per-file format
-detection — CSV and FLEX XML statement exports feed the same session and
-project to the same sections — and measure targets (risk ratios, tail-risk, economics) parameterized by
+detection — Interactive Brokers activity-statement CSV and FLEX XML
+exports feed the same session and project to the same sections — and
+measure targets (risk ratios, tail-risk, economics) parameterized by
 caller-declared knobs (`"risk-ratios?rf=0.03"`). Output fields are
 standardized. The full stack
 is live: Rust core → Rust tests → C ABI → header → linked C consumer →
@@ -49,7 +55,8 @@ scripts/c-smoke.sh            # builds release static lib, compiles and runs C s
 scripts/bindings-test.sh      # python + go + node + java suites vs shared vectors
 ```
 
-C usage — stream a CSV statement through a session:
+C usage — stream a statement file (CSV or FLEX XML, auto-detected)
+through a session:
 
 ```c
 #include "statementkit.h"
