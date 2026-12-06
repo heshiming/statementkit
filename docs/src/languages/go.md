@@ -2,7 +2,7 @@
 
 cgo over the static library. In the repository, a plain
 `go test ./...` works right after `cargo build --release -p
-statementkit-c` — the cgo flags are `${SRCDIR}`-relative.
+statementkit-c`; the cgo flags are `${SRCDIR}`-relative.
 
 ## Version
 
@@ -11,7 +11,7 @@ statementkit.Version() // "0.3.3"
 ```
 
 Sentinels: `ErrEmpty`, `ErrInvalid`, `ErrPanic`, `ErrNullInput`
-(the last is unreachable — Go strings cannot be null).
+(the last is unreachable: Go strings cannot be null).
 
 ## Streaming session
 
@@ -53,7 +53,7 @@ marks elided tails, account numbers are relabeled per the
 [Extractors](../extractors.md) convention, which also gives field
 meanings.
 
-**income** — posted income at account-year grain, accruals beside it,
+**income**: posted income at account-year grain, accruals beside it,
 never merged:
 
 ```json
@@ -66,7 +66,7 @@ never merged:
 }
 ```
 
-**dividends** — dividend calendar keyed by pay date, with a
+**dividends**: dividend calendar keyed by pay date, with a
 trailing-12-month run rate:
 
 ```json
@@ -83,7 +83,7 @@ trailing-12-month run rate:
 }
 ```
 
-**trades** — fills deduplicated and FIFO-matched; hold percentiles
+**trades**: fills deduplicated and FIFO-matched; hold percentiles
 and realized P/L over close rows only:
 
 ```json

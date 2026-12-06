@@ -1,19 +1,19 @@
 # Quick start
 
-statementkit parses brokerage statement content into actionable
+**statementkit** parses brokerage statement content into actionable
 knowledge and numbers. It is a library for upper applications: you feed
 it statement bytes, it returns a structured report. Supported inputs are
-Interactive Brokers activity-statement CSV exports and FLEX XML exports;
-the parsing entry point is the same for either — the session detects
+**Interactive Brokers activity-statement CSV** and **Flex XML**;
+the parsing entry point is the same for either: the session detects
 each file's format from its first bytes. No network I/O, no
-credentials, no telemetry — checkable in a network namespace. Every
+credentials, no telemetry; checkable in a network namespace. Every
 fixture and example is synthetic; the library has never seen a real
 statement and ships none.
 
 Architecture in brief: one pure Rust core (`crates/statementkit`) does
 all parsing and derivation. A stable C ABI (`crates/statementkit-c`)
 sits on top, and every language binding is a thin shell over that
-boundary. A binding never re-implements logic — all bindings run the
+boundary. A binding never re-implements logic; all bindings run the
 same shared vectors, so any behavioral difference between two of them
 is a bug (see [Test vectors](vectors.md)). Usage is uniform too: open a
 streaming session over a selection of named extractors (targets), feed
@@ -36,7 +36,7 @@ sdist and needs a Rust toolchain and Xcode command line tools.
 ### Go
 
 cgo over the static library. The header ships in the module; the
-library does not — build it, then point the linker at it:
+library does not: build it, then point the linker at it:
 
 ```sh
 cargo build --release -p statementkit-c   # -> libstatementkit_c.a
@@ -50,7 +50,7 @@ CGO_ENABLED=1 CGO_LDFLAGS=-L/path/to/statementkit/target/release \
 npm install statementkit
 ```
 
-Raw WASM — zero npm dependencies, zero native toolchain. TypeScript
+Raw WASM: zero npm dependencies, zero native toolchain. TypeScript
 types ship in the package.
 
 ### Rust
@@ -74,7 +74,7 @@ cargo build --release -p statementkit-c
 
 ### Java
 
-JDK 22+, Panama FFM — no JNI, no codegen. The jar embeds the natives
+JDK 22+, Panama FFM: no JNI, no codegen. The jar embeds the natives
 for linux-x86_64, linux-aarch64 and windows-x86_64:
 
 ```xml

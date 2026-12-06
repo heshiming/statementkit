@@ -1,84 +1,241 @@
-/* statementkit docs theme — "Ledger", desaturated.
-   Structure by rules and type on warm-gray paper; teal/olive accents
-   pulled toward neutral. Overrides mdBook light/coal via CSS vars. */
+/* statementkit docs theme — "canon".
+   White ground, hairline rules, one blue accent confined to active
+   states. Type: Schibsted Grotesk + JetBrains Mono (see fonts.css).
+   Replaces the earlier "Ledger" identity wholesale. Loaded in the main
+   document and in the toc iframe; both carry html.light/.coal. */
+
+:root {
+  --text-font: "Schibsted Grotesk", system-ui, "Segoe UI", sans-serif;
+  --mono-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --code-font-size: 0.9em;
+}
 
 html.light {
-  --bg:#fbfaf7; --fg:#26282b;
-  --sidebar-bg:#f4f3ee; --sidebar-fg:#414346; --sidebar-active:#2f5d58;
-  --sidebar-non-existant:#a6a49c; --sidebar-spacer:#e4e2da;
-  --icons:#82807a; --icons-hover:#2f5d58;
-  --links:#2f5d58; --inline-code-color:#3a3c39;
-  --quote-bg:#f3f1ea; --quote-border:#2f5d58;
-  --table-border-color:#e4e2da; --table-header-bg:transparent; --table-alternate-bg:transparent;
-  --searchbar-bg:#ffffff; --searchbar-border-color:#d8d6cd; --searchbar-fg:#26282b;
-  --searchbar-shortcut-color:#98968e;
-  --theme-popup-bg:#ffffff; --theme-popup-border:#d8d6cd; --theme-hover:#f4f3ee;
+  --bg:#ffffff; --fg:#3f3f46;
+  --sk-ink:#101012; --sk-muted:#6b7280; --sk-faint:#6b7280;
+  --sk-hair:#e8e8e5; --sk-tint:#f6f6f4; --sk-hover:rgba(16,16,18,.05);
+  --sidebar-bg:#ffffff; --sidebar-fg:#52525b; --sidebar-active:#1d4ed8;
+  --sidebar-non-existant:#a1a1aa; --sidebar-spacer:#ececeb;
+  --icons:#6b7280; --icons-hover:#101012;
+  --links:#1d4ed8; --inline-code-color:#1d4ed8;
+  --quote-bg:#f6f6f4; --quote-border:#e4e4e1;
+  --table-border-color:#e8e8e5; --table-header-bg:#f6f6f4; --table-alternate-bg:transparent;
+  --searchbar-bg:#fafafa; --searchbar-border-color:#e0e0dd; --searchbar-fg:#101012;
+  --searchbar-shortcut-color:#9b9b96;
+  --theme-popup-bg:#ffffff; --theme-popup-border:#e4e4e1; --theme-hover:#f4f4f2;
   --color-scheme:light;
 }
-html.light main h2 { border-left:3px solid #2f5d58; padding-left:10px; }
-html.light main h3 { border-left:2px solid #8a877c; padding-left:9px; }
-html.light main table { border-bottom:2px solid #26282b; }
-html.light main thead tr { border-bottom:1px solid #26282b; }
-html.light .hljs {
-  background:#f4f2ec; color:#26282b;
-  border:1px solid #e2e0d8; border-left:3px solid #8a877c;
-}
-html.light main :not(pre) > code, html.light main :not(pre) > code.hljs {
-  background:#f1efe8; color:#3a3c39; border:1px solid #ddd9cd; border-radius:4px;
-}
-/* light-mode code tokens, retuned for the pale pane (mdBook defaults
-   are too saturated on warm gray) */
-html.light .hljs { color:#26282b; }
-html.light .hljs-comment, html.light .hljs-quote { color:#6f6d66; }
-html.light .hljs-title, html.light .hljs-section { color:#2f6560; }
-html.light .hljs-string, html.light .hljs-symbol, html.light .hljs-bullet { color:#46704c; }
-html.light .hljs-keyword, html.light .hljs-selector-tag { color:#6e5b7b; }
-html.light .hljs-number, html.light .hljs-built_in, html.light .hljs-literal,
-html.light .hljs-params, html.light .hljs-template-variable, html.light .hljs-link { color:#8a5a3c; }
 
 html.coal {
-  --bg:#1f1f1e; --fg:#dcdbd6;
-  --sidebar-bg:#1a1a19; --sidebar-fg:#b9b8b2; --sidebar-active:#9dbbb5;
-  --sidebar-non-existant:#6c6b66; --sidebar-spacer:#333330;
-  --icons:#95948e; --icons-hover:#9dbbb5;
-  --links:#9dbbb5; --inline-code-color:#c6ccc4;
-  --quote-bg:#272724; --quote-border:#9dbbb5;
-  --table-border-color:#3a3a36; --table-header-bg:transparent; --table-alternate-bg:transparent;
-  --searchbar-bg:#272724; --searchbar-border-color:#3d3d38; --searchbar-fg:#dcdbd6;
-  --searchbar-shortcut-color:#7d7c77;
-  --theme-popup-bg:#272724; --theme-popup-border:#3d3d38; --theme-hover:#333330;
+  --bg:#101214; --fg:#b4b7bd;
+  --sk-ink:#e8eaed; --sk-muted:#9aa0a8; --sk-faint:#8b8f96;
+  --sk-hair:#2a2c30; --sk-tint:#15171a; --sk-hover:rgba(232,234,237,.06);
+  --sidebar-bg:#0b0c0e; --sidebar-fg:#9ba1a9; --sidebar-active:#7aa2ff;
+  --sidebar-non-existant:#5b5f66; --sidebar-spacer:#1e2024;
+  --icons:#8b8f96; --icons-hover:#e8eaed;
+  --links:#7aa2ff; --inline-code-color:#7aa2ff;
+  --quote-bg:#15171a; --quote-border:#2a2c30;
+  --table-border-color:#2a2c30; --table-header-bg:#15171a; --table-alternate-bg:transparent;
+  --searchbar-bg:#15171a; --searchbar-border-color:#2a2c30; --searchbar-fg:#e8eaed;
+  --searchbar-shortcut-color:#6f737a;
+  --theme-popup-bg:#15171a; --theme-popup-border:#2a2c30; --theme-hover:#1c1e22;
   --color-scheme:dark;
 }
-html.coal main h2 { border-left:3px solid #9dbbb5; padding-left:10px; }
-html.coal main h3 { border-left:2px solid #8f8f85; padding-left:9px; }
-html.coal main table { border-bottom:2px solid #cfcfc8; }
-html.coal main thead tr { border-bottom:1px solid #cfcfc8; }
-html.coal .hljs {
-  background:#262624; color:#dcdbd6;
-  border:1px solid #3a3a36; border-left:3px solid #8f8f85;
-}
-html.coal main :not(pre) > code, html.coal main :not(pre) > code.hljs {
-  background:#2a2a27; color:#c6ccc4; border:1px solid #3d3d38; border-radius:4px;
-}
-html.coal .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-item > span > a { opacity:1; }
 
-/* ---- sidebar navigation tree ----
-   chapters: ledger rules instead of mdBook's chunky rows;
-   current-page heading tree (.on-this-page) demoted to labeled levels */
-.sidebar-scrollbox { padding-top:6px; scrollbar-width:thin; scrollbar-color:var(--sidebar-spacer) transparent; }
-.sidebar .sidebar-scrollbox ol.chapter > li.chapter-item { margin-block:0; }
+/* ---------- shared chrome ---------- */
+
+html, body { font-family: var(--text-font); }
+::selection { background:rgba(29,78,216,.16); }
+html.coal ::selection { background:rgba(122,162,255,.24); }
+* { scrollbar-width:thin; scrollbar-color:#d6d6d2 transparent; }
+html.coal * { scrollbar-color:#2b2d31 transparent; }
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-thumb { background:#d6d6d2; border:2px solid transparent; background-clip:content-box; border-radius:6px; }
+::-webkit-scrollbar-thumb:hover { background:#b8b8b4; }
+::-webkit-scrollbar-track { background:transparent; }
+html.coal ::-webkit-scrollbar-thumb { background:#2b2d31; border:2px solid transparent; background-clip:content-box; }
+html.coal ::-webkit-scrollbar-thumb:hover { background:#3a3d42; }
+
+#mdbook-menu-bar.menu-bar {
+  background:var(--bg); border-bottom:1px solid var(--sk-hair);
+  box-shadow:none; padding-inline:22px;
+}
+:root { --menu-bar-height:57px; --sidebar-target-width:224px; }
+#mdbook-menu-bar .left-buttons { gap:6px; }
+#mdbook-menu-bar .right-buttons {
+  margin-inline:0; display:flex; align-items:center; gap:2px; margin-left:auto;
+}
+.has-sk-mark .menu-title { display:none; }
+.menu-bar .icon-button { border-radius:6px; }
+.menu-bar .icon-button:hover { background:var(--sk-hover); }
+.sk-mark {
+  display:inline-flex; align-items:center;
+  line-height:var(--menu-bar-height); margin:0 6px 0 2px;
+  font-weight:700; font-size:16.5px; letter-spacing:-.01em;
+  color:var(--sk-ink); border-bottom:0; text-decoration:none;
+}
+.sk-mark::before {
+  content:"sk"; width:21px; height:21px; margin-right:9px; flex:none;
+  display:grid; place-items:center; align-content:center; background:var(--links);
+  border-radius:5px; color:#fff; line-height:1;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-weight:600; font-size:10.5px;
+}
+#mdbook-menu-bar .right-buttons a:has(#print-button),
+#mdbook-menu-bar .right-buttons a[title="Git repository"] { display:none; }
+.sk-mark:hover { color:var(--links); text-decoration:none; }
+.sk-nav { display:inline-flex; gap:4px; align-items:center; margin-left:16px; font-size:14px; }
+.sk-nav a {
+  padding:5px 11px; border-radius:999px; color:var(--fg);
+  border-bottom:0; text-decoration:none;
+}
+.sk-nav a:hover { color:var(--sk-ink); background:var(--sk-hover); }
+.sk-nav a.on { background:var(--sk-tint); color:var(--sk-ink); font-weight:600; }
+html.coal .sk-nav a.on { background:#1b1d20; }
+#mdbook-searchbar-outer { position:relative; }
+.sk-srch {
+  display:flex; align-items:center; gap:9px; width:240px; height:36px;
+  margin-right:12px; padding:0 10px; cursor:pointer; text-align:left;
+  background:var(--searchbar-bg); border:1px solid var(--searchbar-border-color);
+  border-radius:8px; color:var(--sk-faint); font-size:13.5px; font-weight:400;
+  font-family:var(--text-font);
+}
+.sk-srch::before {
+  content:""; width:14px; height:14px; flex:none; background:var(--sk-faint);
+  -webkit-mask:no-repeat center / 14px url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.6"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.4 3.4"/></svg>');
+  mask:no-repeat center / 14px url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.6"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.4 3.4"/></svg>');
+}
+.sk-srch kbd {
+  margin-left:auto; font-family:var(--mono-font); font-size:11px; font-weight:500;
+  line-height:1; color:var(--searchbar-shortcut-color);
+  border:1px solid var(--sk-hair); border-radius:4px; padding:3px 6px;
+}
+html.coal .sk-srch kbd { border-color:#2a2c30; }
+@media (min-width: 1200px) { #mdbook-search-toggle { display:none; } }
+@media (max-width: 1199px) { .sk-srch { display:none; } }
+#mdbook-sidebar-resize-handle .sidebar-resize-indicator { opacity:0; }
+#mdbook-sidebar-resize-handle:hover .sidebar-resize-indicator { opacity:1; }
+
+#mdbook-searchbar {
+  height:36px; border-radius:8px; background:var(--searchbar-bg);
+  border:1px solid var(--searchbar-border-color); padding-right:30px;
+}
+#mdbook-searchresults li > a { font-weight:600; }
+#mdbook-searchresults li > a:hover { text-decoration:underline; }
+#mdbook-searchresults .teaser { color:var(--sk-muted); }
+
+/* Install language tab strip (canon-chrome.js) */
+.sk-tabs {
+  display:flex; gap:22px; align-items:baseline;
+  position:sticky; top:var(--menu-bar-height); z-index:3;
+  background:var(--bg); border-bottom:1px solid var(--sk-hair);
+  margin:24px 0 6px; padding:0 2px; overflow-x:auto;
+}
+.sk-tab {
+  font:500 13.5px/1 var(--text-font); color:var(--sk-faint);
+  background:none; border:0; border-bottom:2px solid transparent;
+  padding:11px 2px 10px; margin:0; cursor:pointer; white-space:nowrap;
+}
+.sk-tab:hover { color:var(--sk-ink); }
+.sk-tab.on { color:var(--sk-ink); font-weight:600; border-bottom-color:var(--links); }
+.sk-pane { display:none; }
+.sk-pane.on { display:block; }
+.sk-pane.on .sk-head-off:first-child { display:none; }
+
+/* ---------- reading column ---------- */
+
+main { color:var(--fg); }
+/* mdBook caps the real content element via .content main { max-width:
+   var(--content-max-width) } — lift it and set the column here instead.
+   NB mdBook sets html{font-size:62.5%}: rem here means 10px — use px. */
+#mdbook-content { max-width:1160px; margin-inline:auto; }
+#mdbook-content main { max-width:none; margin-inline:0; }
+#mdbook-content { --content-max-width:none; }
+/* wide ground, calm measure: prose keeps a readable column while code,
+   tables and rules use the full width */
+#mdbook-content p, #mdbook-content blockquote, #mdbook-content ul,
+#mdbook-content ol { max-width:740px; }
+main p, main li { line-height:1.72; }
+main h1, main h2, main h3, main h4 { color:var(--sk-ink); font-weight:600; }
+main h1 { font-size:2.35em; line-height:1.15; letter-spacing:-.015em; }
+main h2 {
+  font-size:1.62em; letter-spacing:-.01em;
+  border-top:1px solid var(--sk-hair); margin-top:2.6em; padding-top:1.5em;
+}
+main h2:first-of-type { border-top:0; margin-top:1.2em; padding-top:0; }
+main h3 { font-size:1.17em; letter-spacing:-.005em; }
+main a { color:var(--links); text-decoration:none; }
+main a:hover { text-decoration:underline; }
+main hr { border:0; border-top:1px solid var(--sk-hair); }
+main blockquote {
+  background:var(--quote-bg); border:1px solid var(--quote-border);
+  border-radius:8px;
+}
+main blockquote.warn, main .warning { border:1px solid var(--quote-border); border-radius:8px; }
+kbd {
+  font-family:var(--mono-font); font-size:.82em; color:var(--fg);
+  background:var(--sk-tint); border:1px solid var(--sk-hair);
+  border-bottom-width:1px; border-radius:5px;
+}
+
+html.light main :not(pre) > code, html.light main :not(pre) > code.hljs,
+html.coal main :not(pre) > code, html.coal main :not(pre) > code.hljs {
+  background:transparent; border:0; padding:1px 2px;
+  font-family:var(--mono-font); font-size:.88em;
+  color:var(--inline-code-color);
+}
+pre { border-radius:8px; }
+pre code, pre code.hljs { border-radius:8px; }
+
+html.light pre, html.light .hljs {
+  background:var(--sk-tint); color:#26272b;
+  border:1px solid var(--sk-hair);
+}
+html.coal pre, html.coal .hljs {
+  background:var(--sk-tint); border:1px solid var(--sk-hair);
+}
+html.coal .hljs { color:#b4b7bd; }
+
+/* light-pane token colors; mdBook's shipped palettes are tuned for dark */
+html.light .hljs-comment, html.light .hljs-quote { color:#8f8f8c; }
+html.light .hljs-keyword, html.light .hljs-selector-tag,
+html.light .hljs-literal { color:#574b7a; }
+html.light .hljs-string, html.light .hljs-symbol, html.light .hljs-bullet { color:#3f6b47; }
+html.light .hljs-number, html.light .hljs-regexp { color:#8a5636; }
+html.light .hljs-title, html.light .hljs-title.function_,
+html.light .hljs-section { color:#1d4ed8; }
+html.light .hljs-type, html.light .hljs-title.class_,
+html.light .hljs-built_in, html.light .hljs-attr, html.light .hljs-params { color:#0f6a8f; }
+html.light .hljs-meta, html.light .hljs-link { color:#6b7280; }
+html.light .hljs-variable, html.light .hljs-template-variable,
+html.light .hljs-name, html.light .hljs-tag { color:#3f3f46; }
+
+main table { border:1px solid var(--table-border-color); }
+main table th, main table td { border:1px solid var(--table-border-color); }
+main table th { background:var(--table-header-bg); color:var(--sk-ink); font-weight:600; }
+
+.sk-notice { color:var(--sk-muted); font-size:.82em; }
+
+/* ---------- sidebar (toc iframe) ---------- */
+
+.sidebar { border-right:1px solid var(--sk-hair); }
+.sidebar-scrollbox { padding-top:8px; }
+.sidebar-scrollbox ol.chapter > li.chapter-item { margin-block:0; }
+/* the book-title entry is the statementkit mention: always bold */
+.sidebar-scrollbox ol.chapter > li:first-child .chapter-link-wrapper > a,
+.sidebar-scrollbox ol.chapter > li:first-child > a[href$="index.html"] { font-weight:600; }
 .sidebar-scrollbox li.chapter-item > span > a,
 .sidebar-scrollbox li.chapter-item > a {
-  display:block; padding:4px 12px 4px 13px; line-height:1.45;
+  display:block; padding:5px 12px 5px 13px; line-height:1.45;
+  font-size:13.5px; font-weight:500;
   border-left:2px solid transparent; color:var(--sidebar-fg);
 }
 .sidebar-scrollbox li.chapter-item > span > a:hover {
-  background:color-mix(in srgb, var(--sidebar-spacer) 55%, transparent);
-  color:var(--sidebar-active);
+  background:transparent; color:var(--sk-ink);
 }
 .sidebar-scrollbox li.chapter-item a.active {
   border-left-color:var(--sidebar-active);
-  color:var(--sidebar-fg); font-weight:600; background:transparent;
+  color:var(--sk-ink); font-weight:600; background:transparent;
 }
 /* chapter numbers de-emphasized */
 .sidebar-scrollbox li.chapter-item a strong,
@@ -86,47 +243,67 @@ html.coal .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-it
   color:var(--sidebar-non-existant); font-weight:400;
 }
 
-/* "# Group" headers in SUMMARY */
+/* "# Group" headers: sentence case, drawn icon, no uppercase tracking */
 .sidebar-scrollbox li.part-title {
-  margin:1.3em 0 .3em; padding-left:15px; font-size:.74em; font-weight:700;
-  text-transform:uppercase; letter-spacing:.08em; color:var(--sidebar-non-existant);
+  display:flex; align-items:center; gap:7px;
+  margin:1.6em 0 .45em; padding-left:13px;
+  font-size:.86em; font-weight:600; letter-spacing:0;
+  text-transform:none; color:var(--sk-ink);
+}
+.sidebar-scrollbox li.part-title::before {
+  content:""; width:13px; height:13px; flex:none;
+  background:var(--sk-ink);
+  -webkit-mask:no-repeat center / 13px; mask:no-repeat center / 13px;
+}
+/* canon icon set: book / crosshair / external-link; data-skicon set by
+   canon-chrome.js from same-origin iframe access */
+.sidebar-scrollbox li.part-title[data-skicon="book"]::before,
+.sidebar-scrollbox li.part-title:not([data-skicon])::before {
+  -webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.4"><path d="M2 2.5h4.2c1 0 1.8.8 1.8 1.8v9c0-.8-.7-1.4-1.5-1.4H2zM14 2.5H9.8C8.8 2.5 8 3.3 8 4.3v9c0-.8.7-1.4 1.5-1.4H14z"/></svg>');
+  mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.4"><path d="M2 2.5h4.2c1 0 1.8.8 1.8 1.8v9c0-.8-.7-1.4-1.5-1.4H2zM14 2.5H9.8C8.8 2.5 8 3.3 8 4.3v9c0-.8.7-1.4 1.5-1.4H14z"/></svg>');
+}
+.sidebar-scrollbox li.part-title[data-skicon="target"]::before {
+  -webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.4"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="2.4"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>');
+  mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.4"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="2.4"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>');
+}
+.sidebar-scrollbox li.part-title[data-skicon="extlink"]::before {
+  -webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.4"><path d="M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5"/></svg>');
+  mask-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.4"><path d="M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5"/></svg>');
 }
 
-/* current-page heading tree: no stem; h2 labels align with chapter text
-   (Q of "1. Quick start" sits 30px from the scrollbox content edge) */
+/* current-page heading tree: h2 labels, h3 entries */
 .sidebar-scrollbox .on-this-page {
   margin:0.55em 0 0.4em 30px; padding-left:0; border-left:none;
 }
-/* h2 rows act as group labels */
-.sidebar-scrollbox .on-this-page > ol > li.header-item { margin-top:.65em;}
-/* mdBook's default item margins would space flat (childless) rows apart */
+.sidebar-scrollbox .on-this-page > ol > li.header-item { margin-top:.65em; }
 .sidebar-scrollbox .on-this-page > ol.section > li.header-item { margin-block:.65em; }
 .sidebar .sidebar-scrollbox .on-this-page ol ol { padding-left:12px; margin-block:0; }
-/* label rows that head a child list get bottom spacing; childless
-   h2 (e.g. Quick start "Next") stay tight like h3 rows */
 .sidebar-scrollbox .on-this-page > ol > li.header-item:has(ol) > span > a {
-  font-size:.76em; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
-  color:var(--sidebar-non-existant); line-height:1.4; padding-bottom:.85em;
+  font-size:.8em; font-weight:600; letter-spacing:0; text-transform:none;
+  color:var(--sk-muted); line-height:1.4; padding-bottom:.7em;
 }
 .sidebar-scrollbox .on-this-page > ol > li.header-item > span > a:hover { color:var(--sidebar-active); }
-/* h3 rows are the dense target list (explicit 2-level chain:
-   the top-level ol also carries .section) */
 .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-item > span > a {
-  font-size:.88em; font-weight:400; text-transform:none; letter-spacing:0;
-  color:var(--sidebar-fg); opacity:.9;
+  font-size:.86em; font-weight:400; text-transform:none; letter-spacing:0;
+  color:var(--sidebar-fg); opacity:.92;
   line-height:1.35; padding:1px 0;
 }
 .sidebar-scrollbox .on-this-page ol > li.header-item ol > li.header-item > span > a:hover {
   opacity:1; color:var(--sidebar-active);
 }
-/* childless h2 sections (e.g. Quick index) are entries, not labels */
+/* childless h2 sections are entries, not labels */
 .sidebar-scrollbox .on-this-page > ol > li.header-item:not(:has(ol)) > span > a {
-  font-size:.88em; font-weight:400; text-transform:none; letter-spacing:0;
-  color:var(--sidebar-fg); opacity:.9;
+  font-size:.86em; font-weight:400; text-transform:none; letter-spacing:0;
+  color:var(--sidebar-fg); opacity:.92;
 }
-/* active anchor when mdBook tracks it */
 .sidebar-scrollbox .on-this-page a.active {
   color:var(--sidebar-active); font-weight:600; opacity:1;
 }
-/* remove prev/next page navigation arrows (mobile + wide) */
+
+/* prev/next page navigation arrows are removed by footer-notice.js */
 .nav-wrapper, .nav-wide-wrapper { display:none; }
+
+@media (max-width: 600px) {
+  .sk-mark { left:54px; }
+  .sk-tabs { gap:18px; }
+}

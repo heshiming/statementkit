@@ -31,7 +31,7 @@ s.close();
 
 The ticker selection argument is optional; without it the report
 carries no `filter` fragment. Numeric literals in the report are
-unquoted — read them with a decimal-lossless JSON reader
+unquoted: read them with a decimal-lossless JSON reader
 (`json.Number`-style), not bare `JSON.parse`, if precision matters.
 
 Errors are the `StatementKitError` subclasses. WASM traps (possible
@@ -61,7 +61,7 @@ marks elided tails, account numbers are relabeled per the
 [Extractors](../extractors.md) convention, which also gives field
 meanings.
 
-**income** — posted income at account-year grain, accruals beside it,
+**income**: posted income at account-year grain, accruals beside it,
 never merged:
 
 ```json
@@ -74,7 +74,7 @@ never merged:
 }
 ```
 
-**dividends** — dividend calendar keyed by pay date, with a
+**dividends**: dividend calendar keyed by pay date, with a
 trailing-12-month run rate:
 
 ```json
@@ -91,7 +91,7 @@ trailing-12-month run rate:
 }
 ```
 
-**trades** — fills deduplicated and FIFO-matched; hold percentiles
+**trades**: fills deduplicated and FIFO-matched; hold percentiles
 and realized P/L over close rows only:
 
 ```json

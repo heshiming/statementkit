@@ -12,7 +12,6 @@
     var hr = document.createElement("hr");
     var p = document.createElement("p");
     p.className = "sk-notice";
-    p.style.cssText = "font-size:0.8em;opacity:0.7";
     p.textContent =
       "Independent tool. Not affiliated with or endorsed by Interactive Brokers LLC.";
     m.appendChild(hr);

@@ -12,7 +12,7 @@ cargo build --release -p statementkit-c
 
 ## Streaming session
 
-Read a statement file — CSV or FLEX XML, auto-detected by the session —
+Read a statement file (CSV or **FLEX XML**, auto-detected by the session),
 feed it, take the report:
 
 ```c
@@ -97,7 +97,7 @@ marks elided tails, account numbers are relabeled per the
 [Extractors](../extractors.md) convention, which also gives field
 meanings.
 
-**income** — posted income at account-year grain, accruals beside it,
+**income**: posted income at account-year grain, accruals beside it,
 never merged:
 
 ```json
@@ -110,7 +110,7 @@ never merged:
 }
 ```
 
-**dividends** — dividend calendar keyed by pay date, with a
+**dividends**: dividend calendar keyed by pay date, with a
 trailing-12-month run rate:
 
 ```json
@@ -127,7 +127,7 @@ trailing-12-month run rate:
 }
 ```
 
-**trades** — fills deduplicated and FIFO-matched; hold percentiles
+**trades**: fills deduplicated and FIFO-matched; hold percentiles
 and realized P/L over close rows only:
 
 ```json
@@ -144,7 +144,7 @@ and realized P/L over close rows only:
 }
 ```
 
-Rules that matter in C — full list in
+Rules that matter in C: full list in
 [C ABI](../architecture.md#c-abi): nothing the
 library returns is to be freed by the caller, out-params are valid only
 on `SK_OK`, and a Rust panic arrives as `SK_PANIC`, never as an unwind.

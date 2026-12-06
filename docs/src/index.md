@@ -1,4 +1,4 @@
-# statementkit
+# **statementkit**
 
 Parse brokerage statement content into actionable knowledge and numbers.
 A library for upper applications: a pure Rust core, a stable C ABI, and
@@ -6,22 +6,22 @@ thin bindings for other languages on top.
 
 All parsing and derivation logic lives in the Rust core and nowhere else.
 A binding that re-implements logic, or behaves differently from another
-binding, is a bug — every binding runs the same shared test vectors.
+binding, is a bug; every binding runs the same shared test vectors.
 
 ## At a glance
 
 - Version 0.3.3: streaming session over 35 named statement targets
   with standardized output fields, optional ticker selection, and
   caller-declared knobs (`"risk-ratios?rf=0.03"`).
-- Supported inputs: Interactive Brokers activity-statement CSV exports
-  and FLEX XML exports. The parsing entry point is the same for both —
-  one streaming session, one `feed` — and each file's format is
+- Supported inputs: **Interactive Brokers activity-statement CSV** exports
+  and **FLEX XML** exports. The parsing entry point is the same for both (one streaming
+  session, one `feed`), and each file's format is
   detected from its first bytes.
 - Published: crates.io (Rust), PyPI (Python), npm (Node, raw WASM),
   Maven Central (Java, natives embedded in the jar), and a
   remotely-fetchable Go module (cgo; `go get
   github.com/heshiming/statementkit/bindings/go`).
-- No network I/O, no credentials, no telemetry — checkable in a network
+- No network I/O, no credentials, no telemetry; checkable in a network
   namespace.
 - Every fixture and example is synthetic. The library has never seen a
   real statement and ships none.

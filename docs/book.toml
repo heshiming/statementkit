@@ -14,5 +14,5 @@ default-theme = "light"
 preferred-dark-theme = "coal"
 git-repository-url = "https://github.com/heshiming/statementkit"
 git-repository-icon = "fab-github"
-additional-css = ["ledger.css"]
-additional-js = ["footer-notice.js"]
+additional-css = ["fonts.css", "ledger.css"]
+additional-js = ["canon-chrome.js", "footer-notice.js"]

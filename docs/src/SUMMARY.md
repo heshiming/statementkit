@@ -2,6 +2,8 @@
 
 [statementkit](index.md)
 
+# Get started
+
 - [Quick start](quickstart.md)
 - [Python](languages/python.md)
 - [Go](languages/go.md)

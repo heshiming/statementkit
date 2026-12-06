@@ -13,7 +13,7 @@
 
 ## The core (`crates/statementkit`)
 
-Pure functions only — no I/O, no FFI types, no thread state. Everything
+Pure functions only: no I/O, no FFI types, no thread state. Everything
 that decides what a number or a statement row *means* lives here and
 nowhere else. Streaming entry points take caller-fed byte chunks; the
 crate never opens a file itself.
@@ -24,7 +24,7 @@ The `crates/statementkit-c` crate is the single stable boundary every
 binding rides on, so its rules are the library's rules. `#[repr(C)]`
 status enums are the only error channel, results arrive through
 out-parameters, and `catch_unwind` at every entry point surfaces a
-Rust panic as `SK_PANIC` — never as an unwind into C. The header
+Rust panic as `SK_PANIC`, never as an unwind into C. The header
 `crates/statementkit-c/include/statementkit.h` is a hand-maintained
 mirror of the Rust crate.
 
@@ -40,7 +40,7 @@ other value means the out-parameter must not be read.
 | `SK_INVALID` | 3 | input not a finite bare number; unknown target name; out-buffer too small |
 | `SK_PANIC` | 4 | a Rust panic was caught at the boundary |
 
-The discriminant values are contractual — they are an ABI break if
+The discriminant values are contractual: they are an ABI break if
 changed. Bindings map these codes onto idiomatic errors (Python
 exceptions, Java exceptions, Go sentinel errors).
 
@@ -87,10 +87,10 @@ sk_session_open ─▶ sk_session_feed* ─▶ sk_session_end_file ─▶ (more 
 ### Ingest formats and the decoder seam
 
 The first content byte of a file selects the decoder and stays sticky
-until the file ends: `<` (after BOM and whitespace) means FLEX XML,
-anything else means CSV. Both decoders meet at one seam — the same
+until the file ends: `<` (after BOM and whitespace) means **FLEX XML**,
+anything else means CSV. Both decoders meet at one seam (the same
 `section | row-type | cells…` row protocol the CSV files already
-carry — so the session's section bookkeeping, counters, meta and
+carry), so the session's section bookkeeping, counters, meta and
 targets are format-blind past that point.
 
 ```text
@@ -104,16 +104,16 @@ feed bytes ─▶ feeder (CSV lines │ XML byte FSM)
 
 In the XML leg the FSM is resumable (any chunk split yields the same
 report); malformed elements count into `bad_rows`; one
-`FlexStatement` block is one file unit — its statement attributes
+`FlexStatement` block is one file unit: its statement attributes
 become the `Statement` meta rows, including a synthesized `Period`.
 Wide XML sections (cash report, accruals, NAV) unfold to the long
 CSV-twin shape; every element and attribute name resolves through the
 frozen tables in `flexmap.rs`, with a visible Title-Cased fallback for
 vocabulary the vendor adds later.
 
-In bindings this lifecycle becomes idiomatic objects — Python
+In bindings this lifecycle becomes idiomatic objects (Python
 `Session` as a context manager, Java `Session` as `AutoCloseable`, Go
-`s.Close()` — always with the same semantics.
+`s.Close()`), always with the same semantics.
 
 ## The bindings (`bindings/*`)
 
@@ -121,7 +121,7 @@ Thin shells. A binding marshals data across the boundary and maps
 status codes onto idiomatic errors for its language. It never
 re-implements parsing or derivation. Behavioral difference between two
 bindings is a bug, and the shared vectors in `tests/vectors/` are the
-drill that catches it — see [Test vectors](vectors.md).
+drill that catches it; see [Test vectors](vectors.md).
 
 | Binding | Mechanism | Why |
 |---------|-----------|-----|
