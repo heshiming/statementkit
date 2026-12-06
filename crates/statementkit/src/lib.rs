@@ -10,6 +10,7 @@
 pub mod csv;
 pub mod dates;
 pub mod dec;
+pub mod flexmap;
 pub mod json;
 pub mod session;
 pub mod target;

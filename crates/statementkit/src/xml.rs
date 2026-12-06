@@ -18,6 +18,8 @@
 //! record (synthesized `Header`, additive `Fields` growth, `Data`
 //! rows) and each `FlexStatement` block closes a file unit.
 
+use crate::flexmap;
+
 /// One start tag: element name plus attributes in document order.
 /// A self-closed element never opened a scope, so no `Close` follows.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -520,7 +522,7 @@ const META: [(&str, &str); 5] = [
     ("fromDate", "Period From"),
     ("toDate", "Period To"),
     ("period", "Period Kind"),
-    ("whenGenerated", "WhenGenerated"),
+    ("whenGenerated", "When Generated"),
 ];
 
 /// One open element's projection state. `fields`/`header` hold the
@@ -548,7 +550,10 @@ impl Node {
             title: title.to_string(),
             is_row,
             inside,
-            fields: Vec::new(),
+            fields: flexmap::prefix(title)
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
             header: false,
             imp: None,
         }
@@ -671,7 +676,7 @@ fn open_el(stack: &mut Vec<Ctx>, unit_content: &mut bool, el: Element, out: &mut
     }
     if !el.self_closed {
         stack.push(Ctx::Node(Node::new(
-            &section_title(&el.name),
+            &flexmap::section_title(&el.name),
             is_row,
             inside,
         )));
@@ -680,31 +685,43 @@ fn open_el(stack: &mut Vec<Ctx>, unit_content: &mut bool, el: Element, out: &mut
 
 /// Project one attribute-carrying element: container parents keep a
 /// single section for all row children; block and row parents route
-/// same-named consecutive rows through one implicit section.
+/// same-named consecutive rows through one implicit section. Wide
+/// sections unfold to several rows per element (flexmap D6a).
 fn project(parent: Option<&mut Ctx>, el: &Element, out: &mut impl FnMut(Out)) {
-    let title = section_title(&el.name);
+    let el_title = flexmap::section_title(&el.name);
     match parent {
         Some(Ctx::Node(p)) if !p.is_row => {
+            // Rows land in the container's section, except directly
+            // under the statement unit where the element names it.
+            let sect = if p.title == "Statement" {
+                el_title.clone()
+            } else {
+                p.title.clone()
+            };
+            let rows = flexmap::reshape(&sect, &el.attrs);
             let Node {
-                title,
                 fields,
                 header,
+                title,
                 ..
             } = p;
-            emit_row(title, fields, header, el, out);
+            let _ = &sect;
+            emit_rows(&sect, fields, header, &rows, out);
+            let _ = title;
         }
         parent => {
             let p = match parent {
                 Some(Ctx::Node(p)) | Some(Ctx::Unit(p)) => p,
                 None => return,
             };
-            let imp = p.imp_for(&title);
+            let rows = flexmap::reshape(&el_title, &el.attrs);
+            let imp = p.imp_for(&el_title);
             let Imp {
                 title,
                 fields,
                 header,
             } = imp;
-            emit_row(title, fields, header, el, out);
+            emit_rows(title, fields, header, &rows, out);
         }
     }
 }
@@ -732,11 +749,16 @@ fn close_el(
 fn emit_meta(el: &Element, out: &mut impl FnMut(Out), unit_content: &mut bool) {
     for (attr, key) in META {
         if let Some((_, v)) = el.attrs.iter().find(|(a, _)| a == attr) {
+            let v = match attr {
+                "fromDate" | "toDate" => flexmap::iso_date(v),
+                "whenGenerated" => flexmap::value_form(attr, v),
+                _ => v.clone(),
+            };
             out(Out::Row(vec![
                 "Statement".to_string(),
                 "Data".to_string(),
                 key.to_string(),
-                v.clone(),
+                v,
             ]));
             *unit_content = true;
         }
@@ -745,12 +767,12 @@ fn emit_meta(el: &Element, out: &mut impl FnMut(Out), unit_content: &mut bool) {
         .attrs
         .iter()
         .find(|(a, _)| a == "fromDate")
-        .map(|(_, v)| v.as_str());
+        .map(|(_, v)| flexmap::iso_date(v));
     let to = el
         .attrs
         .iter()
         .find(|(a, _)| a == "toDate")
-        .map(|(_, v)| v.as_str());
+        .map(|(_, v)| flexmap::iso_date(v));
     if let (Some(f), Some(t)) = (from, to) {
         out(Out::Row(vec![
             "Statement".to_string(),
@@ -761,57 +783,42 @@ fn emit_meta(el: &Element, out: &mut impl FnMut(Out), unit_content: &mut bool) {
     }
 }
 
-fn emit_row(
+fn emit_rows(
     title: &str,
     fields: &mut Vec<String>,
     header: &mut bool,
-    el: &Element,
+    rows: &[Vec<(String, String)>],
     out: &mut impl FnMut(Out),
 ) {
-    let mut fresh: Vec<String> = Vec::new();
-    for (k, _) in &el.attrs {
-        let name = field_name(title, k);
-        if !fields.contains(&name) {
-            fields.push(name.clone());
-            fresh.push(name);
+    for row in rows {
+        let mut fresh: Vec<String> = Vec::new();
+        for (name, _) in row {
+            if !fields.contains(name) {
+                fields.push(name.clone());
+                fresh.push(name.clone());
+            }
         }
-    }
-    if !*header {
-        let mut rec = vec![title.to_string(), "Header".to_string()];
-        rec.extend(fields.iter().cloned());
+        if !*header {
+            let mut rec = vec![title.to_string(), "Header".to_string()];
+            rec.extend(fields.iter().cloned());
+            out(Out::Row(rec));
+            *header = true;
+        } else if !fresh.is_empty() {
+            let mut rec = vec![title.to_string(), "Fields".to_string()];
+            rec.extend(fresh);
+            out(Out::Row(rec));
+        }
+        let mut rec = vec![title.to_string(), "Data".to_string()];
+        for f in fields.iter() {
+            let cell = row
+                .iter()
+                .find(|(k, _)| k == f)
+                .map(|(_, v)| v.clone())
+                .unwrap_or_default();
+            rec.push(cell);
+        }
         out(Out::Row(rec));
-        *header = true;
-    } else if !fresh.is_empty() {
-        let mut rec = vec![title.to_string(), "Fields".to_string()];
-        rec.extend(fresh);
-        out(Out::Row(rec));
     }
-    let mut rec = vec![title.to_string(), "Data".to_string()];
-    for f in fields.iter() {
-        let cell = el
-            .attrs
-            .iter()
-            .find(|(k, _)| &field_name(title, k) == f)
-            .map(|(_, v)| value_form(f, v))
-            .unwrap_or_default();
-        rec.push(cell);
-    }
-    out(Out::Row(rec));
-}
-
-/// Raw names until the frozen map lands (plan step 4).
-fn section_title(name: &str) -> String {
-    name.to_string()
-}
-
-/// Raw names until the frozen map lands (plan step 4).
-fn field_name(_section: &str, attr: &str) -> String {
-    attr.to_string()
-}
-
-/// Values pass through until the frozen map lands (plan step 4).
-fn value_form(_field: &str, value: &str) -> String {
-    value.to_string()
 }
 
 #[cfg(test)]

@@ -1,0 +1,1310 @@
+//! FLEX export vocabulary: frozen element/attribute tables (plan
+//! D4/D5/D6/D10). Provenance: element/attribute vocabulary of the
+//! vendor's published export schema, audited against in-place
+//! structural inspection; no statement values. Unseen names fall back
+//! to Title-Cased camel words so drift stays visible in `files()`.
+
+const SECTIONS: [(&str, &str); 32] = [
+    ("CashReport", "Cash Report"),
+    ("CashTransactions", "Cash Transactions"),
+    ("ChangeInDividendAccruals", "Change in Dividend Accruals"),
+    ("ChangeInNAV", "Change in NAV"),
+    ("ChangeInPositionValues", "Change in Position Values"),
+    ("ComplexPositions", "Complex Positions"),
+    ("CorporateActions", "Corporate Actions"),
+    ("EquitySummaryInBase", "Equity Summary"),
+    ("FIFOPerformanceSummaryInBase", "FIFO Performance Summary"),
+    (
+        "FdicInsuredDepositsByBank",
+        "Insured Bank Deposit Sweep Program - By Bank",
+    ),
+    ("FxPositions", "Forex Balances"),
+    ("FxTransactions", "FX Transactions"),
+    ("HardToBorrowDetails", "Hard-to-Borrow Details"),
+    ("InterestAccruals", "Interest Accruals"),
+    (
+        "MTDYTDPerformanceSummary",
+        "Month & Year to Date Performance Summary",
+    ),
+    (
+        "MTMPerformanceSummaryInBase",
+        "Mark-to-Market Performance Summary",
+    ),
+    ("NetStockPositionSummary", "Net Stock Position Summary"),
+    ("OpenDividendAccruals", "Open Dividend Accruals"),
+    ("OpenPositions", "Open Positions"),
+    ("OptionEAE", "Option Exercises Assignments and Expirations"),
+    ("PendingExcercises", "Pending Exercises"),
+    ("PriorPeriodPositions", "Prior Period Positions"),
+    ("SLBActivities", "Securities Lending Activities"),
+    ("SLBCollaterals", "Securities Lending Collateral"),
+    ("SLBFees", "Securities Lending Fees"),
+    ("SLBOpenContracts", "Securities Lending Open Contracts"),
+    ("SecuritiesInfo", "Financial Instrument Information"),
+    ("StmtFunds", "Statement of Funds"),
+    ("TierInterestDetails", "Tiered Interest Details"),
+    ("Trades", "Trades"),
+    ("Transfers", "Transfers"),
+    ("UnbundledCommissionDetails", "Unbundled Commission Details"),
+];
+
+static FIELDS: [(&str, &str); 632] = [
+    ("accountCapabilities", "Account Capabilities"),
+    ("accountId", "Account"),
+    ("accountRepName", "Account Representative"),
+    ("accountRepPhone", "Representative Phone"),
+    ("accountTransfers", "Account Transfers"),
+    ("accountTransfersCom", "Account Transfers Com"),
+    ("accountTransfersMTD", "Account Transfers MTD"),
+    ("accountTransfersSec", "Account Transfers Sec"),
+    ("accountTransfersYTD", "Account Transfers YTD"),
+    ("accountType", "Account Type"),
+    ("accrualReversal", "Accrual Reversal"),
+    ("accruedInt", "Accrued Interest"),
+    ("acctAlias", "Account Alias"),
+    ("actionDescription", "Action Description"),
+    ("actionID", "Action ID"),
+    ("activityCode", "Activity Code"),
+    ("activityDescription", "Activity Description"),
+    ("advisorFees", "Advisor Fees"),
+    ("advisorFeesCom", "Advisor Fees Com"),
+    ("advisorFeesMTD", "Advisor Fees MTD"),
+    ("advisorFeesSec", "Advisor Fees Sec"),
+    ("advisorFeesYTD", "Advisor Fees YTD"),
+    ("amount", "Amount"),
+    ("assetCategory", "Asset Category"),
+    ("assetTransfers", "Asset Transfers"),
+    ("availableForTradingDate", "Available for Trading Date"),
+    ("balance", "Balance"),
+    ("balanceThreshold", "Tier Threshold"),
+    ("basePrice", "Base Price"),
+    ("beneficiaryDesignations", "Beneficiary Designations"),
+    ("billPay", "Bill Pay"),
+    ("billPayCom", "Bill Pay Com"),
+    ("billPayMTD", "Bill Pay MTD"),
+    ("billPaySec", "Bill Pay Sec"),
+    ("billPayYTD", "Bill Pay YTD"),
+    ("billableCommissions", "Billable Commissions"),
+    ("billableCommissionsCom", "Billable Commissions Com"),
+    ("billableCommissionsMTD", "Billable Commissions MTD"),
+    ("billableCommissionsSec", "Billable Commissions Sec"),
+    ("billableCommissionsYTD", "Billable Commissions YTD"),
+    ("billableSalesTax", "Billable Sales Tax"),
+    ("billableSalesTaxCom", "Billable Sales Tax Com"),
+    ("billableSalesTaxMTD", "Billable Sales Tax MTD"),
+    ("billableSalesTaxSec", "Billable Sales Tax Sec"),
+    ("billableSalesTaxYTD", "Billable Sales Tax YTD"),
+    ("bondInterest", "Bond Interest"),
+    (
+        "bondInterestAccrualsComponent",
+        "Bond Interest Accruals Component",
+    ),
+    (
+        "bondInterestAccrualsComponentLong",
+        "Bond Interest Accruals Component Long",
+    ),
+    (
+        "bondInterestAccrualsComponentShort",
+        "Bond Interest Accruals Component Short",
+    ),
+    ("bondInterestCom", "Bond Interest Com"),
+    ("bondInterestMTD", "Bond Interest MTD"),
+    ("bondInterestSec", "Bond Interest Sec"),
+    ("bondInterestYTD", "Bond Interest YTD"),
+    ("bonds", "Bonds"),
+    ("bondsLong", "Bonds Long"),
+    ("bondsShort", "Bonds Short"),
+    ("borrowFee", "Borrow Fee"),
+    ("borrowFeeRate", "Borrow Rate"),
+    ("brokerCashComponent", "Broker Cash Component"),
+    ("brokerCashComponentLong", "Broker Cash Component Long"),
+    ("brokerCashComponentShort", "Broker Cash Component Short"),
+    ("brokerClearingCharge", "Clearing Commission"),
+    ("brokerExecutionCharge", "Execution Commission"),
+    ("brokerFees", "Broker Fees"),
+    (
+        "brokerFeesAccrualsComponent",
+        "Broker Fees Accruals Component",
+    ),
+    (
+        "brokerFeesAccrualsComponentLong",
+        "Broker Fees Accruals Component Long",
+    ),
+    (
+        "brokerFeesAccrualsComponentShort",
+        "Broker Fees Accruals Component Short",
+    ),
+    ("brokerFeesCom", "Broker Fees Com"),
+    ("brokerFeesMTD", "Broker Fees MTD"),
+    ("brokerFeesSec", "Broker Fees Sec"),
+    ("brokerFeesYTD", "Broker Fees YTD"),
+    ("brokerInterest", "Broker Interest"),
+    (
+        "brokerInterestAccrualsComponent",
+        "Broker Interest Accruals Component",
+    ),
+    (
+        "brokerInterestAccrualsComponentLong",
+        "Broker Interest Accruals Component Long",
+    ),
+    (
+        "brokerInterestAccrualsComponentShort",
+        "Broker Interest Accruals Component Short",
+    ),
+    ("brokerInterestCom", "Broker Interest Com"),
+    ("brokerInterestMTD", "Broker Interest MTD"),
+    ("brokerInterestSec", "Broker Interest Sec"),
+    ("brokerInterestYTD", "Broker Interest YTD"),
+    ("brokerageOrderID", "Client Order ID"),
+    ("buySell", "Buy/Sell"),
+    ("carbonCredits", "Carbon Credits"),
+    ("carbonCreditsCom", "Carbon Credits Com"),
+    ("carbonCreditsMTD", "Carbon Credits MTD"),
+    ("carbonCreditsSec", "Carbon Credits Sec"),
+    ("carbonCreditsYTD", "Carbon Credits YTD"),
+    ("carryCharge", "Carry Charge"),
+    ("cash", "Cash"),
+    ("cashLong", "Cash Long"),
+    ("cashSettlingMtm", "Cash Settling MTM"),
+    ("cashSettlingMtmCom", "Cash Settling MTM (Com)"),
+    ("cashSettlingMtmMTD", "Cash Settling MTM MTD"),
+    ("cashSettlingMtmSec", "Cash Settling MTM Sec"),
+    ("cashSettlingMtmYTD", "Cash Settling MTM YTD"),
+    ("cashShort", "Cash Short"),
+    ("cfdCharges", "CFD Charges"),
+    ("cfdChargesCom", "CFD Charges Com"),
+    ("cfdChargesMTD", "CFD Charges MTD"),
+    ("cfdChargesSec", "CFD Charges Sec"),
+    ("cfdChargesYTD", "CFD Charges YTD"),
+    ("cfdUnrealizedPl", "CFD Unrealized P/L"),
+    ("cfdUnrealizedPlLong", "CFD Unrealized P/L Long"),
+    ("cfdUnrealizedPlShort", "CFD Unrealized P/L Short"),
+    ("cgtWithholdingAccruals", "CGT Withholding Accruals"),
+    (
+        "cgtWithholdingAccrualsLong",
+        "CGT Withholding Accruals Long",
+    ),
+    (
+        "cgtWithholdingAccrualsShort",
+        "CGT Withholding Accruals Short",
+    ),
+    ("changeInBrokerFeeAccruals", "Change in Broker Fee Accruals"),
+    (
+        "changeInCGTWithholdingAccruals",
+        "Change in CGT Withholding Accruals",
+    ),
+    ("changeInDividendAccruals", "Change in Dividend Accruals"),
+    (
+        "changeInIncentiveCouponAccruals",
+        "Change in Incentive Coupon Accruals",
+    ),
+    ("changeInInterestAccruals", "Change in Interest Accruals"),
+    (
+        "changeInLiteSurchargeAccruals",
+        "Change in Lite Surcharge Accruals",
+    ),
+    ("changeInPrice", "Change in Price"),
+    ("changeInQuantity", "Change in Quantity"),
+    ("changeInUnrealized", "Change in Unrealized"),
+    ("city", "City"),
+    ("cityResidentialAddress", "Residential City"),
+    ("clearingFirmID", "Clearing Firm ID"),
+    ("clientFees", "Client Fees"),
+    ("clientFeesCom", "Client Fees Com"),
+    ("clientFeesMTD", "Client Fees MTD"),
+    ("clientFeesSec", "Client Fees Sec"),
+    ("clientFeesYTD", "Client Fees YTD"),
+    ("clientReference", "Client Reference"),
+    ("closePrice", "Close Price"),
+    ("closeQuantity", "Close Quantity"),
+    ("code", "Symbol"),
+    ("collateralAmount", "Collateral Amount"),
+    ("collateralPercentage", "Collateral %"),
+    ("collateralPrice", "Collateral Price"),
+    ("collateralRoundingRule", "Collateral Rounding Rule"),
+    ("commisionsAndTax", "Fees and Taxes"),
+    (
+        "commissionCreditsRedemption",
+        "Commission Credit Redemptions",
+    ),
+    (
+        "commissionCreditsRedemptionCom",
+        "Commission Credits Redemption Com",
+    ),
+    (
+        "commissionCreditsRedemptionMTD",
+        "Commission Credits Redemption MTD",
+    ),
+    (
+        "commissionCreditsRedemptionSec",
+        "Commission Credits Redemption Sec",
+    ),
+    (
+        "commissionCreditsRedemptionYTD",
+        "Commission Credits Redemption YTD",
+    ),
+    ("commissionReceivables", "Commission Receivables"),
+    ("commissions", "Commissions"),
+    ("commissionsAtPaxos", "Commissions at Paxos"),
+    ("commissionsCom", "Commissions Com"),
+    ("commissionsMTD", "Commissions MTD"),
+    ("commissionsSec", "Commissions Sec"),
+    ("commissionsYTD", "Commissions YTD"),
+    ("commodities", "Commodities"),
+    ("commoditiesInterest", "Commodities Interest"),
+    ("commoditiesLong", "Commodities Long"),
+    ("commoditiesPrincipal", "Commodities Principal"),
+    ("commoditiesShort", "Commodities Short"),
+    ("commodityType", "Product Type"),
+    ("conid", "Instrument ID"),
+    ("corporateActionProceeds", "Corporate Action Proceeds"),
+    ("corporateActions", "Corporate Actions"),
+    ("cost", "Basis Change"),
+    ("costAdj", "Cost Adjustment"),
+    ("costAdjustments", "Cost Adjustments"),
+    ("costBasis", "Cost Basis"),
+    ("costBasisMoney", "Cost Basis"),
+    ("costBasisPrice", "Cost Price"),
+    ("costPrice", "Cost Price"),
+    ("country", "Country"),
+    ("countryResidentialAddress", "Residential Country"),
+    ("credit", "Credit"),
+    ("crypto", "Crypto"),
+    ("cryptoLong", "Crypto Long"),
+    ("cryptoShort", "Crypto Short"),
+    ("currency", "Currency"),
+    ("cusip", "CUSIP"),
+    ("customerType", "Customer Type"),
+    ("date", "Date"),
+    ("dateClosed", "Account Closed"),
+    ("dateFunded", "Account Funded"),
+    ("dateOfBirth", "Date of Birth"),
+    ("dateOpened", "Account Opened"),
+    ("dateTime", "Date/Time"),
+    ("debit", "Debit"),
+    ("debitCardActivity", "Debit Card Activity"),
+    ("debitCardActivityCom", "Debit Card Activity Com"),
+    ("debitCardActivityMTD", "Debit Card Activity MTD"),
+    ("debitCardActivitySec", "Debit Card Activity Sec"),
+    ("debitCardActivityYTD", "Debit Card Activity YTD"),
+    ("deliveryType", "Delivery Type"),
+    ("depositWithdrawals", "Deposits/Withdrawals"),
+    ("depositWithdrawalsCom", "Deposit Withdrawals Com"),
+    ("depositWithdrawalsMTD", "Deposit Withdrawals MTD"),
+    ("depositWithdrawalsSec", "Deposit Withdrawals Sec"),
+    ("depositWithdrawalsYTD", "Deposit Withdrawals YTD"),
+    ("deposits", "Deposits"),
+    ("depositsCom", "Deposits Com"),
+    ("depositsMTD", "Deposits MTD"),
+    ("depositsSec", "Deposits Sec"),
+    ("depositsWithdrawals", "Deposits/Withdrawals"),
+    ("depositsYTD", "Deposits YTD"),
+    ("description", "Description"),
+    ("dividendAccruals", "Dividend Accruals"),
+    ("dividendAccrualsLong", "Dividend Accruals Long"),
+    ("dividendAccrualsShort", "Dividend Accruals Short"),
+    ("dividendReinvestmentEnabled", "Dividend Reinvestment"),
+    ("dividendType", "Dividend Type"),
+    ("dividends", "Dividends"),
+    ("dividendsCom", "Dividends Com"),
+    ("dividendsMTD", "Dividends MTD"),
+    ("dividendsSec", "Dividends Sec"),
+    ("dividendsYTD", "Dividends YTD"),
+    ("donations", "Donations"),
+    ("donationsCom", "Donations Com"),
+    ("donationsMTD", "Donations MTD"),
+    ("donationsSec", "Donations Sec"),
+    ("donationsYTD", "Donations YTD"),
+    ("endOfPeriodValue", "End of Period Value"),
+    ("endingAccrualBalance", "Ending Accrual Balance"),
+    ("endingCash", "Ending Cash"),
+    ("endingCashCom", "Ending Cash Com"),
+    ("endingCashSec", "Ending Cash Sec"),
+    ("endingSettledCash", "Ending Settled Cash"),
+    ("endingSettledCashCom", "Ending Settled Cash Com"),
+    ("endingSettledCashSec", "Ending Settled Cash Sec"),
+    ("endingValue", "Ending Value"),
+    (
+        "eventContractInterestAccruals",
+        "Event Contract Interest Accruals",
+    ),
+    (
+        "eventContractInterestAccrualsLong",
+        "Event Contract Interest Accruals Long",
+    ),
+    (
+        "eventContractInterestAccrualsShort",
+        "Event Contract Interest Accruals Short",
+    ),
+    ("exDate", "Ex Date"),
+    ("excessFundSweep", "Excess Fund Sweep"),
+    ("excessFundSweepCom", "Excess Fund Sweep Com"),
+    ("excessFundSweepMTD", "Excess Fund Sweep MTD"),
+    ("excessFundSweepSec", "Excess Fund Sweep Sec"),
+    ("excessFundSweepYTD", "Excess Fund Sweep YTD"),
+    ("excessQuantity", "Excess Quantity"),
+    ("exchOrderId", "Exchange Order ID"),
+    ("exchange", "Exchange"),
+    ("expiry", "Expiry"),
+    ("extExecID", "Secondary Execution ID"),
+    (
+        "fdicInsuredAccountInterestAccrualsComponent",
+        "FDIC Insured Account Interest Accruals Component",
+    ),
+    (
+        "fdicInsuredAccountInterestAccrualsComponentLong",
+        "FDIC Insured Account Interest Accruals Component Long",
+    ),
+    (
+        "fdicInsuredAccountInterestAccrualsComponentShort",
+        "FDIC Insured Account Interest Accruals Component Short",
+    ),
+    (
+        "fdicInsuredBankSweepAccountCashComponent",
+        "FDIC Insured Bank Sweep Account Cash Component",
+    ),
+    (
+        "fdicInsuredBankSweepAccountCashComponentLong",
+        "FDIC Insured Bank Sweep Account Cash Component Long",
+    ),
+    (
+        "fdicInsuredBankSweepAccountCashComponentShort",
+        "FDIC Insured Bank Sweep Account Cash Component Short",
+    ),
+    ("fee", "Fee"),
+    ("feeRate", "Fee Rate"),
+    ("feesReceivables", "Fees Receivable"),
+    ("feesReceivablesCom", "Fees Receivables Com"),
+    ("feesReceivablesMTD", "Fees Receivables MTD"),
+    ("feesReceivablesSec", "Fees Receivables Sec"),
+    ("feesReceivablesYTD", "Fees Receivables YTD"),
+    ("fifoPnlRealized", "Realized P/L"),
+    ("fifoPnlUnrealized", "Unrealized P/L"),
+    ("figi", "FIGI"),
+    ("fineness", "Fineness"),
+    ("forexCfdUnrealizedPl", "Forex CFD Unrealized P/L"),
+    ("forexCfdUnrealizedPlLong", "Forex CFD Unrealized P/L Long"),
+    (
+        "forexCfdUnrealizedPlShort",
+        "Forex CFD Unrealized P/L Short",
+    ),
+    ("forexCommissions", "Forex Commissions"),
+    ("fromAcct", "From Account"),
+    ("fromDate", "From Date"),
+    ("functionalCurrency", "Functional Currency"),
+    ("funds", "Funds"),
+    ("fundsLong", "Funds Long"),
+    ("fundsShort", "Funds Short"),
+    ("futurePriceAdjustments", "Futures Price Adjustments"),
+    ("fxCurrency", "Currency Pair"),
+    ("fxPnl", "FX P/L"),
+    ("fxRateToBase", "FX Rate"),
+    ("fxTranslation", "FX Translation"),
+    ("fxTranslationGainLoss", "FX Translation Gain/Loss"),
+    ("fxTranslationGainLossCom", "FX Translation Gain Loss Com"),
+    ("fxTranslationGainLossSec", "FX Translation Gain Loss Sec"),
+    ("fxTranslationPnl", "FX Translation P/L"),
+    ("grantActivity", "Grant Activity"),
+    ("grossAmount", "Gross Amount"),
+    ("grossLendFee", "Gross Lending Fee"),
+    ("grossRate", "Gross Rate"),
+    ("hasPendingTasks", "Pending Tasks"),
+    ("holdingPeriodDateTime", "Holding Period Date/Time"),
+    ("ibCommission", "Comm/Fee"),
+    ("ibCommissionCurrency", "Commission Currency"),
+    ("ibEntity", "Legal Entity"),
+    ("ibExecID", "Execution ID"),
+    ("ibOrderID", "Order ID"),
+    ("ibuklInterest", "IB UKL Interest"),
+    ("ibuklPrincipal", "IB UKL Principal"),
+    ("incentiveCouponAccruals", "Incentive Coupon Accruals"),
+    (
+        "incentiveCouponAccrualsLong",
+        "Incentive Coupon Accruals Long",
+    ),
+    (
+        "incentiveCouponAccrualsShort",
+        "Incentive Coupon Accruals Short",
+    ),
+    ("initialInvestment", "Initial Investment"),
+    (
+        "insuredBankDepositRedemptionCashComponent",
+        "Insured Bank Deposit Redemption Cash Component",
+    ),
+    (
+        "insuredBankDepositRedemptionCashComponentLong",
+        "Insured Bank Deposit Redemption Cash Component Long",
+    ),
+    (
+        "insuredBankDepositRedemptionCashComponentShort",
+        "Insured Bank Deposit Redemption Cash Component Short",
+    ),
+    ("insuredDepositInterest", "Insured Deposit Interest"),
+    ("insuredDepositInterestCom", "Insured Deposit Interest Com"),
+    ("insuredDepositInterestMTD", "Insured Deposit Interest MTD"),
+    ("insuredDepositInterestSec", "Insured Deposit Interest Sec"),
+    ("insuredDepositInterestYTD", "Insured Deposit Interest YTD"),
+    ("interest", "Interest"),
+    ("interestAccrual", "Interest Accrual"),
+    ("interestAccruals", "Interest Accruals"),
+    ("interestAccrualsLong", "Interest Accruals Long"),
+    ("interestAccrualsShort", "Interest Accruals Short"),
+    ("interestAccrued", "Interest Accrued"),
+    ("interestRate", "Interest Rate"),
+    ("interestType", "Interest Type"),
+    ("internalCashTransfers", "Internal Cash Transfers"),
+    ("internalTransfers", "Internal Transfers"),
+    ("internalTransfersCom", "Internal Transfers Com"),
+    ("internalTransfersMTD", "Internal Transfers MTD"),
+    ("internalTransfersSec", "Internal Transfers Sec"),
+    ("internalTransfersYTD", "Internal Transfers YTD"),
+    ("ipoSubscription", "IPO Subscription"),
+    ("ipoSubscriptionCom", "IPO Subscription Com"),
+    ("ipoSubscriptionLong", "IPO Subscription Long"),
+    ("ipoSubscriptionMTD", "IPO Subscription MTD"),
+    ("ipoSubscriptionSec", "IPO Subscription Sec"),
+    ("ipoSubscriptionShort", "IPO Subscription Short"),
+    ("ipoSubscriptionYTD", "IPO Subscription YTD"),
+    ("isAPIOrder", "Electronic Order"),
+    ("isin", "ISIN"),
+    ("issueDate", "Issue Date"),
+    ("issuer", "Issuer"),
+    ("issuerCountryCode", "Issuer Country"),
+    ("lastTradedDate", "Last Traded Date"),
+    ("levelOfDetail", "Detail Level"),
+    ("linkingAdjustments", "Linking Adjustments"),
+    ("linkingAdjustmentsCom", "Linking Adjustments Com"),
+    ("linkingAdjustmentsSec", "Linking Adjustments Sec"),
+    ("listingExchange", "Listing Exch"),
+    ("liteSurchargeAccruals", "Lite Surcharge Accruals"),
+    ("liteSurchargeAccrualsLong", "Lite Surcharge Accruals Long"),
+    (
+        "liteSurchargeAccrualsShort",
+        "Lite Surcharge Accruals Short",
+    ),
+    ("lotDescription", "Lot Description"),
+    ("lotOpenDateTime", "Lot Open Date/Time"),
+    ("marginBalance", "Margin Balance"),
+    (
+        "marginFinancingChargeAccruals",
+        "Margin Financing Charge Accruals",
+    ),
+    (
+        "marginFinancingChargeAccrualsLong",
+        "Margin Financing Charge Accruals Long",
+    ),
+    (
+        "marginFinancingChargeAccrualsShort",
+        "Margin Financing Charge Accruals Short",
+    ),
+    ("markCurrentPrice", "Current Mark Price"),
+    ("markPrice", "Close Price"),
+    ("markPriorPrice", "Prior Mark Price"),
+    ("markQuantity", "Mark Quantity"),
+    ("marketFeeRate", "Market Fee Rate"),
+    ("masterName", "Master Account Name"),
+    ("maturity", "Maturity"),
+    ("model", "Model"),
+    ("mtm", "Mark-to-Market"),
+    ("mtmAtPaxos", "MTM at Paxos"),
+    ("mtmMTD", "Mark-to-Market MTD"),
+    ("mtmPnl", "MTM P/L"),
+    ("mtmPriorPeriodPositions", "MTM Prior Period Positions"),
+    ("mtmTransactions", "MTM Transactions"),
+    ("mtmYTD", "Mark-to-Market YTD"),
+    ("multiplier", "Mult"),
+    ("name", "Name"),
+    ("netAmount", "Net Amount"),
+    ("netCash", "Proceeds"),
+    ("netFxTrading", "Net FX Trading"),
+    ("netLendFee", "Net Lending Fee"),
+    ("netLendFeeRate", "Net Lending Rate"),
+    ("netShares", "Net Shares"),
+    ("netTradesPurchases", "Net Trades Purchases"),
+    ("netTradesPurchasesCom", "Net Trades Purchases Com"),
+    ("netTradesPurchasesMTD", "Net Trades Purchases MTD"),
+    ("netTradesPurchasesSec", "Net Trades Purchases Sec"),
+    ("netTradesPurchasesYTD", "Net Trades Purchases YTD"),
+    ("netTradesSales", "Net Trades Sales"),
+    ("netTradesSalesCom", "Net Trades Sales Com"),
+    ("netTradesSalesMTD", "Net Trades Sales MTD"),
+    ("netTradesSalesSec", "Net Trades Sales Sec"),
+    ("netTradesSalesYTD", "Net Trades Sales YTD"),
+    ("notes", "Notes"),
+    ("notesLong", "Notes Long"),
+    ("notesShort", "Notes Short"),
+    ("openCloseIndicator", "Open/Close Indicator"),
+    ("openDateTime", "Open Date/Time"),
+    ("openPrice", "Open Price"),
+    ("options", "Options"),
+    ("optionsLong", "Options Long"),
+    ("optionsShort", "Options Short"),
+    ("orderID", "Order ID"),
+    ("orderReference", "Order Ref"),
+    ("orderTime", "Order Time"),
+    ("orderType", "Order Type"),
+    ("origOrderID", "Original Order ID"),
+    ("origTradeDate", "Original Trade Date"),
+    ("origTradeID", "Original Trade ID"),
+    ("origTradePrice", "Original Trade Price"),
+    ("origTransactionID", "Original Transaction ID"),
+    ("originatingOrderID", "Originating Order ID"),
+    ("originatingTransactionID", "Originating Transaction ID"),
+    ("other", "Other"),
+    ("otherCom", "Other Com"),
+    ("otherFees", "Other Fees"),
+    ("otherFeesCom", "Other Fees Com"),
+    ("otherFeesMTD", "Other Fees MTD"),
+    ("otherFeesSec", "Other Fees Sec"),
+    ("otherFeesYTD", "Other Fees YTD"),
+    ("otherIncome", "Other Income"),
+    ("otherIncomeCom", "Other Income Com"),
+    ("otherIncomeMTD", "Other Income MTD"),
+    ("otherIncomeSec", "Other Income Sec"),
+    ("otherIncomeYTD", "Other Income YTD"),
+    ("otherSec", "Other Sec"),
+    ("otherWithAccruals", "Other with Accruals"),
+    ("paxosTransfers", "Paxos Transfers"),
+    ("paxosTransfersCom", "Paxos Transfers Com"),
+    ("paxosTransfersMTD", "Paxos Transfers MTD"),
+    ("paxosTransfersSec", "Paxos Transfers Sec"),
+    ("paxosTransfersYTD", "Paxos Transfers YTD"),
+    ("payDate", "Pay Date"),
+    ("paymentInLieu", "Payment in Lieu"),
+    ("paymentInLieuCom", "Payment in Lieu Com"),
+    ("paymentInLieuMTD", "Payment in Lieu MTD"),
+    ("paymentInLieuSec", "Payment in Lieu Sec"),
+    ("paymentInLieuYTD", "Payment in Lieu YTD"),
+    ("percentOfNAV", "Weight %"),
+    ("physDel", "Physical Deliveries"),
+    ("physDelLong", "Physical Deliveries Long"),
+    ("physDelShort", "Physical Deliveries Short"),
+    ("position", "Quantity"),
+    ("positionActionID", "Position Action ID"),
+    ("positionValue", "Value"),
+    ("postalCode", "Postal Code"),
+    ("postalCodeResidentialAddress", "Residential Postal Code"),
+    ("prevClosePrice", "Previous Close Price"),
+    ("prevCloseQuantity", "Previous Close Quantity"),
+    ("price", "Price"),
+    ("primaryEmail", "Email"),
+    ("principalAdjustFactor", "Principal Adjust Factor"),
+    ("priorMtmPnl", "Prior Period MTM P/L"),
+    ("priorOpenMtm", "Prior Open MTM"),
+    ("priorPeriodValue", "Prior Period Value"),
+    ("proceeds", "Proceeds"),
+    ("programBank", "Program Bank"),
+    ("providerCryptoCash", "Provider Crypto Cash"),
+    ("providerCryptoCashLong", "Provider Crypto Cash Long"),
+    ("providerCryptoCashShort", "Provider Crypto Cash Short"),
+    ("putCall", "Put/Call"),
+    ("quantity", "Quantity"),
+    ("qty", "Quantity"),
+    ("rate", "Rate"),
+    ("realLTMTD", "Realized L/T MTD"),
+    ("realLTYTD", "Realized L/T YTD"),
+    ("realSTMTD", "Realized S/T MTD"),
+    ("realSTYTD", "Realized S/T YTD"),
+    ("realized", "Realized P/L"),
+    ("realizedForexVm", "Realized Forex Variation Margin"),
+    ("realizedForexVmCom", "Realized Forex Variation Margin Com"),
+    ("realizedForexVmMTD", "Realized Forex Variation Margin MTD"),
+    ("realizedForexVmSec", "Realized Forex Variation Margin Sec"),
+    ("realizedForexVmYTD", "Realized Forex Variation Margin YTD"),
+    ("realizedLTLoss", "Realized L/T Loss"),
+    ("realizedLTProfit", "Realized L/T Profit"),
+    ("realizedPL", "Realized P/L"),
+    ("realizedPnl", "Realized P/L"),
+    ("realizedPnlMTD", "Realized P/L MTD"),
+    ("realizedPnlYTD", "Realized P/L YTD"),
+    ("realizedSTLoss", "Realized S/T Loss"),
+    ("realizedSTProfit", "Realized S/T Profit"),
+    ("realizedVm", "Realized Variation Margin"),
+    ("realizedVmCom", "Realized Variation Margin Com"),
+    ("realizedVmMTD", "Realized Variation Margin MTD"),
+    ("realizedVmSec", "Realized Variation Margin Sec"),
+    ("realizedVmYTD", "Realized Variation Margin YTD"),
+    ("recurringTransactions", "Recurring Transactions"),
+    ("referralFee", "Referral Fee"),
+    ("referralFeeCom", "Referral Fee Com"),
+    ("referralFeeMTD", "Referral Fee MTD"),
+    ("referralFeeSec", "Referral Fee Sec"),
+    ("referralFeeYTD", "Referral Fee YTD"),
+    ("regFINRATradingActivityFee", "Trading Activity Fee"),
+    ("regOther", "Other Regulatory Fees"),
+    ("regSection31TransactionFee", "Regulatory Transaction Fee"),
+    ("relatedTradeID", "Related Trade ID"),
+    ("relatedTransactionID", "Related Transaction ID"),
+    ("reportDate", "Report Date"),
+    ("requestID", "Request ID"),
+    ("rtn", "Reported Trade Number"),
+    ("salesTax", "Sales Tax"),
+    ("salesTaxCom", "Sales Tax Com"),
+    ("salesTaxMTD", "Sales Tax MTD"),
+    ("salesTaxSec", "Sales Tax Sec"),
+    ("salesTaxYTD", "Sales Tax YTD"),
+    ("securitiesInterest", "Securities Interest"),
+    ("securitiesPrincipal", "Securities Principal"),
+    ("securityID", "Security ID"),
+    ("securityIDType", "Security ID Type"),
+    ("serialNumber", "Serial Number"),
+    ("settleDate", "Settle Date"),
+    ("settleDateTarget", "Target Settlement Date"),
+    ("settledCash", "Settled Cash"),
+    ("settlementPolicyMethod", "Settlement Policy"),
+    ("sharesAtIb", "Shares at Firm"),
+    ("sharesBorrowed", "Shares Borrowed"),
+    ("sharesLent", "Shares Lent"),
+    ("side", "Side"),
+    ("slbCashCollateral", "Securities Lending Cash Collateral"),
+    (
+        "slbCashCollateralLong",
+        "Securities Lending Cash Collateral Long",
+    ),
+    (
+        "slbCashCollateralShort",
+        "Securities Lending Cash Collateral Short",
+    ),
+    (
+        "slbDirectSecuritiesBorrowed",
+        "Securities Lending Direct Securities Borrowed",
+    ),
+    (
+        "slbDirectSecuritiesBorrowedLong",
+        "Securities Lending Direct Securities Borrowed Long",
+    ),
+    (
+        "slbDirectSecuritiesBorrowedShort",
+        "Securities Lending Direct Securities Borrowed Short",
+    ),
+    (
+        "slbDirectSecuritiesLent",
+        "Securities Lending Direct Securities Lent",
+    ),
+    (
+        "slbDirectSecuritiesLentLong",
+        "Securities Lending Direct Securities Lent Long",
+    ),
+    (
+        "slbDirectSecuritiesLentShort",
+        "Securities Lending Direct Securities Lent Short",
+    ),
+    ("slbEndingCashCollateral", "Lending Ending Cash Collateral"),
+    (
+        "slbEndingCashCollateralCom",
+        "Securities Lending Ending Cash Collateral Com",
+    ),
+    (
+        "slbEndingCashCollateralSec",
+        "Securities Lending Ending Cash Collateral Sec",
+    ),
+    ("slbNetCash", "Lending Net Cash"),
+    ("slbNetCashCom", "Securities Lending Net Cash Com"),
+    ("slbNetCashSec", "Securities Lending Net Cash Sec"),
+    (
+        "slbNetSecuritiesLentActivity",
+        "Lending Net Securities Lent Activity",
+    ),
+    (
+        "slbNetSecuritiesLentActivityCom",
+        "Securities Lending Net Securities Lent Activity Com",
+    ),
+    (
+        "slbNetSecuritiesLentActivitySec",
+        "Securities Lending Net Securities Lent Activity Sec",
+    ),
+    ("slbNetSettledCash", "Lending Net Settled Cash"),
+    (
+        "slbNetSettledCashCom",
+        "Securities Lending Net Settled Cash Com",
+    ),
+    (
+        "slbNetSettledCashSec",
+        "Securities Lending Net Settled Cash Sec",
+    ),
+    (
+        "slbStartingCashCollateral",
+        "Lending Starting Cash Collateral",
+    ),
+    (
+        "slbStartingCashCollateralCom",
+        "Securities Lending Starting Cash Collateral Com",
+    ),
+    (
+        "slbStartingCashCollateralSec",
+        "Securities Lending Starting Cash Collateral Sec",
+    ),
+    ("slbTransactionId", "Lending Transaction ID"),
+    ("softDollars", "Soft Dollars"),
+    ("softDollarsLong", "Soft Dollars Long"),
+    ("softDollarsShort", "Soft Dollars Short"),
+    ("startDate", "Start Date"),
+    ("startingAccrualBalance", "Starting Accrual Balance"),
+    ("startingCash", "Starting Cash"),
+    ("startingCashCom", "Starting Cash Com"),
+    ("startingCashSec", "Starting Cash Sec"),
+    ("startingValue", "Starting Value"),
+    ("state", "State"),
+    ("stateResidentialAddress", "Residential State"),
+    ("stock", "Stock"),
+    ("stockLong", "Stock Long"),
+    ("stockShort", "Stock Short"),
+    ("street", "Street"),
+    ("street2", "Street 2"),
+    ("street2ResidentialAddress", "Residential Street 2"),
+    ("streetResidentialAddress", "Residential Street"),
+    ("strike", "Strike"),
+    ("subCategory", "Asset Sub-Category"),
+    ("syepEnrollmentStatus", "SYEP Enrollment"),
+    ("symbol", "Symbol"),
+    ("tax", "Tax"),
+    ("taxLotMatchingMethod", "Tax Lot Method"),
+    ("taxReceivables", "Tax Receivables"),
+    ("taxReceivablesCom", "Tax Receivables Com"),
+    ("taxReceivablesMTD", "Tax Receivables MTD"),
+    ("taxReceivablesSec", "Tax Receivables Sec"),
+    ("taxReceivablesYTD", "Tax Receivables YTD"),
+    ("taxes", "Taxes"),
+    (
+        "thirdPartyClearingCharge",
+        "Third-Party Clearing Commission",
+    ),
+    (
+        "thirdPartyExecutionCharge",
+        "Third-Party Execution Commission",
+    ),
+    (
+        "thirdPartyRegulatoryCharge",
+        "Third-Party Regulatory Charge",
+    ),
+    ("ticketCharge", "Ticket Charge"),
+    ("tierBreak", "Tier Reached"),
+    ("toAcct", "To Account"),
+    ("toDate", "To Date"),
+    ("total", "Total"),
+    ("totalCharges", "Total Charges"),
+    ("totalCommission", "Total Commission"),
+    ("totalFifoPnl", "Total FIFO P/L"),
+    ("totalInterest", "Total Interest"),
+    ("totalLong", "Total Long"),
+    ("totalPrincipal", "Total Principal"),
+    ("totalRealizedPnl", "Total Realized P/L"),
+    ("totalShort", "Total Short"),
+    ("totalUnrealizedPnl", "Total Unrealized P/L"),
+    ("totalWithAccruals", "Total with Accruals"),
+    ("tradeCode", "Trade Code"),
+    ("tradeCommission", "Commission"),
+    ("tradeDate", "Date/Time"),
+    ("tradeGross", "Gross Amount"),
+    ("tradeID", "Trade ID"),
+    ("tradeMoney", "Notional Value"),
+    ("tradePrice", "Trade Price"),
+    ("tradeQuantity", "Quantity"),
+    ("tradeTax", "Tax"),
+    ("traderID", "Trader ID"),
+    ("tradingPermissions", "Trading Permissions"),
+    ("transactionID", "Transaction ID"),
+    ("transactionMtm", "Transaction MTM"),
+    ("transactionTax", "Transaction Tax"),
+    ("transactionTaxCom", "Transaction Tax Com"),
+    ("transactionTaxMTD", "Transaction Tax MTD"),
+    ("transactionTaxSec", "Transaction Tax Sec"),
+    ("transactionTaxYTD", "Transaction Tax YTD"),
+    ("transactionType", "Transaction Type"),
+    ("transactions", "Transactions"),
+    ("transferredPnl", "Transferred P/L"),
+    ("transferredPnlAdjustments", "Transferred P/L Adjustments"),
+    ("transfers", "Transfers"),
+    ("twr", "Time Weighted Rate of Return"),
+    ("type", "Type"),
+    ("underlyingCategory", "Underlying Category"),
+    ("underlyingConid", "Underlying Instrument ID"),
+    ("underlyingListingExchange", "Underlying Listing Exch"),
+    ("underlyingSecurityID", "Underlying Security ID"),
+    ("underlyingSymbol", "Underlying Symbol"),
+    ("uniqueID", "Unique ID"),
+    ("unrealizedLTLoss", "Unrealized L/T Loss"),
+    ("unrealizedLTProfit", "Unrealized L/T Profit"),
+    ("unrealizedLoss", "Unrealized Loss"),
+    ("unrealizedPL", "Unrealized P/L"),
+    ("unrealizedProfit", "Unrealized Profit"),
+    ("unrealizedSTLoss", "Unrealized S/T Loss"),
+    ("unrealizedSTProfit", "Unrealized S/T Profit"),
+    ("value", "Value"),
+    ("valueDate", "Value Date"),
+    ("vestingDate", "Vesting Date"),
+    ("volatilityOrderLink", "Volatility Order Link"),
+    ("weight", "Weight"),
+    ("whenRealized", "Realization Basis"),
+    ("whenReopened", "Reopen Basis"),
+    ("withdrawals", "Withdrawals"),
+    ("withdrawalsCom", "Withdrawals Com"),
+    ("withdrawalsMTD", "Withdrawals MTD"),
+    ("withdrawalsSec", "Withdrawals Sec"),
+    ("withdrawalsYTD", "Withdrawals YTD"),
+    ("withholding871m", "Withholding 871-M"),
+    ("withholding871mCom", "Withholding 871 M Com"),
+    ("withholding871mMTD", "Withholding 871 M MTD"),
+    ("withholding871mSec", "Withholding 871 M Sec"),
+    ("withholding871mYTD", "Withholding 871 M YTD"),
+    ("withholdingCollectedTax", "Collected Withholding Tax"),
+    (
+        "withholdingCollectedTaxCom",
+        "Withholding Collected Tax Com",
+    ),
+    (
+        "withholdingCollectedTaxMTD",
+        "Withholding Collected Tax MTD",
+    ),
+    (
+        "withholdingCollectedTaxSec",
+        "Withholding Collected Tax Sec",
+    ),
+    (
+        "withholdingCollectedTaxYTD",
+        "Withholding Collected Tax YTD",
+    ),
+    ("withholdingTax", "Withholding Tax"),
+    ("withholdingTaxCollected", "Withholding Tax Collected"),
+    ("withholdingTaxCom", "Withholding Tax Com"),
+    ("withholdingTaxMTD", "Withholding Tax MTD"),
+    ("withholdingTaxSec", "Withholding Tax Sec"),
+    ("withholdingTaxYTD", "Withholding Tax YTD"),
+];
+
+/// Attribute names whose value is a compact date (`YYYYMMDD`).
+const DATE_ATTRS: [&str; 22] = [
+    "availableForTradingDate",
+    "dateClosed",
+    "dateFunded",
+    "dateOfBirth",
+    "dateOpened",
+    "exDate",
+    "expiry",
+    "fromDate",
+    "issueDate",
+    "lastTradedDate",
+    "maturity",
+    "origTradeDate",
+    "payDate",
+    "reportDate",
+    "settleDate",
+    "settleDateTarget",
+    "startDate",
+    "tradeDate",
+    "toDate",
+    "valueDate",
+    "vestingDate",
+    "date",
+];
+
+/// Attribute names whose value is `YYYYMMDD;HH,MM,SS`.
+const DATETIME_ATTRS: [&str; 5] = [
+    "dateTime",
+    "holdingPeriodDateTime",
+    "lotOpenDateTime",
+    "openDateTime",
+    "whenGenerated",
+];
+
+/// `YYYYMMDD` to `YYYY-MM-DD`; anything else passes through.
+pub fn iso_date(v: &str) -> String {
+    let b = v.as_bytes();
+    if b.len() == 8 && b.iter().all(|c| c.is_ascii_digit()) {
+        let s = v.as_bytes();
+        return format!(
+            "{}-{}-{}",
+            std::str::from_utf8(&s[..4]).unwrap_or(v),
+            std::str::from_utf8(&s[4..6]).unwrap_or(v),
+            std::str::from_utf8(&s[6..8]).unwrap_or(v)
+        );
+    }
+    v.to_string()
+}
+
+/// `YYYYMMDD;HH,MM,SS` to `YYYY-MM-DD, HH:MM:SS`; a bare compact date
+/// to its ISO form; anything else passes through.
+fn iso_datetime(v: &str) -> String {
+    match v.split_once(';') {
+        Some((d, rest)) if d.len() == 8 && d.bytes().all(|c| c.is_ascii_digit()) => {
+            let parts: Vec<&str> = rest.split(',').collect();
+            if parts.len() == 3
+                && parts
+                    .iter()
+                    .all(|p| p.len() == 2 && p.bytes().all(|c| c.is_ascii_digit()))
+            {
+                return format!("{}, {}:{}:{}", iso_date(d), parts[0], parts[1], parts[2]);
+            }
+            v.to_string()
+        }
+        _ => iso_date(v),
+    }
+}
+
+/// `HH,MM,SS` or `HHMMSS`.
+fn is_time(v: &str) -> bool {
+    let parts: Vec<&str> = v.split(',').collect();
+    if parts.len() == 3 {
+        return parts
+            .iter()
+            .all(|p| p.len() == 2 && p.bytes().all(|c| c.is_ascii_digit()));
+    }
+    v.len() == 6 && v.bytes().all(|c| c.is_ascii_digit())
+}
+
+fn hhmmss(v: &str) -> String {
+    let parts: Vec<&str> = v.split(',').collect();
+    if parts.len() == 3 {
+        return format!("{}:{}:{}", parts[0], parts[1], parts[2]);
+    }
+    format!("{}:{}:{}", &v[..2], &v[2..4], &v[4..6])
+}
+
+pub fn section_title(el: &str) -> String {
+    SECTIONS
+        .iter()
+        .find(|(e, _)| *e == el)
+        .map(|(_, t)| (*t).to_string())
+        .unwrap_or_else(|| title_words(el))
+}
+
+pub fn field_name(attr: &str) -> String {
+    FIELDS
+        .iter()
+        .find(|(a, _)| *a == attr)
+        .map(|(_, n)| (*n).to_string())
+        .unwrap_or_else(|| title_words(attr))
+}
+
+/// Value adaptation by attribute (plan D6b): compact dates to ISO,
+/// compact datetimes to the fixture's joined form. Money and
+/// percentages pass through for `dec`.
+pub fn value_form(attr: &str, value: &str) -> String {
+    if DATETIME_ATTRS.contains(&attr) {
+        iso_datetime(value)
+    } else if DATE_ATTRS.contains(&attr) {
+        iso_date(value)
+    } else {
+        value.to_string()
+    }
+}
+
+/// Canonical column order for sections whose CSV twin defines it.
+pub fn prefix(section: &str) -> &'static [&'static str] {
+    match section {
+        "Trades" => &[
+            "Date/Time",
+            "Currency",
+            "Symbol",
+            "Buy/Sell",
+            "Quantity",
+            "Trade Price",
+            "Proceeds",
+            "Comm/Fee",
+            "Realized P/L",
+        ],
+        "Open Positions" => &[
+            "Symbol",
+            "Quantity",
+            "Close Price",
+            "Value",
+            "Cost Basis",
+            "Currency",
+        ],
+        "Change in NAV" => &["Field", "Value"],
+        "Interest Accruals" => &["Currency", "Field", "Value"],
+        "Cash Report" => &[
+            "Currency",
+            "Category",
+            "Total",
+            "Month to Date",
+            "Year to Date",
+            "Securities",
+            "Currency Summary",
+        ],
+        "Financial Instrument Information" => &["Symbol", "Description", "Asset Category"],
+        _ => &[],
+    }
+}
+
+/// Item attributes of the wide→long Interest Accruals row (plan D6a).
+const IA_ITEMS: [&str; 5] = [
+    "startingAccrualBalance",
+    "endingAccrualBalance",
+    "interestAccrued",
+    "fxTranslation",
+    "accrualReversal",
+];
+
+/// Statement meta attributes carried on every XML row, not items.
+const META_ATTRS: [&str; 9] = [
+    "accountId",
+    "acctAlias",
+    "model",
+    "levelOfDetail",
+    "currency",
+    "fromDate",
+    "toDate",
+    "serialNumber",
+    "conid",
+];
+
+/// Turn one element into output rows of `(canonical field, adapted
+/// value)` pairs. Wide→long sections unfold to one row per item; all
+/// other elements produce one row. `tradeDate` (+`time`) and
+/// `dateTime` collapse into the single `Date/Time` field.
+pub fn reshape(section: &str, attrs: &[(String, String)]) -> Vec<Vec<(String, String)>> {
+    match section {
+        "Interest Accruals" => unfold_eav(attrs, "Currency", &IA_ITEMS),
+        "Change in NAV" => unfold_nav(attrs),
+        "Cash Report" => unfold_cash(attrs),
+        _ => vec![row_pairs(attrs)],
+    }
+}
+
+fn row_pairs(attrs: &[(String, String)]) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::with_capacity(attrs.len());
+    let mut dt: Option<String> = None;
+    let trade_date = attrs
+        .iter()
+        .find(|(k, _)| k == "tradeDate")
+        .map(|(_, v)| iso_date(v));
+    let time = attrs
+        .iter()
+        .find(|(k, _)| k == "time")
+        .map(|(_, v)| v.clone())
+        .filter(|t| is_time(t));
+    if let Some(d) = &trade_date {
+        dt = Some(match &time {
+            Some(t) => format!("{d}, {}", hhmmss(t)),
+            None => d.clone(),
+        });
+    }
+    for (k, v) in attrs {
+        if k == "tradeDate" || (k == "time" && trade_date.is_some()) {
+            continue;
+        }
+        if k == "dateTime" {
+            dt = Some(iso_datetime(v));
+            continue;
+        }
+        out.push((field_name(k), value_form(k, v)));
+    }
+    if let Some(d) = dt {
+        out.insert(0, ("Date/Time".to_string(), d));
+    }
+    out
+}
+
+fn unfold_eav(
+    attrs: &[(String, String)],
+    ccy_field: &str,
+    items: &[&str],
+) -> Vec<Vec<(String, String)>> {
+    let ccy = attrs
+        .iter()
+        .find(|(k, _)| k == "currency")
+        .map(|(_, v)| v.clone())
+        .unwrap_or_default();
+    let mut rows = Vec::new();
+    for item in items {
+        if let Some((_, v)) = attrs.iter().find(|(k, _)| k == item) {
+            rows.push(vec![
+                (ccy_field.to_string(), ccy.clone()),
+                ("Field".to_string(), field_name(item)),
+                ("Value".to_string(), value_form(item, v)),
+            ]);
+        }
+    }
+    rows
+}
+
+fn unfold_nav(attrs: &[(String, String)]) -> Vec<Vec<(String, String)>> {
+    attrs
+        .iter()
+        .filter(|(k, _)| !META_ATTRS.contains(&k.as_str()) && k != "currency")
+        .map(|(k, v)| {
+            vec![
+                ("Field".to_string(), field_name(k)),
+                ("Value".to_string(), value_form(k, v)),
+            ]
+        })
+        .collect()
+}
+
+const CASH_BUCKETS: [(&str, &str); 4] = [
+    ("MTD", "Month to Date"),
+    ("YTD", "Year to Date"),
+    ("Sec", "Securities"),
+    ("Com", "Currency Summary"),
+];
+
+fn unfold_cash(attrs: &[(String, String)]) -> Vec<Vec<(String, String)>> {
+    let ccy = attrs
+        .iter()
+        .find(|(k, _)| k == "currency")
+        .map(|(_, v)| v.clone())
+        .unwrap_or_default();
+    let mut order: Vec<String> = Vec::new();
+    let row_of = |name: &str, order: &mut Vec<String>| -> usize {
+        if let Some(i) = order.iter().position(|b| b == name) {
+            return i;
+        }
+        order.push(name.to_string());
+        order.len() - 1
+    };
+    let mut rows: Vec<Vec<(String, String)>> = Vec::new();
+    for (k, v) in attrs {
+        if META_ATTRS.contains(&k.as_str()) || k == "currency" {
+            continue;
+        }
+        let (base, bucket) = match CASH_BUCKETS.iter().find(|(s, _)| {
+            k.len() > s.len() + 1
+                && k.ends_with(s)
+                && k.as_bytes()[k.len() - s.len()].is_ascii_uppercase()
+        }) {
+            Some((s, col)) => (&k[..k.len() - s.len()], Some(*col)),
+            None => (k.as_str(), Some("Total")),
+        };
+        if base.is_empty() {
+            continue;
+        }
+        let i = row_of(base, &mut order);
+        while rows.len() <= i {
+            rows.push(Vec::new());
+        }
+        let label = field_name(base);
+        if rows[i].is_empty() {
+            rows[i].push(("Currency".to_string(), ccy.clone()));
+            rows[i].push(("Category".to_string(), label));
+        }
+        let col = bucket.unwrap_or("Total");
+        rows[i].push((col.to_string(), value_form(base, v)));
+    }
+    rows
+}
+
+/// camelCase / PascalCase to Title Case words, keeping acronyms.
+fn title_words(name: &str) -> String {
+    let b = name.as_bytes();
+    let mut ws: Vec<String> = Vec::new();
+    let mut start = 0;
+    for i in 1..b.len() {
+        let p = b[i - 1];
+        let c = b[i];
+        let next = b.get(i + 1).copied();
+        let cut = ((p.is_ascii_lowercase() || p.is_ascii_digit()) && c.is_ascii_uppercase())
+            || (p.is_ascii_uppercase()
+                && c.is_ascii_uppercase()
+                && next.is_some_and(|n| n.is_ascii_lowercase()))
+            || (p.is_ascii_alphabetic() != c.is_ascii_alphabetic()
+                && (p.is_ascii_digit() || c.is_ascii_digit()));
+        if cut {
+            ws.push(String::from_utf8_lossy(&b[start..i]).into_owned());
+            start = i;
+        }
+    }
+    if start < b.len() {
+        ws.push(String::from_utf8_lossy(&b[start..]).into_owned());
+    }
+    for w in ws.iter_mut() {
+        let acronym = w.len() > 1
+            && w.bytes()
+                .all(|c| !c.is_ascii_lowercase() && c.is_ascii_alphabetic());
+        if acronym {
+            continue;
+        }
+        let mut first = true;
+        *w = w
+            .chars()
+            .map(|c| {
+                if first {
+                    first = false;
+                    c.to_ascii_uppercase()
+                } else {
+                    c
+                }
+            })
+            .collect();
+    }
+    ws.join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn maps_sections_and_fields() {
+        assert_eq!(section_title("OpenPositions"), "Open Positions");
+        assert_eq!(
+            section_title("OptionEAE"),
+            "Option Exercises Assignments and Expirations"
+        );
+        assert_eq!(section_title("WhateverNewThing"), "Whatever New Thing");
+        assert_eq!(field_name("accountId"), "Account");
+        assert_eq!(field_name("markPrice"), "Close Price");
+        assert_eq!(field_name("someBrandNewAttr"), "Some Brand New Attr");
+    }
+
+    #[test]
+    fn adapts_dates() {
+        assert_eq!(iso_date("20240103"), "2024-01-03");
+        assert_eq!(iso_date("2024-01-03"), "2024-01-03");
+        assert_eq!(iso_datetime("20240103;09,30,00"), "2024-01-03, 09:30:00");
+        assert_eq!(iso_datetime("20240103"), "2024-01-03");
+        assert_eq!(value_form("tradePrice", "(1,000.00)"), "(1,000.00)");
+    }
+
+    #[test]
+    fn joins_trade_date_and_time() {
+        let attrs = vec![
+            ("symbol".to_string(), "AAA".to_string()),
+            ("tradeDate".to_string(), "20240103".to_string()),
+            ("time".to_string(), "09,30,00".to_string()),
+        ];
+        let rows = reshape("Trades", &attrs);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(
+            rows[0][0],
+            ("Date/Time".to_string(), "2024-01-03, 09:30:00".to_string())
+        );
+    }
+
+    #[test]
+    fn cash_unfold_groups_item_by_bucket() {
+        let attrs = vec![
+            ("currency".to_string(), "USD".to_string()),
+            ("commissions".to_string(), "1".to_string()),
+            ("commissionsMTD".to_string(), "2".to_string()),
+            ("commissionsSec".to_string(), "3".to_string()),
+            ("commissionsCom".to_string(), "4".to_string()),
+            ("commissionsYTD".to_string(), "5".to_string()),
+        ];
+        let rows = reshape("Cash Report", &attrs);
+        assert_eq!(rows.len(), 1);
+        let want: Vec<(String, String)> = vec![
+            ("Currency".into(), "USD".into()),
+            ("Category".into(), "Commissions".into()),
+            ("Total".into(), "1".into()),
+            ("Month to Date".into(), "2".into()),
+            ("Securities".into(), "3".into()),
+            ("Currency Summary".into(), "4".into()),
+            ("Year to Date".into(), "5".into()),
+        ];
+        assert_eq!(rows[0], want);
+    }
+
+    #[test]
+    fn nav_unfold_skips_meta() {
+        let attrs = vec![
+            ("accountId".to_string(), "U1".to_string()),
+            ("interest".to_string(), "-12.34".to_string()),
+            ("mtm".to_string(), "1234.56".to_string()),
+        ];
+        let rows = reshape("Change in NAV", &attrs);
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0][0].1, "Interest");
+        assert_eq!(rows[1][0].1, "Mark-to-Market");
+    }
+}

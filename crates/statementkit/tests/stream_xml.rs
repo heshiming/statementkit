@@ -17,13 +17,13 @@ const DOC: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <FlexQueryResponse queryName="Mock">
 <FlexStatement accountId="U1" fromDate="20240101" toDate="20240131" period="MONTH" whenGenerated="20240201;09,00,00">
 <Trades>
-<Tr tradeID="T1" symbol="AAA" currency="USD" tradeQty="10" tradePrice="99.5" tradeDate="20240102"/>
-<Tr tradeID="T2" symbol="BBB" currency="USD" tradeQty="5" tradePrice="88.25" tradeDate="20240103" proceeds="441.25"/>
+<Tr tradeID="T1" symbol="AAA" currency="USD" qty="10" tradePrice="99.5" tradeDate="20240102"/>
+<Tr tradeID="T2" symbol="BBB" currency="USD" qty="5" tradePrice="88.25" tradeDate="20240103" proceeds="441.25"/>
 </Trades>
 </FlexStatement>
 <FlexStatement accountId="U2" fromDate="20240201" toDate="20240229" period="MONTH">
 <Trades>
-<Tr tradeID="T3" symbol="CCC" currency="USD" tradeQty="1" tradePrice="10" tradeDate="20240205"/>
+<Tr tradeID="T3" symbol="CCC" currency="USD" qty="1" tradePrice="10" tradeDate="20240205"/>
 </Trades>
 </FlexStatement>
 </FlexQueryResponse>
@@ -43,7 +43,7 @@ fn xml_statement_blocks_become_file_units() {
     assert_eq!(files.len(), 2);
     let f = &files[0];
     assert_eq!(meta(f, "Account"), "U1");
-    assert_eq!(meta(f, "Period"), "20240101 - 20240131");
+    assert_eq!(meta(f, "Period"), "2024-01-01 - 2024-01-31");
     assert_eq!(meta(f, "Period Kind"), "MONTH");
     assert_eq!(
         f.sections
@@ -56,13 +56,16 @@ fn xml_statement_blocks_become_file_units() {
     assert_eq!(
         trades.fields,
         [
-            "tradeID",
-            "symbol",
-            "currency",
-            "tradeQty",
-            "tradePrice",
-            "tradeDate",
-            "proceeds"
+            "Date/Time",
+            "Currency",
+            "Symbol",
+            "Buy/Sell",
+            "Quantity",
+            "Trade Price",
+            "Proceeds",
+            "Comm/Fee",
+            "Realized P/L",
+            "Trade ID"
         ]
     );
     assert_eq!(trades.rows, 2);
@@ -72,7 +75,7 @@ fn xml_statement_blocks_become_file_units() {
         (0, 0, 0, 0)
     );
     assert_eq!(meta(&files[1], "Account"), "U2");
-    assert_eq!(files[1].sections[0].fields.len(), 6);
+    assert_eq!(files[1].sections[0].fields.len(), 10);
     assert_eq!(files[1].sections[0].rows, 1);
 }
 

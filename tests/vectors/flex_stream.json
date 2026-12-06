@@ -1,0 +1,1 @@
+{"targets": ["trades"], "tickers": [], "files": ["../fixtures/flex_sample.xml"], "expect": ["\"trades\":{", "\"blocks\":1", "\"fills\":3"]}

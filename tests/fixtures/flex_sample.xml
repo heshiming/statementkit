@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic FLEX activity export twin of activity_sample.csv. All
+     accounts, symbols and numbers are fictional. -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="AAA0000001" currency="USD" baseCurrency="USD"
+  fromDate="20240101" toDate="20241231" period="YEAR"
+  whenGenerated="20250105;00,01,02">
+<Trades>
+<Trade buySell="BUY" currency="USD" symbol="AAA" qty="100"
+  tradePrice="10.00" proceeds="(1,000.00)" ibCommission="(1.25)"
+  fifoPnlRealized="0.00" tradeDate="20240103" time="09,30,00"/>
+<Trade buySell="SELL" currency="USD" symbol="AAA" qty="100"
+  tradePrice="11.50" proceeds="1,150.00" ibCommission="(1.25)"
+  fifoPnlRealized="147.50" tradeDate="20240103" time="15,45,00"/>
+<Trade buySell="BUY" currency="USD" symbol="BBB" qty="50"
+  tradePrice="20.00" proceeds="(1,000.00)" ibCommission="NaN"
+  tradeDate="20240205" time="10,00,00"/>
+</Trades>
+<ChangeInNAV total="1234.56" interest="(12.34)"/>
+<Interest>
+<Interest currency="USD" date="20240131" description="Credit Interest"
+  amount="120.00"/>
+<Interest currency="JPY" date="20240131" description="Credit Interest"
+  amount="4500"/>
+<Interest currency="USD" date="20240131" description="Fees, other"
+  amount="(3.50)"/>
+<Interest currency="EUR" date="20240131" description="Crédit Agricole deposit"
+  amount="7.25"/>
+</Interest>
+<OpenPositions>
+<OpenPosition symbol="AAA" qty="100" markPrice="11.50"
+  positionValue="1,150.00" costBasis="1,000.00" currency="USD"/>
+</OpenPositions>
+</FlexStatement>
+</FlexQueryResponse>

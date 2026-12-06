@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic multi-block FLEX export: sparse rows, wide sections
+     unfolded to long, and an empty template section. -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="U1" currency="USD" fromDate="20240201"
+  toDate="20240229" period="MTD">
+<Trades>
+<Trade symbol="AAA" qty="10" currency="USD" tradeDate="20240201"/>
+</Trades>
+<InterestAccruals currency="USD" startingAccrualBalance="-1.00"
+  endingAccrualBalance="-2.50" interestAccrued="-1.50"/>
+<CorporateActions/>
+<CashReport>
+<CashReportCurrency currency="USD" commissions="1" commissionsMTD="2"
+  commissionsYTD="3" commissionsSec="4" commissionsCom="5"/>
+</CashReport>
+</FlexStatement>
+<FlexStatement accountId="U2" currency="USD" fromDate="20240301"
+  toDate="20240315" period="CUSTOM">
+<OpenPositions>
+<OpenPosition symbol="BBB" qty="5" currency="USD"/>
+</OpenPositions>
+</FlexStatement>
+</FlexQueryResponse>

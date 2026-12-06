@@ -550,17 +550,29 @@ impl Session {
             let want = "Change in Combined NAV";
             match self.file.sections.iter().rposition(|s| s.title == want) {
                 Some(i) => self.cur = Some(i),
-                None => {
-                    // Rows arrive before any header: the first row names fields.
-                    let n = (rec.len() - 2).min(2);
-                    self.file.sections.push(SectionSummary {
-                        title: want.to_string(),
-                        fields: rec[2..2 + n].to_vec(),
-                        rows: 0,
-                    });
-                    self.cur = Some(self.file.sections.len() - 1);
-                    return;
-                }
+                None => match self
+                    .file
+                    .sections
+                    .iter()
+                    .rposition(|s| s.title == "Change in NAV")
+                {
+                    // XML path: the header arrived under the raw tag.
+                    Some(i) => {
+                        self.file.sections[i].title = want.to_string();
+                        self.cur = Some(i);
+                    }
+                    None => {
+                        // Rows arrive before any header: the first row names fields.
+                        let n = (rec.len() - 2).min(2);
+                        self.file.sections.push(SectionSummary {
+                            title: want.to_string(),
+                            fields: rec[2..2 + n].to_vec(),
+                            rows: 0,
+                        });
+                        self.cur = Some(self.file.sections.len() - 1);
+                        return;
+                    }
+                },
             }
             title = want;
         }
