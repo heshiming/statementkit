@@ -129,13 +129,45 @@ pub fn days_to_iso(days: i64) -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
-/// A `Period` value: single date or `from - to` range.
-/// Returns (from, to, is_range); `None` if neither side parses.
+/// Compact `20240105` or ISO `2024-01-05` -> `Some("2024-01-05")`.
+/// Strict: exact length, digits only, month/day in range.
+fn compact_to_iso(text: &str) -> Option<String> {
+    let t = text.trim();
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let (y, m, d) = if t.len() == 8 && digits(t) {
+        (&t[..4], &t[4..6], &t[6..8])
+    } else if t.len() == 10
+        && digits(&t[..4])
+        && digits(&t[5..7])
+        && digits(&t[8..10])
+        && t.as_bytes()[4] == b'-'
+        && t.as_bytes()[7] == b'-'
+    {
+        (&t[..4], &t[5..7], &t[8..10])
+    } else {
+        return None;
+    };
+    let (y, m, d): (u32, u32, u32) = (y.parse().ok()?, m.parse().ok()?, d.parse().ok()?);
+    if !(1900..=2999).contains(&y) || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+        return None;
+    }
+    Some(format!("{y:04}-{m:02}-{d:02}"))
+}
+
+/// One period endpoint: stated month-word form or compact/ISO form.
+fn endpoint(text: &str) -> Option<String> {
+    stated_to_iso(text).or_else(|| compact_to_iso(text))
+}
+
+/// A `Period` value: single date or `from - to` range; endpoints are
+/// stated month-word (`January 1, 2024`) or compact/ISO (`20240101`,
+/// `2024-01-01`). Returns (from, to, is_range); `None` if neither side
+/// parses.
 pub fn stated_period(text: &str) -> Option<(Option<String>, Option<String>, bool)> {
     if let Some((a, b)) = text.split_once(" - ") {
-        return Some((stated_to_iso(a), stated_to_iso(b), true));
+        return Some((endpoint(a), endpoint(b), true));
     }
-    let d = stated_to_iso(text);
+    let d = endpoint(text);
     d.as_ref()?;
     Some((d.clone(), d, false))
 }
@@ -170,6 +202,34 @@ mod tests {
             Some((Some("2026-05-05".into()), Some("2026-05-05".into()), false))
         );
         assert_eq!(stated_period("whenever"), None);
+    }
+
+    #[test]
+    fn parses_compact_period_endpoints() {
+        assert_eq!(
+            stated_period("20240101 - 20241231"),
+            Some((Some("2024-01-01".into()), Some("2024-12-31".into()), true))
+        );
+        assert_eq!(
+            stated_period("2024-01-01 - 2024-12-31"),
+            Some((Some("2024-01-01".into()), Some("2024-12-31".into()), true))
+        );
+        assert_eq!(
+            stated_period("20240101 - March 31, 2024"),
+            Some((Some("2024-01-01".into()), Some("2024-03-31".into()), true))
+        );
+        assert_eq!(
+            stated_period("20240105"),
+            Some((Some("2024-01-05".into()), Some("2024-01-05".into()), false))
+        );
+        // strict forms: wrong length, bad month, trailing time — no parse
+        assert_eq!(
+            stated_period("2024010 - 20241231"),
+            Some((None, Some("2024-12-31".into()), true))
+        );
+        assert_eq!(stated_period("20241301"), None);
+        assert_eq!(stated_period("20240105;120000"), None);
+        assert_eq!(stated_period("2024-1-05"), None);
     }
 
     #[test]
