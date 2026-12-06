@@ -3,6 +3,7 @@
 //! sections, fields and row counts, and state the same period.
 
 use statementkit::dates::stated_period;
+use statementkit::flexmap;
 use statementkit::{FileSummary, Session};
 
 fn fixture(name: &str) -> Vec<u8> {
@@ -127,5 +128,62 @@ fn flex_stream_vector_fragments_are_in_the_xml_report() {
     let report = s.report_text();
     for frag in ["\"trades\":{", "\"blocks\":1", "\"fills\":3"] {
         assert!(report.contains(frag), "missing fragment: {frag}\n{report}");
+    }
+}
+
+/// Every twin element/attribute name must be in the frozen tables —
+/// fallback (Title-Cased drift) names must not appear in twin reports.
+#[test]
+fn twins_use_only_frozen_vocabulary() {
+    let els = [
+        "Trades",
+        "Trade",
+        "ChangeInNAV",
+        "Interest",
+        "InterestAccruals",
+        "CorporateActions",
+        "CashReport",
+        "CashReportCurrency",
+        "OpenPositions",
+        "OpenPosition",
+    ];
+    for el in els {
+        assert!(flexmap::known_section(el), "unmapped element {el}");
+    }
+    let attrs = [
+        "accountId",
+        "currency",
+        "fromDate",
+        "toDate",
+        "period",
+        "whenGenerated",
+        "buySell",
+        "symbol",
+        "qty",
+        "tradePrice",
+        "proceeds",
+        "ibCommission",
+        "fifoPnlRealized",
+        "tradeDate",
+        "time",
+        "total",
+        "interest",
+        "date",
+        "description",
+        "amount",
+        "startingAccrualBalance",
+        "endingAccrualBalance",
+        "interestAccrued",
+        "commissions",
+        "commissionsMTD",
+        "commissionsYTD",
+        "commissionsSec",
+        "commissionsCom",
+        "markPrice",
+        "positionValue",
+        "costBasis",
+    ];
+    for a in attrs {
+        assert!(flexmap::known_field(a), "unmapped attribute {a}");
     }
 }

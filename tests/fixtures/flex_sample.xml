@@ -2,7 +2,7 @@
 <!-- Synthetic FLEX activity export twin of activity_sample.csv. All
      accounts, symbols and numbers are fictional. -->
 <FlexQueryResponse queryName="Activity statement">
-<FlexStatement accountId="AAA0000001" currency="USD" baseCurrency="USD"
+<FlexStatement accountId="AAA0000001" currency="USD"
   fromDate="20240101" toDate="20241231" period="YEAR"
   whenGenerated="20250105;00,01,02">
 <Trades>

@@ -4,51 +4,116 @@
 //! structural inspection; no statement values. Unseen names fall back
 //! to Title-Cased camel words so drift stays visible in `files()`.
 
-const SECTIONS: [(&str, &str); 32] = [
+const SECTIONS: [(&str, &str); 79] = [
+    ("AccountInformation", "Account Information"),
+    ("CFDCharges", "CFD Charges"),
     ("CashReport", "Cash Report"),
+    ("CashReportCurrency", "Cash Report Currency"),
+    ("CashTransaction", "Cash Transaction"),
     ("CashTransactions", "Cash Transactions"),
+    ("ChangeInDividendAccrual", "Change in Dividend Accrual"),
     ("ChangeInDividendAccruals", "Change in Dividend Accruals"),
     ("ChangeInNAV", "Change in NAV"),
+    ("ChangeInPositionValue", "Change in Position Value"),
     ("ChangeInPositionValues", "Change in Position Values"),
+    ("CommissionCredits", "Commission Credits"),
     ("ComplexPositions", "Complex Positions"),
+    ("CorporateAction", "Corporate Action"),
     ("CorporateActions", "Corporate Actions"),
+    ("DebitCardActivities", "Debit Card Activities"),
+    ("DepositsOnHold", "Deposits on Hold"),
+    (
+        "EquitySummaryByReportDateInBase",
+        "Equity Summary By Report Date in Base",
+    ),
     ("EquitySummaryInBase", "Equity Summary"),
     ("FIFOPerformanceSummaryInBase", "FIFO Performance Summary"),
+    (
+        "FIFOPerformanceSummaryUnderlying",
+        "FIFO Performance Summary Underlying",
+    ),
     (
         "FdicInsuredDepositsByBank",
         "Insured Bank Deposit Sweep Program - By Bank",
     ),
+    (
+        "FdicInsuredDepositsByBankEntry",
+        "FDIC Insured Deposits By Bank Entry",
+    ),
+    ("FxPosition", "FX Position"),
     ("FxPositions", "Forex Balances"),
+    ("FxTransaction", "FX Transaction"),
     ("FxTransactions", "FX Transactions"),
+    ("HKIPOOpenSubscriptions", "HKIPO Open Subscriptions"),
+    ("HKIPOSubscriptionActivity", "HKIPO Subscription Activity"),
+    ("HardToBorrowDetail", "Hard To Borrow Detail"),
     ("HardToBorrowDetails", "Hard-to-Borrow Details"),
+    ("IBGNoteTransactions", "IBG Note Transactions"),
+    (
+        "IncentiveCouponAccrualDetails",
+        "Incentive Coupon Accrual Details",
+    ),
+    ("Interest", "Interest"),
     ("InterestAccruals", "Interest Accruals"),
+    ("InterestAccrualsCurrency", "Interest Accruals Currency"),
     (
         "MTDYTDPerformanceSummary",
         "Month & Year to Date Performance Summary",
     ),
     (
+        "MTDYTDPerformanceSummaryUnderlying",
+        "MTDYTD Performance Summary Underlying",
+    ),
+    (
         "MTMPerformanceSummaryInBase",
         "Mark-to-Market Performance Summary",
     ),
+    (
+        "MTMPerformanceSummaryUnderlying",
+        "MTM Performance Summary Underlying",
+    ),
+    ("MutualFundDividendDetails", "Mutual Fund Dividend Details"),
+    ("NetStockPosition", "Net Stock Position"),
     ("NetStockPositionSummary", "Net Stock Position Summary"),
+    ("OpenDividendAccrual", "Open Dividend Accrual"),
     ("OpenDividendAccruals", "Open Dividend Accruals"),
+    ("OpenPosition", "Open Position"),
     ("OpenPositions", "Open Positions"),
     ("OptionEAE", "Option Exercises Assignments and Expirations"),
     ("PendingExcercises", "Pending Exercises"),
+    ("PriorPeriodPosition", "Prior Period Position"),
     ("PriorPeriodPositions", "Prior Period Positions"),
+    ("RoutingCommissions", "Routing Commissions"),
     ("SLBActivities", "Securities Lending Activities"),
+    ("SLBActivity", "Lending Activity"),
+    ("SLBCollateral", "Lending Collateral"),
     ("SLBCollaterals", "Securities Lending Collateral"),
+    ("SLBFee", "Lending Fee"),
     ("SLBFees", "Securities Lending Fees"),
+    ("SLBOpenContract", "Lending Open Contract"),
     ("SLBOpenContracts", "Securities Lending Open Contracts"),
+    ("SalesTaxes", "Sales Taxes"),
     ("SecuritiesInfo", "Financial Instrument Information"),
+    ("SecurityInfo", "Security Info"),
+    ("SoftDollars", "Soft Dollars"),
+    ("StakingActivities", "Staking Activities"),
+    ("StatementOfFundsLine", "Statement of Funds Line"),
     ("StmtFunds", "Statement of Funds"),
+    ("StockGrantActivities", "Stock Grant Activities"),
+    ("TierInterestDetail", "Tier Interest Detail"),
     ("TierInterestDetails", "Tiered Interest Details"),
+    ("Trade", "Trade"),
+    ("TradeTransfers", "Trade Transfers"),
     ("Trades", "Trades"),
+    ("TransactionTaxes", "Transaction Taxes"),
     ("Transfers", "Transfers"),
+    ("UnbookedTrades", "Unbooked Trades"),
+    ("UnbundledCommissionDetail", "Unbundled Commission Detail"),
     ("UnbundledCommissionDetails", "Unbundled Commission Details"),
+    ("UnsettledTransfers", "Unsettled Transfers"),
 ];
 
-static FIELDS: [(&str, &str); 632] = [
+static FIELDS: [(&str, &str); 637] = [
     ("accountCapabilities", "Account Capabilities"),
     ("accountId", "Account"),
     ("accountRepName", "Account Representative"),
@@ -266,6 +331,7 @@ static FIELDS: [(&str, &str); 632] = [
     ("costBasisMoney", "Cost Basis"),
     ("costBasisPrice", "Cost Price"),
     ("costPrice", "Cost Price"),
+    ("count", "Count"),
     ("country", "Country"),
     ("countryResidentialAddress", "Residential Country"),
     ("credit", "Credit"),
@@ -576,6 +642,7 @@ static FIELDS: [(&str, &str); 632] = [
     ("paymentInLieuSec", "Payment in Lieu Sec"),
     ("paymentInLieuYTD", "Payment in Lieu YTD"),
     ("percentOfNAV", "Weight %"),
+    ("period", "Period Kind"),
     ("physDel", "Physical Deliveries"),
     ("physDelLong", "Physical Deliveries Long"),
     ("physDelShort", "Physical Deliveries Short"),
@@ -598,8 +665,9 @@ static FIELDS: [(&str, &str); 632] = [
     ("providerCryptoCashLong", "Provider Crypto Cash Long"),
     ("providerCryptoCashShort", "Provider Crypto Cash Short"),
     ("putCall", "Put/Call"),
-    ("quantity", "Quantity"),
     ("qty", "Quantity"),
+    ("quantity", "Quantity"),
+    ("queryName", "Query Name"),
     ("rate", "Rate"),
     ("realLTMTD", "Realized L/T MTD"),
     ("realLTYTD", "Realized L/T YTD"),
@@ -779,6 +847,7 @@ static FIELDS: [(&str, &str); 632] = [
     ),
     ("ticketCharge", "Ticket Charge"),
     ("tierBreak", "Tier Reached"),
+    ("time", "Time"),
     ("toAcct", "To Account"),
     ("toDate", "To Date"),
     ("total", "Total"),
@@ -835,6 +904,7 @@ static FIELDS: [(&str, &str); 632] = [
     ("vestingDate", "Vesting Date"),
     ("volatilityOrderLink", "Volatility Order Link"),
     ("weight", "Weight"),
+    ("whenGenerated", "When Generated"),
     ("whenRealized", "Realization Basis"),
     ("whenReopened", "Reopen Basis"),
     ("withdrawals", "Withdrawals"),
@@ -958,6 +1028,14 @@ fn hhmmss(v: &str) -> String {
         return format!("{}:{}:{}", parts[0], parts[1], parts[2]);
     }
     format!("{}:{}:{}", &v[..2], &v[2..4], &v[4..6])
+}
+
+pub fn known_section(el: &str) -> bool {
+    SECTIONS.iter().any(|(e, _)| *e == el)
+}
+
+pub fn known_field(attr: &str) -> bool {
+    FIELDS.iter().any(|(a, _)| *a == attr)
 }
 
 pub fn section_title(el: &str) -> String {
