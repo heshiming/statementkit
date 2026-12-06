@@ -15,8 +15,56 @@ use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{self, RowRef, Target};
 use crate::tickers::{root_up, ticker_prefix};
+use crate::xml::{Out, Xml};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+
+/// Active feeder for the current file unit. Format is decided once per
+/// unit from the first content byte (plan D1): leading BOM/whitespace
+/// is skipped, `<` selects the XML decoder, anything else CSV; the
+/// choice is sticky until the unit closes.
+enum Feeder {
+    /// Bytes seen so far are all ignorable leading whitespace/BOM.
+    Undecided(Vec<u8>),
+    Csv(Csv),
+    Xml(Xml),
+}
+
+impl Default for Feeder {
+    fn default() -> Self {
+        Feeder::Undecided(Vec::new())
+    }
+}
+
+/// More than this of pure whitespace before the first content byte is
+/// treated as a CSV file (whitespace is never XML-ish).
+const DETECT_CAP: usize = 4096;
+
+/// Bytes allowed before the format decision: whitespace, and the
+/// UTF-8 BOM when it is still at the head of the unit.
+fn ignorable(acc: &[u8], b: u8) -> bool {
+    const BOM: &[u8] = &[0xEF, 0xBB, 0xBF];
+    if b.is_ascii_whitespace() {
+        return true;
+    }
+    acc.len() < 3 && acc == &BOM[..acc.len()] && BOM.get(acc.len()) == Some(&b)
+}
+
+/// Route bytes to the decided feeder; XML statement-block closes
+/// commit the current file unit right there.
+fn feed_into(feeder: &mut Feeder, data: &[u8], s: &mut Session) {
+    match feeder {
+        Feeder::Undecided(_) => {}
+        Feeder::Csv(csv) => csv.feed(data, &mut |rec| s.row(rec)),
+        Feeder::Xml(xml) => xml.feed(data, &mut |o| match o {
+            Out::Row(rec) => s.row(rec),
+            Out::Commit(bad) => {
+                s.file.bad_rows = bad;
+                s.commit_unit();
+            }
+        }),
+    }
+}
 
 /// Structure of one file fed to a [`Session`].
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -262,10 +310,11 @@ impl fmt::Display for SessionError {
 impl std::error::Error for SessionError {}
 
 /// Default session: feed chunks of one file, call [`Session::end_file`],
-/// repeat for the next file.
+/// repeat for the next file. Each fed unit is CSV or Flex-style XML,
+/// decided at its first content byte.
 #[derive(Default)]
 pub struct Session {
-    csv: Csv,
+    feeder: Feeder,
     file: FileSummary,
     /// Index of the active section in `file.sections`.
     cur: Option<usize>,
@@ -339,19 +388,71 @@ impl Session {
         Ok(s)
     }
 
-    /// Feed bytes of the current file.
+    /// Feed bytes of the current file. The first content byte decides
+    /// the format (CSV or XML); the choice sticks until [`Session::end_file`].
     pub fn feed(&mut self, bytes: &[u8]) {
-        let mut csv = std::mem::take(&mut self.csv);
-        csv.feed(bytes, &mut |rec| self.row(rec));
-        self.csv = csv;
+        let mut feeder = std::mem::take(&mut self.feeder);
+        if let Feeder::Undecided(acc) = &mut feeder {
+            let mut i = 0;
+            while i < bytes.len() && acc.len() < DETECT_CAP && ignorable(acc, bytes[i]) {
+                acc.push(bytes[i]);
+                i += 1;
+            }
+            if i == bytes.len() && acc.len() < DETECT_CAP {
+                self.feeder = feeder;
+                return;
+            }
+            let acc = std::mem::take(acc);
+            feeder = if bytes.get(i) == Some(&b'<') {
+                Feeder::Xml(Xml::default())
+            } else {
+                Feeder::Csv(Csv::default())
+            };
+            feed_into(&mut feeder, &acc, self);
+            feed_into(&mut feeder, &bytes[i..], self);
+        } else {
+            feed_into(&mut feeder, bytes, self);
+        }
+        self.feeder = feeder;
     }
 
-    /// Close the current file and record its summary.
+    /// Close the current file and record its summary. For XML, file
+    /// units were already committed at each statement-block close; an
+    /// open unit is committed only if it saw meta or rows, and nothing
+    /// extra is pushed when the last unit auto-committed. CSV always
+    /// pushes exactly one summary.
     pub fn end_file(&mut self) {
-        let mut csv = std::mem::take(&mut self.csv);
-        csv.finish(&mut |rec| self.row(rec));
-        self.file.bad_rows = csv.bad;
-        self.csv = Csv::default();
+        match std::mem::take(&mut self.feeder) {
+            Feeder::Undecided(acc) => {
+                let mut csv = Csv::default();
+                csv.feed(&acc, &mut |rec| self.row(rec));
+                self.file.bad_rows = csv.bad;
+                self.commit_unit();
+            }
+            Feeder::Csv(mut csv) => {
+                csv.finish(&mut |rec| self.row(rec));
+                self.file.bad_rows = csv.bad;
+                self.commit_unit();
+            }
+            Feeder::Xml(mut xml) => {
+                xml.finish(&mut |o| {
+                    if let Out::Row(rec) = o {
+                        self.row(rec);
+                    }
+                });
+                let bad = xml.take_bad();
+                if xml.has_unit_content() || xml.committed == 0 {
+                    self.file.bad_rows = bad;
+                    self.commit_unit();
+                }
+            }
+        }
+        self.feeder = Feeder::default();
+    }
+
+    /// Close the current file summary: targets see file end/begin, and
+    /// the summary joins `files()`.
+    fn commit_unit(&mut self) {
         self.cur = None;
         if let Some(sel) = self.sel.as_mut() {
             sel.base_ccy.clear();
@@ -400,6 +501,19 @@ impl Session {
             return;
         }
         let rtype: &str = &rec[1];
+        if rtype == "Fields" {
+            // XML additive growth: append names the active section has
+            // not seen; rows already dispatched keep their own cells.
+            if let Some(i) = self.cur {
+                let fields = &mut self.file.sections[i].fields;
+                for f in &rec[2..] {
+                    if !fields.iter().any(|x| x == f) {
+                        fields.push(f.clone());
+                    }
+                }
+            }
+            return;
+        }
         if rtype == "Header" {
             self.file.sections.push(SectionSummary {
                 title: rec[0].clone(),

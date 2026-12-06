@@ -12,20 +12,39 @@
 //! verbatim. Malformed UTF-8, broken quoting/tagging or a mis-nested
 //! close poisons the affected element and increments `bad`. Elements
 //! left open at end of stream are dropped without a count.
+//!
+//! [`Xml`] layers a statement-export projection on the raw parser:
+//! each element becomes a `[title, RowType, cells…]` row-protocol
+//! record (synthesized `Header`, additive `Fields` growth, `Data`
+//! rows) and each `FlexStatement` block closes a file unit.
 
 /// One start tag: element name plus attributes in document order.
+/// A self-closed element never opened a scope, so no `Close` follows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Element {
     pub name: String,
     pub attrs: Vec<(String, String)>,
+    pub self_closed: bool,
 }
 
-/// Parser event. A self-closing tag emits `Open` followed by `Close`,
-/// so the event stream always nests.
+/// Materializer output: a row-protocol record, or a file-unit commit
+/// carrying the malformed-element count accumulated in that unit.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Out {
+    Row(Vec<String>),
+    Commit(usize),
+}
+
+/// Parser event. A self-closing tag emits only `Open` with
+/// `self_closed = true`; every `Close` pairs with one `Open` that
+/// opened a scope, so Open/Close always nest.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
     Open(Element),
     Close(String),
+    /// Emitted once per element dropped as malformed, alongside the
+    /// `bad` count, so a consumer can attribute drops per unit.
+    Bad,
 }
 
 #[derive(Default, Clone, Copy, PartialEq)]
@@ -63,7 +82,7 @@ enum State {
 }
 
 #[derive(Default)]
-pub struct Xml {
+pub struct Parser {
     state: State,
     name: Vec<u8>,
     attr_name: Vec<u8>,
@@ -86,7 +105,7 @@ pub struct Xml {
     pub bad: usize,
 }
 
-impl Xml {
+impl Parser {
     /// Feed one chunk; every completed element is handed to `sink`.
     pub fn feed(&mut self, data: &[u8], sink: &mut impl FnMut(Event)) {
         let mut data = data;
@@ -122,6 +141,7 @@ impl Xml {
         }
         if self.in_tag {
             self.bad += 1;
+            sink(Event::Bad);
         }
         self.reset_tag();
         self.state = State::Text;
@@ -177,12 +197,13 @@ impl Xml {
                     self.name.clear();
                     self.state = State::CloseName;
                 }
-                b'>' => self.drop_tag(),
+                b'>' => self.drop_tag(sink),
                 b'<' => {
                     self.bad += 1;
+                    sink(Event::Bad);
                     self.begin_tag();
                 }
-                _ if b.is_ascii_whitespace() => self.drop_tag(),
+                _ if b.is_ascii_whitespace() => self.drop_tag(sink),
                 _ => {
                     self.name.clear();
                     self.name.push(b);
@@ -193,8 +214,7 @@ impl Xml {
                 if b == b'>' {
                     self.end_close(sink);
                 } else if b == b'<' {
-                    self.bad += 1;
-                    self.begin_tag();
+                    self.resync(sink);
                 } else {
                     self.name.push(b);
                 }
@@ -206,7 +226,9 @@ impl Xml {
                     self.end_open(false, sink);
                 } else if b == b'/' {
                     self.state = State::SelfClose;
-                } else if b == b'<' || b == b'=' {
+                } else if b == b'<' {
+                    self.resync(sink);
+                } else if b == b'=' {
                     self.poison();
                 } else {
                     self.name.push(b);
@@ -219,7 +241,9 @@ impl Xml {
                     self.state = State::SelfClose;
                 } else if b.is_ascii_whitespace() {
                     // attribute separator
-                } else if b == b'=' || b == b'"' || b == b'\'' || b == b'<' {
+                } else if b == b'<' {
+                    self.resync(sink);
+                } else if b == b'=' || b == b'"' || b == b'\'' {
                     self.poison();
                 } else {
                     self.attr_name.clear();
@@ -232,7 +256,9 @@ impl Xml {
                     self.state = State::AttrQuote;
                 } else if b.is_ascii_whitespace() {
                     self.state = State::AttrEq;
-                } else if b == b'>' || b == b'/' || b == b'<' || b == b'=' || b == b'"' {
+                } else if b == b'<' {
+                    self.resync(sink);
+                } else if b == b'>' || b == b'/' || b == b'=' || b == b'"' {
                     // attribute without a value, or a stray quote
                     self.poison();
                 } else {
@@ -242,6 +268,8 @@ impl Xml {
             State::AttrEq => {
                 if b == b'=' {
                     self.state = State::AttrQuote;
+                } else if b == b'<' {
+                    self.resync(sink);
                 } else if !b.is_ascii_whitespace() {
                     self.poison();
                 }
@@ -268,6 +296,7 @@ impl Xml {
             State::SkipTag => {
                 if b == b'>' {
                     self.bad += 1;
+                    sink(Event::Bad);
                     self.in_tag = false;
                     self.state = State::Text;
                 }
@@ -341,6 +370,15 @@ impl Xml {
     /// Malformed content: drop this tag whole, resume after its `>`.
     /// A known element name goes on the stack as a poison marker so
     /// the matching close is dropped with it, counted once.
+    /// Stray `<` inside a tag: the tag is malformed and has no close
+    /// of its own; the next `<` starts a fresh tag.
+    fn resync(&mut self, sink: &mut impl FnMut(Event)) {
+        self.bad += 1;
+        sink(Event::Bad);
+        self.reset_tag();
+        self.begin_tag();
+    }
+
     fn poison(&mut self) {
         let name = decode(std::mem::take(&mut self.name));
         if let Some(n) = name.filter(|n| !n.trim().is_empty()) {
@@ -351,8 +389,9 @@ impl Xml {
     }
 
     /// `<` with nothing valid after it.
-    fn drop_tag(&mut self) {
+    fn drop_tag(&mut self, sink: &mut impl FnMut(Event)) {
         self.bad += 1;
+        sink(Event::Bad);
         self.in_tag = false;
         self.state = State::Text;
     }
@@ -385,6 +424,7 @@ impl Xml {
             (Some(n), Some(a)) if !n.trim().is_empty() => (n.trim().to_string(), a),
             _ => {
                 self.bad += 1;
+                sink(Event::Bad);
                 if !self_closed {
                     self.open_stack.push(None);
                 }
@@ -394,10 +434,9 @@ impl Xml {
         sink(Event::Open(Element {
             name: name.clone(),
             attrs,
+            self_closed,
         }));
-        if self_closed {
-            sink(Event::Close(name));
-        } else {
+        if !self_closed {
             self.open_stack.push(Some(name));
         }
     }
@@ -410,6 +449,7 @@ impl Xml {
             Some(n) if !n.trim().is_empty() => n.trim().to_string(),
             _ => {
                 self.bad += 1;
+                sink(Event::Bad);
                 return;
             }
         };
@@ -425,6 +465,7 @@ impl Xml {
             }
             _ => {
                 self.bad += 1;
+                sink(Event::Bad);
             }
         }
     }
@@ -471,15 +512,321 @@ fn resolve_entity(raw: &[u8]) -> String {
     }
 }
 
+/// One statement block's `FlexStatement` attributes mapped to the
+/// `Statement` meta protocol (plan D3). `period` is a period-kind word,
+/// kept out of date parsing by name.
+const META: [(&str, &str); 5] = [
+    ("accountId", "Account"),
+    ("fromDate", "Period From"),
+    ("toDate", "Period To"),
+    ("period", "Period Kind"),
+    ("whenGenerated", "WhenGenerated"),
+];
+
+/// One open element's projection state. `fields`/`header` hold the
+/// section sink when this element is an attribute-less container;
+/// `imp` holds the single implicit child section (rows with no
+/// container, or sub-rows under a row).
+struct Node {
+    title: String,
+    is_row: bool,
+    inside: bool,
+    fields: Vec<String>,
+    header: bool,
+    imp: Option<Box<Imp>>,
+}
+
+struct Imp {
+    title: String,
+    fields: Vec<String>,
+    header: bool,
+}
+
+impl Node {
+    fn new(title: &str, is_row: bool, inside: bool) -> Node {
+        Node {
+            title: title.to_string(),
+            is_row,
+            inside,
+            fields: Vec::new(),
+            header: false,
+            imp: None,
+        }
+    }
+
+    fn imp_for(&mut self, title: &str) -> &mut Imp {
+        let same = self.imp.as_ref().is_some_and(|i| i.title == title);
+        let fresh = || {
+            Box::new(Imp {
+                title: title.to_string(),
+                fields: Vec::new(),
+                header: false,
+            })
+        };
+        let slot = self.imp.get_or_insert_with(fresh);
+        if !same {
+            *slot = fresh();
+        }
+        slot
+    }
+}
+
+/// One context per opened element, popped by its close, so the
+/// materializer stack always matches the parser's open stack.
+enum Ctx {
+    Unit(Node),
+    Node(Node),
+}
+
+/// Statement-export feeder: element events in, `[title, RowType,
+/// cells…]` row-protocol records out. Each attribute-carrying element
+/// is a row: it projects into its container's section, or into a
+/// reusable implicit section keyed by element name when it sits
+/// directly under the block or under another row. The first row of a
+/// section synthesizes its `Header`; later rows that carry a new
+/// attribute emit a `Fields` growth record before their `Data` row
+/// (fields grow additively, plan D8). `FlexStatement` open emits
+/// `Statement` meta records; its close commits the file unit when the
+/// unit saw meta or rows, so one XML file commits one summary per
+/// statement block (plan D7).
+#[derive(Default)]
+pub struct Xml {
+    parser: Parser,
+    stack: Vec<Ctx>,
+    unit_content: bool,
+    bad: usize,
+    bad_base: usize,
+    /// Non-empty statement blocks closed so far.
+    pub committed: usize,
+}
+
+impl Xml {
+    pub fn feed(&mut self, data: &[u8], out: &mut impl FnMut(Out)) {
+        let Xml {
+            parser,
+            stack,
+            unit_content,
+            bad,
+            bad_base,
+            committed,
+        } = self;
+        parser.feed(data, &mut |ev| match ev {
+            Event::Open(el) => open_el(stack, unit_content, el, out),
+            Event::Close(name) => {
+                close_el(stack, unit_content, committed, bad, bad_base, &name, out)
+            }
+            Event::Bad => *bad += 1,
+        });
+    }
+
+    pub fn finish(&mut self, out: &mut impl FnMut(Out)) {
+        let Xml {
+            parser,
+            stack,
+            unit_content,
+            bad,
+            bad_base,
+            committed,
+        } = self;
+        parser.finish(&mut |ev| match ev {
+            Event::Open(el) => open_el(stack, unit_content, el, out),
+            Event::Close(name) => {
+                close_el(stack, unit_content, committed, bad, bad_base, &name, out)
+            }
+            Event::Bad => *bad += 1,
+        });
+    }
+
+    /// True when the current statement block has produced meta or rows.
+    pub fn has_unit_content(&self) -> bool {
+        self.unit_content
+    }
+
+    /// Malformed elements since the last take.
+    pub fn take_bad(&mut self) -> usize {
+        let d = self.bad - self.bad_base;
+        self.bad_base = self.bad;
+        d
+    }
+}
+
+fn open_el(stack: &mut Vec<Ctx>, unit_content: &mut bool, el: Element, out: &mut impl FnMut(Out)) {
+    let block_open = matches!(stack.last(), Some(Ctx::Unit(_)));
+    if el.name == "FlexStatement" && !block_open {
+        emit_meta(&el, out, unit_content);
+        if !el.self_closed {
+            stack.push(Ctx::Unit(Node::new("Statement", false, true)));
+        }
+        return;
+    }
+    let inside = match stack.last() {
+        Some(Ctx::Unit(_)) => true,
+        Some(Ctx::Node(n)) => n.inside,
+        None => false,
+    };
+    let is_row = !el.attrs.is_empty();
+    if inside && is_row {
+        project(stack.last_mut(), &el, out);
+        *unit_content = true;
+    }
+    if !el.self_closed {
+        stack.push(Ctx::Node(Node::new(
+            &section_title(&el.name),
+            is_row,
+            inside,
+        )));
+    }
+}
+
+/// Project one attribute-carrying element: container parents keep a
+/// single section for all row children; block and row parents route
+/// same-named consecutive rows through one implicit section.
+fn project(parent: Option<&mut Ctx>, el: &Element, out: &mut impl FnMut(Out)) {
+    let title = section_title(&el.name);
+    match parent {
+        Some(Ctx::Node(p)) if !p.is_row => {
+            let Node {
+                title,
+                fields,
+                header,
+                ..
+            } = p;
+            emit_row(title, fields, header, el, out);
+        }
+        parent => {
+            let p = match parent {
+                Some(Ctx::Node(p)) | Some(Ctx::Unit(p)) => p,
+                None => return,
+            };
+            let imp = p.imp_for(&title);
+            let Imp {
+                title,
+                fields,
+                header,
+            } = imp;
+            emit_row(title, fields, header, el, out);
+        }
+    }
+}
+
+fn close_el(
+    stack: &mut Vec<Ctx>,
+    unit_content: &mut bool,
+    committed: &mut usize,
+    bad: &mut usize,
+    bad_base: &mut usize,
+    name: &str,
+    out: &mut impl FnMut(Out),
+) {
+    let _ = name;
+    if let Some(Ctx::Unit(_)) = stack.pop() {
+        if std::mem::replace(unit_content, false) {
+            *committed += 1;
+            let d = *bad - *bad_base;
+            *bad_base = *bad;
+            out(Out::Commit(d));
+        }
+    }
+}
+
+fn emit_meta(el: &Element, out: &mut impl FnMut(Out), unit_content: &mut bool) {
+    for (attr, key) in META {
+        if let Some((_, v)) = el.attrs.iter().find(|(a, _)| a == attr) {
+            out(Out::Row(vec![
+                "Statement".to_string(),
+                "Data".to_string(),
+                key.to_string(),
+                v.clone(),
+            ]));
+            *unit_content = true;
+        }
+    }
+    let from = el
+        .attrs
+        .iter()
+        .find(|(a, _)| a == "fromDate")
+        .map(|(_, v)| v.as_str());
+    let to = el
+        .attrs
+        .iter()
+        .find(|(a, _)| a == "toDate")
+        .map(|(_, v)| v.as_str());
+    if let (Some(f), Some(t)) = (from, to) {
+        out(Out::Row(vec![
+            "Statement".to_string(),
+            "Data".to_string(),
+            "Period".to_string(),
+            format!("{f} - {t}"),
+        ]));
+    }
+}
+
+fn emit_row(
+    title: &str,
+    fields: &mut Vec<String>,
+    header: &mut bool,
+    el: &Element,
+    out: &mut impl FnMut(Out),
+) {
+    let mut fresh: Vec<String> = Vec::new();
+    for (k, _) in &el.attrs {
+        let name = field_name(title, k);
+        if !fields.contains(&name) {
+            fields.push(name.clone());
+            fresh.push(name);
+        }
+    }
+    if !*header {
+        let mut rec = vec![title.to_string(), "Header".to_string()];
+        rec.extend(fields.iter().cloned());
+        out(Out::Row(rec));
+        *header = true;
+    } else if !fresh.is_empty() {
+        let mut rec = vec![title.to_string(), "Fields".to_string()];
+        rec.extend(fresh);
+        out(Out::Row(rec));
+    }
+    let mut rec = vec![title.to_string(), "Data".to_string()];
+    for f in fields.iter() {
+        let cell = el
+            .attrs
+            .iter()
+            .find(|(k, _)| &field_name(title, k) == f)
+            .map(|(_, v)| value_form(f, v))
+            .unwrap_or_default();
+        rec.push(cell);
+    }
+    out(Out::Row(rec));
+}
+
+/// Raw names until the frozen map lands (plan step 4).
+fn section_title(name: &str) -> String {
+    name.to_string()
+}
+
+/// Raw names until the frozen map lands (plan step 4).
+fn field_name(_section: &str, attr: &str) -> String {
+    attr.to_string()
+}
+
+/// Values pass through until the frozen map lands (plan step 4).
+fn value_form(_field: &str, value: &str) -> String {
+    value.to_string()
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{Element, Event, Xml};
+    use super::{Element, Event, Parser};
 
     fn parse(data: &[u8], chunk: usize) -> (Vec<Event>, usize) {
-        let mut xml = Xml::default();
+        let mut xml = Parser::default();
         let mut events = Vec::new();
         {
-            let mut sink = |e: Event| events.push(e);
+            let mut sink = |e: Event| {
+                if !matches!(e, Event::Bad) {
+                    events.push(e);
+                }
+            };
             for part in data.chunks(chunk.max(1)) {
                 xml.feed(part, &mut sink);
             }
@@ -499,7 +846,16 @@ mod tests {
                 .iter()
                 .map(|(k, v)| (k.to_string(), v.to_string()))
                 .collect(),
+            self_closed: false,
         })
+    }
+
+    fn sopen(name: &str, attrs: &[(&str, &str)]) -> Event {
+        let mut ev = open(name, attrs);
+        if let Event::Open(el) = &mut ev {
+            el.self_closed = true;
+        }
+        ev
     }
 
     #[test]
@@ -521,10 +877,8 @@ mod tests {
                     &[("accountId", "AAA0000001"), ("fromDate", "20240101")]
                 ),
                 open("Trades", &[]),
-                open("Tr", &[("symbol", "AAA"), ("qty", "100")]),
-                Event::Close("Tr".into()),
-                open("Tr", &[]),
-                Event::Close("Tr".into()),
+                sopen("Tr", &[("symbol", "AAA"), ("qty", "100")]),
+                sopen("Tr", &[]),
                 Event::Close("Trades".into()),
                 Event::Close("FlexStatement".into()),
                 Event::Close("FlexStatements".into()),
@@ -573,7 +927,7 @@ mod tests {
 <?style data?><A/>"#;
         let (ev, bad) = all(data);
         assert_eq!(bad, 0);
-        assert_eq!(ev, vec![open("A", &[]), Event::Close("A".into())]);
+        assert_eq!(ev, vec![sopen("A", &[])]);
     }
 
     #[test]
@@ -582,7 +936,7 @@ mod tests {
         data.extend_from_slice(br#"<A x="1"/>"#);
         let (ev, bad) = all(&data);
         assert_eq!(bad, 0);
-        assert_eq!(ev, vec![open("A", &[("x", "1")]), Event::Close("A".into())]);
+        assert_eq!(ev, vec![sopen("A", &[("x", "1")])]);
     }
 
     #[test]
@@ -593,8 +947,7 @@ mod tests {
         assert_eq!(
             ev,
             vec![
-                open("A", &[("x", "1"), ("y", "2")]),
-                Event::Close("A".into()),
+                sopen("A", &[("x", "1"), ("y", "2")]),
                 open("A", &[]),
                 Event::Close("A".into()),
             ]
@@ -625,15 +978,7 @@ mod tests {
         // invalid UTF-8 inside a value drops only that element
         let (ev, bad) = all(b"<A x=\"\xFF\xFE\"/><B/>\xA0<A/>\xE9");
         assert_eq!(bad, 1);
-        assert_eq!(
-            ev,
-            vec![
-                open("B", &[]),
-                Event::Close("B".into()),
-                open("A", &[]),
-                Event::Close("A".into()),
-            ]
-        );
+        assert_eq!(ev, vec![sopen("B", &[]), sopen("A", &[])]);
         // unterminated tag at end of stream
         let (_, bad) = all(br#"<A><B x="#);
         assert_eq!(bad, 1);
