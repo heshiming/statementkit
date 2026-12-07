@@ -107,6 +107,20 @@ struct UnitMeta {
     period_text: Option<String>,
     kind: Option<String>,
     when_generated: Option<String>,
+    format: Option<&'static str>,
+}
+
+/// What the session saw in one fed file (one `end_file`), in feed
+/// order. File names are never known to the session — these are the
+/// content-free facts a caller uses to identify the file it fed.
+#[derive(Default)]
+struct SourceMeta {
+    format: &'static str,
+    bytes: u64,
+    units: usize,
+    sections: usize,
+    rows: usize,
+    bad_rows: usize,
 }
 
 impl UnitMeta {
@@ -146,6 +160,13 @@ impl UnitMeta {
             .or_else(|| text.as_ref().and_then(|t| t.1.clone()));
         Value::Obj(vec![
             ("index".to_string(), Value::Num(index.to_string())),
+            (
+                "format".to_string(),
+                match self.format {
+                    Some(f) => Value::Str(f.to_string()),
+                    None => Value::Null,
+                },
+            ),
             (
                 "accounts".to_string(),
                 Value::Arr(self.accounts.iter().cloned().map(Value::Str).collect()),
@@ -386,6 +407,13 @@ pub struct Session {
     file: FileSummary,
     unit: UnitMeta,
     units: Vec<UnitMeta>,
+    /// Format decided at the current file's first content byte.
+    format: Option<&'static str>,
+    /// Raw bytes fed since the last `end_file`.
+    bytes: u64,
+    /// `units.len()` snapshot at the current file's first byte.
+    units0: usize,
+    sources: Vec<SourceMeta>,
     /// Index of the active section in `file.sections`.
     cur: Option<usize>,
     files: Vec<FileSummary>,
@@ -461,6 +489,7 @@ impl Session {
     /// Feed bytes of the current file. The first content byte decides
     /// the format (CSV or XML); the choice sticks until [`Session::end_file`].
     pub fn feed(&mut self, bytes: &[u8]) {
+        self.bytes += bytes.len() as u64;
         let mut feeder = std::mem::take(&mut self.feeder);
         if let Feeder::Undecided(acc) = &mut feeder {
             let mut i = 0;
@@ -473,6 +502,12 @@ impl Session {
                 return;
             }
             let acc = std::mem::take(acc);
+            self.format = Some(if bytes.get(i) == Some(&b'<') {
+                "ibkr-flex-xml"
+            } else {
+                "ibkr-stmt-csv"
+            });
+            self.units0 = self.units.len();
             feeder = if bytes.get(i) == Some(&b'<') {
                 Feeder::Xml(Xml::default())
             } else {
@@ -492,6 +527,14 @@ impl Session {
     /// extra is pushed when the last unit auto-committed. CSV always
     /// pushes exactly one summary.
     pub fn end_file(&mut self) {
+        let u0 = if self.format.is_none() {
+            self.units.len()
+        } else {
+            self.units0
+        };
+        if self.format.is_none() {
+            self.format = Some("ibkr-stmt-csv");
+        }
         match std::mem::take(&mut self.feeder) {
             Feeder::Undecided(acc) => {
                 let mut csv = Csv::default();
@@ -517,6 +560,14 @@ impl Session {
                 }
             }
         }
+        self.sources.push(SourceMeta {
+            format: self.format.take().unwrap_or("ibkr-stmt-csv"),
+            bytes: std::mem::take(&mut self.bytes),
+            units: self.units.len() - u0,
+            sections: self.files[u0..].iter().map(|f| f.sections.len()).sum(),
+            rows: self.files[u0..].iter().map(|f| f.data_rows).sum(),
+            bad_rows: self.files[u0..].iter().map(|f| f.bad_rows).sum(),
+        });
         self.feeder = Feeder::default();
     }
 
@@ -524,6 +575,7 @@ impl Session {
     /// the summary joins `files()`.
     fn commit_unit(&mut self) {
         self.cur = None;
+        self.unit.format = self.format;
         if let Some(sel) = self.sel.as_mut() {
             sel.base_ccy.clear();
         }
@@ -580,6 +632,26 @@ impl Session {
             (
                 "accounts".to_string(),
                 Value::Arr(all.into_iter().map(Value::Str).collect()),
+            ),
+            (
+                "sources".to_string(),
+                Value::Arr(
+                    self.sources
+                        .iter()
+                        .enumerate()
+                        .map(|(i, s)| {
+                            Value::Obj(vec![
+                                ("index".to_string(), Value::Num(i.to_string())),
+                                ("format".to_string(), Value::Str(s.format.to_string())),
+                                ("bytes".to_string(), Value::Num(s.bytes.to_string())),
+                                ("units".to_string(), Value::Num(s.units.to_string())),
+                                ("sections".to_string(), Value::Num(s.sections.to_string())),
+                                ("rows".to_string(), Value::Num(s.rows.to_string())),
+                                ("bad_rows".to_string(), Value::Num(s.bad_rows.to_string())),
+                            ])
+                        })
+                        .collect(),
+                ),
             ),
         ])
     }

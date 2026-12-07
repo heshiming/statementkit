@@ -24,7 +24,7 @@ fn csv_and_xml_meta_is_pinned() {
         &["daily_sample.csv", "flex_sample.xml"],
         &["nav-series", "twr"],
     );
-    let want = "{\"files\":[{\"index\":0,\"accounts\":[\"AAA0000001\"],\"from\":\"2026-09-08\",\"to\":\"2026-09-08\",\"period\":null,\"when_generated\":\"September 9, 2026, 06:12:33 EST\"},{\"index\":1,\"accounts\":[\"AAA0000001\"],\"from\":\"2024-01-01\",\"to\":\"2024-12-31\",\"period\":\"YEAR\",\"when_generated\":\"2025-01-05, 00:01:02\"}],\"accounts\":[\"AAA0000001\"]}";
+    let want = "{\"files\":[{\"index\":0,\"format\":\"ibkr-stmt-csv\",\"accounts\":[\"AAA0000001\"],\"from\":\"2026-09-08\",\"to\":\"2026-09-08\",\"period\":null,\"when_generated\":\"September 9, 2026, 06:12:33 EST\"},{\"index\":1,\"format\":\"ibkr-flex-xml\",\"accounts\":[\"AAA0000001\"],\"from\":\"2024-01-01\",\"to\":\"2024-12-31\",\"period\":\"YEAR\",\"when_generated\":\"2025-01-05, 00:01:02\"}],\"accounts\":[\"AAA0000001\"],\"sources\":[{\"index\":0,\"format\":\"ibkr-stmt-csv\",\"bytes\":1260,\"units\":1,\"sections\":4,\"rows\":16,\"bad_rows\":0},{\"index\":1,\"format\":\"ibkr-flex-xml\",\"bytes\":1543,\"units\":1,\"sections\":4,\"rows\":10,\"bad_rows\":0}]}";
     assert_eq!(meta(&got), want, "{got}");
 }
 
@@ -39,11 +39,13 @@ fn account_information_members_are_accounts() {
     );
     let got = report(&["daily_sample.csv", "family_m1.csv"], &[]);
     assert!(
-        got.contains("{\"index\":1,\"accounts\":[\"AAA0000001\",\"U10000025\"]"),
+        got.contains(
+            "{\"index\":1,\"format\":\"ibkr-stmt-csv\",\"accounts\":[\"AAA0000001\",\"U10000025\"]"
+        ),
         "{got}"
     );
     assert!(
-        got.ends_with("\"accounts\":[\"AAA0000001\",\"U10000025\"]}}"),
+        got.contains("\"accounts\":[\"AAA0000001\",\"U10000025\"],\"sources\":["),
         "{got}"
     );
 }
@@ -53,17 +55,41 @@ fn xml_unit_per_statement_block_with_kind() {
     let got = report(&["flex_multi.xml"], &[]);
     assert!(
         got.contains(
-            "{\"index\":0,\"accounts\":[\"U1\"],\"from\":\"2024-02-01\",\"to\":\"2024-02-29\",\"period\":\"MTD\""
+            "{\"index\":0,\"format\":\"ibkr-flex-xml\",\"accounts\":[\"U1\"],\"from\":\"2024-02-01\",\"to\":\"2024-02-29\",\"period\":\"MTD\""
         ),
         "{got}"
     );
     assert!(
         got.contains(
-            "{\"index\":1,\"accounts\":[\"U2\"],\"from\":\"2024-03-01\",\"to\":\"2024-03-15\",\"period\":\"CUSTOM\""
+            "{\"index\":1,\"format\":\"ibkr-flex-xml\",\"accounts\":[\"U2\"],\"from\":\"2024-03-01\",\"to\":\"2024-03-15\",\"period\":\"CUSTOM\""
         ),
         "{got}"
     );
-    assert!(got.ends_with("\"accounts\":[\"U1\",\"U2\"]}}"), "{got}");
+    assert!(
+        got.contains("\"accounts\":[\"U1\",\"U2\"],\"sources\":["),
+        "{got}"
+    );
+}
+
+#[test]
+fn xml_file_is_one_source_covering_all_its_units() {
+    // flex_multi.xml holds two statement blocks in one file.
+    let mut s = Session::new();
+    let path = format!(
+        "{}/../../tests/fixtures/flex_multi.xml",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let bytes = std::fs::read(&path).expect("fixture missing");
+    let size = bytes.len();
+    s.feed(&bytes);
+    s.end_file();
+    let got = s.report_text();
+    assert!(
+        got.contains(&format!(
+            "\"sources\":[{{\"index\":0,\"format\":\"ibkr-flex-xml\",\"bytes\":{size},\"units\":2,"
+        )),
+        "{got}"
+    );
 }
 
 #[test]
@@ -84,7 +110,7 @@ fn bare_feed_without_meta_yields_nulls() {
     let got = s.report_text();
     assert_eq!(
         meta(&got),
-        "{\"files\":[{\"index\":0,\"accounts\":[],\"from\":null,\"to\":null,\"period\":null,\"when_generated\":null}],\"accounts\":[]}"
+        "{\"files\":[{\"index\":0,\"format\":\"ibkr-stmt-csv\",\"accounts\":[],\"from\":null,\"to\":null,\"period\":null,\"when_generated\":null}],\"accounts\":[],\"sources\":[{\"index\":0,\"format\":\"ibkr-stmt-csv\",\"bytes\":37,\"units\":1,\"sections\":1,\"rows\":1,\"bad_rows\":0}]}"
     );
 }
 

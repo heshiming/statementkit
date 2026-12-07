@@ -10,8 +10,6 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 `target_names()` lists the registry. With a ticker selection the report also carries a `filter` fragment; the money with no ticker to be selected by is visible in `ticker-map`.
 
-**Report meta:** every report ends with a `meta` block. `files` carries one entry per fed unit, in feed order: `index` (a session is fed bytes and never sees file names, so units are numbered and callers zip their own name list), the unit's `accounts` — the Statement account columns, row-level `Account` cells and Account Information members, normalized to bare ids — its ISO period bounds `from`/`to`, the XML `period` kind when stated, and `when_generated`. `accounts` is the union across all units.
-
 **Record account:** when a session spans accounts (its units name more than one bare id), the `nav-series`, `twr` and `attribution` records carry `account` as their first key — the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Single-account sessions omit the key entirely: the output is byte-identical.
 
 **Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
@@ -23,6 +21,33 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 **Units and affixes:** library ratios are decimal fractions and take `_ratio`; per-NAV exposure ratios take `_over_nav`; position weights are `weight`. `max_drawdown` is a ratio; dollar drawdowns take `_usd`. `_pct` and `_pp` keys carry PERCENT scale (0.35 → 35.0); a fraction under a percent name is renamed to `_ratio`, never silently rescaled: a renamed key fails loudly, a re-united value fails silently. `_pct` appears on statement echoes only, verbatim. Annualization is the `_annualized` suffix on a named metric (`sharpe_annualized`, `return_annualized`, `volatility_annualized`, `xirr_annualized`); the `ann_` prefix and a bare nounless `annualized` are retired, and `annualized_yield*` is exempt because "yield" is quoted as an annual rate; the word is part of the term, not an affix pattern. Money is always signed: paid amounts are negative, never unsigned magnitude columns. Booleans are JSON booleans, never strings. Closed-set classifier values are `snake_case`. Established metric terms carry their term as-is (`calmar`, `win_rate`, `coverage`, `weight`, `tax_efficiency`); affixes apply only to compound descriptive keys.
 
 **Target parameters:** a target spec is `name` or `name?k=v&k=v`. Knobs are caller-declared scalar constants: bare finite decimals (`NaN`, percents, parentheses are rejected), never fetched data. Each target declares its accepted knob keys; an unknown key, a malformed value, an out-of-limit value, or an empty query fails `Session::open` naming the spec and the accepted keys. Two specs sharing a base name are rejected. A fragment echoes its knob value (`"rf": 0.03`) only when the knob was given; without knobs the output is the default.
+
+## Report meta
+
+Every report ends with a `meta` block. `files` carries one entry per fed unit, in feed order: `index` (a session is fed bytes and never sees file names, so units are numbered and callers zip their own name list), the unit's content `format` (`"ibkr-stmt-csv"` or `"ibkr-flex-xml"`, decided from the first content byte; null only if the unit saw no bytes), the unit's `accounts` — the Statement account columns, row-level `Account` cells and Account Information members, normalized to bare ids — its ISO period bounds `from`/`to`, the XML `period` kind when stated, and `when_generated`. `accounts` is the union across all units. `sources` carries one entry per fed file (one `end_file`), in feed order: its `format`, `bytes` fed, `units` the file produced (one Flex XML may hold many), and the `sections`, `rows` and `bad_rows` totals — content-free facts a caller uses to identify the file it fed. A wall-clock feed time is never included: the report is a pure function of the fed bytes. A session fed one activity-statement CSV and one Flex XML reporting two statement blocks ends with:
+
+```json
+"meta": {
+  "files": [
+    { "index": 0, "format": "ibkr-stmt-csv", "accounts": ["AAA0000001"],
+      "from": "2026-09-08", "to": "2026-09-08", "period": null,
+      "when_generated": "September 9, 2026, 06:12:33 EST" },
+    { "index": 1, "format": "ibkr-flex-xml", "accounts": ["UXXXXXXX1"],
+      "from": "2024-02-01", "to": "2024-02-29", "period": "MTD",
+      "when_generated": "2025-01-05, 00:01:02" },
+    { "index": 2, "format": "ibkr-flex-xml", "accounts": ["UXXXXXXX2"],
+      "from": "2024-03-01", "to": "2024-03-15", "period": "CUSTOM",
+      "when_generated": "2025-01-05, 00:01:02" }
+  ],
+  "accounts": ["AAA0000001", "UXXXXXXX1", "UXXXXXXX2"],
+  "sources": [
+    { "index": 0, "format": "ibkr-stmt-csv", "bytes": 1260, "units": 1,
+      "sections": 4, "rows": 16, "bad_rows": 0 },
+    { "index": 1, "format": "ibkr-flex-xml", "bytes": 2980, "units": 2,
+      "sections": 8, "rows": 20, "bad_rows": 0 }
+  ]
+}
+```
 
 ## Quick index
 
