@@ -9,6 +9,11 @@ Flex XML exports. The parsing entry point is the same for both — one
 streaming session, one `feed`; each file's format is detected from its
 first bytes.
 
+**Documentation:** <https://heshiming.github.io/statementkit/> — quick
+start, per-language guides (C, Rust, Python, Node, Go, Java), the
+extractor reference for all 35 targets, and the shared test-vector
+contract.
+
 Independent tool. Not affiliated with or endorsed by Interactive Brokers
 LLC.
 
@@ -41,7 +46,9 @@ scripts/c-smoke.sh       links tests/smoke.c against the static lib, runs it
 scripts/bindings-test.sh builds all targets, runs every binding suite
 scripts/docs.sh          builds the mdBook site (docs/); serve to preview
 docs/                    mdBook site; src is the source of truth, docs/book/
-                         is build output (deployed via .github/workflows/docs.yml)
+                         is build output (deployed to
+                         https://heshiming.github.io/statementkit/ via
+                         .github/workflows/docs.yml)
 ```
 
 All parsing logic lives in the core crate only. A binding that
@@ -81,6 +88,9 @@ puts(out);                    /* compact JSON, numeric literals unquoted */
 free(out);
 sk_session_close(s);
 ```
+
+The same session in Rust, Python, Node, Go and Java — see the
+[language guides](https://heshiming.github.io/statementkit/languages/rust.html).
 
 ## Guarantees
 
