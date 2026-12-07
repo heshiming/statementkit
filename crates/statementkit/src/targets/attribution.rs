@@ -16,6 +16,9 @@ use crate::json::Value;
 use crate::target::{AcctStamp, RowRef, Target};
 
 const SECTION: &str = "Change in Combined NAV";
+// XML and nav-only files carry the header under the raw tag; the
+// session retitles the section for rows but fires on_section raw.
+const RAW_SECTION: &str = "Change in NAV";
 
 const BUCKETS: [(&str, &[&str]); 6] = [
     (
@@ -37,6 +40,8 @@ const BUCKETS: [(&str, &[&str]); 6] = [
 #[derive(Default)]
 struct Block {
     period: String,
+    from: Option<String>,
+    to: Option<String>,
     starting: Option<Dec>,
     ending: Option<Dec>,
     keys: Vec<(&'static str, Dec)>,
@@ -44,6 +49,8 @@ struct Block {
 
 pub struct Attribution {
     period: String,
+    file_from: Option<String>,
+    file_to: Option<String>,
     blocks: Vec<Block>,
     stamp: AcctStamp,
     records: Vec<(Option<String>, Value)>,
@@ -56,6 +63,8 @@ impl Attribution {
     pub fn new() -> Self {
         Attribution {
             period: String::new(),
+            file_from: None,
+            file_to: None,
             blocks: Vec::new(),
             stamp: AcctStamp::default(),
             records: Vec::new(),
@@ -73,6 +82,8 @@ impl Target for Attribution {
 
     fn on_file_begin(&mut self) {
         self.blocks.clear();
+        self.file_from = None;
+        self.file_to = None;
         self.stamp.begin_file();
     }
 
@@ -81,15 +92,20 @@ impl Target for Attribution {
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
-        if key == "Period" {
-            self.period = value.to_string();
+        match key {
+            "Period" => self.period = value.to_string(),
+            "Period From" => self.file_from = Some(value.trim().to_string()),
+            "Period To" => self.file_to = Some(value.trim().to_string()),
+            _ => {}
         }
     }
 
     fn on_section(&mut self, title: &str, _fields: &[String]) {
-        if title == SECTION {
+        if title == SECTION || title == RAW_SECTION {
             self.blocks.push(Block {
                 period: self.period.clone(),
+                from: self.file_from.clone(),
+                to: self.file_to.clone(),
                 ..Default::default()
             });
         }
@@ -174,7 +190,9 @@ fn bucket_of(field: &str) -> Option<&'static str> {
 }
 
 fn record_json(block: Block) -> (Value, bool, bool) {
-    let period = dates::stated_period(&block.period);
+    // Stated period text wins; XML statements name a period kind and
+    // carry the dates in the Period From/To meta.
+    let stated = dates::stated_period(&block.period);
     let mut buckets = Vec::new();
     let mut sum = Dec::ZERO;
     for (name, _) in BUCKETS {
@@ -199,14 +217,21 @@ fn record_json(block: Block) -> (Value, bool, bool) {
         (Some(s), Some(e)) => Some(e - s - sum),
         _ => None,
     };
-    let (from, to) = match &period {
-        Some((f, t, _)) => (f.clone(), t.clone()),
-        None => (None, None),
-    };
-    let grain = match &period {
-        None => "unknown",
-        Some((_, _, true)) => "range",
-        Some((_, _, false)) => "day",
+    let from = stated
+        .as_ref()
+        .and_then(|t| t.0.clone())
+        .or_else(|| block.from.clone());
+    let to = stated
+        .as_ref()
+        .and_then(|t| t.1.clone())
+        .or_else(|| block.to.clone());
+    let known = from.is_some() && to.is_some();
+    let grain = if !known {
+        "unknown"
+    } else if from != to {
+        "range"
+    } else {
+        "day"
     };
     let nonzero = residual.map(|r| r != Dec::ZERO).unwrap_or(true);
     let record = Value::Obj(vec![
@@ -235,5 +260,5 @@ fn record_json(block: Block) -> (Value, bool, bool) {
             },
         ),
     ]);
-    (record, nonzero, period.is_none())
+    (record, nonzero, !known)
 }

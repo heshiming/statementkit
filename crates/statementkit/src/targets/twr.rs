@@ -21,6 +21,8 @@ const TWR_FIELD: &str = "Time Weighted Rate of Return";
 #[derive(Default)]
 struct File {
     period: String,
+    from: Option<String>,
+    to: Option<String>,
     prior_total: Option<Dec>,
     current_total: Option<Dec>,
     stated: Option<Dec>,
@@ -72,10 +74,19 @@ impl Twr {
         } else {
             "none"
         };
-        let period = dates::stated_period(&f.period);
-        let (from, to, grain) = match &period {
-            Some((Some(a), Some(b), false)) => (a.clone(), b.clone(), "day"),
-            Some((Some(a), Some(b), true)) => (a.clone(), b.clone(), "range"),
+        // Stated period text wins; XML statements name a period kind
+        // and carry the dates in the Period From/To meta.
+        let stated = dates::stated_period(&f.period);
+        let from = stated
+            .as_ref()
+            .and_then(|t| t.0.clone())
+            .or_else(|| f.from.clone());
+        let to = stated
+            .as_ref()
+            .and_then(|t| t.1.clone())
+            .or_else(|| f.to.clone());
+        let (from, to, grain) = match (&from, &to) {
+            (Some(a), Some(b)) => (a.clone(), b.clone(), if a == b { "day" } else { "range" }),
             _ => {
                 self.bad_period += 1;
                 (String::new(), String::new(), "unknown")
@@ -152,8 +163,11 @@ impl Target for Twr {
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
-        if key == "Period" {
-            self.file.period = value.to_string();
+        match key {
+            "Period" => self.file.period = value.to_string(),
+            "Period From" => self.file.from = Some(value.trim().to_string()),
+            "Period To" => self.file.to = Some(value.trim().to_string()),
+            _ => {}
         }
     }
 

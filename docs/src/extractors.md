@@ -639,7 +639,7 @@ Example output:
 
 The NAV chain, one record per statement block from the `Change in Combined NAV` EAV: starting/ending value, each change component, all-in P&L (Ending - Starting - Deposits & Withdrawals) and the block's self-reconciliation. An absent component is reported null and counted as 0 in the identity, so it is never mistaken for a printed zero.
 
-**Statements:** Any cadence; One record per fed file, day or range grain: the vector holds a day record (Sep 8) and a month-range record fed from daily_sample.csv + monthly_sample.csv.
+**Statements:** Any cadence; one record per fed file, day or range grain: the vector holds a day record (Sep 8) and a month-range record fed from daily_sample.csv + monthly_sample.csv. Flex XML files feed the same chain: the header arrives under the raw `ChangeInNAV` tag, and when the stated period text does not parse the record falls back to the statement's `Period From`/`Period To` dates (equal endpoints are day grain, as in a daily Activity Flex).
 
 Example output:
 
@@ -898,7 +898,7 @@ Example output (day grain record, defaults):
 
 Maps the Change in Combined NAV EAV keys of each statement block into buckets (income, fees, tax, fx, flows, mtm) and reports the residual of IB's own ledger identity (Ending minus Starting minus bucketed keys), structurally 0 in well-formed blocks.
 
-**Statements:** Any cadence; One record per fed file, day or range grain: vector feeds daily_sample (grain "day") + monthly_sample (grain "range").
+**Statements:** Any cadence; one record per fed file, day or range grain: vector feeds daily_sample (grain "day") + monthly_sample (grain "range"). Flex XML files resolve the same way as nav-series (raw `ChangeInNAV` header, `Period From`/`Period To` fallback).
 
 Example output:
 

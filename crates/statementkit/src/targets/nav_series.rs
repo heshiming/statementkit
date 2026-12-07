@@ -16,6 +16,9 @@ use crate::json::Value;
 use crate::target::{AcctStamp, RowRef, Target};
 
 const SECTION: &str = "Change in Combined NAV";
+// XML and nav-only files carry the header under the raw tag; the
+// session retitles the section for rows but fires on_section raw.
+const RAW_SECTION: &str = "Change in NAV";
 const COMPONENTS: [&str; 10] = [
     "Mark-to-Market",
     "Interest",
@@ -32,6 +35,8 @@ const COMPONENTS: [&str; 10] = [
 #[derive(Default)]
 struct Block {
     period: String,
+    from: Option<String>,
+    to: Option<String>,
     starting: Option<Dec>,
     ending: Option<Dec>,
     components: [Option<Dec>; COMPONENTS.len()],
@@ -39,6 +44,8 @@ struct Block {
 
 pub struct NavSeries {
     period: String,
+    file_from: Option<String>,
+    file_to: Option<String>,
     blocks: Vec<Block>,
     stamp: AcctStamp,
     records: Vec<(Option<String>, Value)>,
@@ -51,6 +58,8 @@ impl NavSeries {
     pub fn new() -> Self {
         NavSeries {
             period: String::new(),
+            file_from: None,
+            file_to: None,
             blocks: Vec::new(),
             stamp: AcctStamp::default(),
             records: Vec::new(),
@@ -68,6 +77,8 @@ impl Target for NavSeries {
 
     fn on_file_begin(&mut self) {
         self.blocks.clear();
+        self.file_from = None;
+        self.file_to = None;
         self.stamp.begin_file();
     }
 
@@ -76,15 +87,20 @@ impl Target for NavSeries {
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
-        if key == "Period" {
-            self.period = value.to_string();
+        match key {
+            "Period" => self.period = value.to_string(),
+            "Period From" => self.file_from = Some(value.trim().to_string()),
+            "Period To" => self.file_to = Some(value.trim().to_string()),
+            _ => {}
         }
     }
 
     fn on_section(&mut self, title: &str, _fields: &[String]) {
-        if title == SECTION {
+        if title == SECTION || title == RAW_SECTION {
             self.blocks.push(Block {
                 period: self.period.clone(),
+                from: self.file_from.clone(),
+                to: self.file_to.clone(),
                 ..Default::default()
             });
         }
@@ -163,14 +179,22 @@ impl Target for NavSeries {
 }
 
 fn record_json(block: Block, bad_identity: &mut usize, bad_period: &mut usize) -> Value {
-    let period = dates::stated_period(&block.period);
-    let (from, to, is_range) = match &period {
-        Some((f, t, r)) => (f.clone(), t.clone(), *r),
-        None => {
-            *bad_period += 1;
-            (None, None, false)
-        }
-    };
+    // Stated period text wins; XML statements name a period kind and
+    // carry the dates in the Period From/To meta.
+    let stated = dates::stated_period(&block.period);
+    let from = stated
+        .as_ref()
+        .and_then(|t| t.0.clone())
+        .or_else(|| block.from.clone());
+    let to = stated
+        .as_ref()
+        .and_then(|t| t.1.clone())
+        .or_else(|| block.to.clone());
+    let known = from.is_some() && to.is_some();
+    if !known {
+        *bad_period += 1;
+    }
+    let is_range = known && from != to;
     let dw = || {
         block.components[COMPONENTS
             .iter()
@@ -223,7 +247,7 @@ fn record_json(block: Block, bad_identity: &mut usize, bad_period: &mut usize) -
         (
             "grain".to_string(),
             Value::Str(
-                if period.is_none() {
+                if !known {
                     "unknown"
                 } else if is_range {
                     "range"
