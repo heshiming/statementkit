@@ -6,12 +6,14 @@
 //! component, all-in P&L (`Ending - Starting - Deposits & Withdrawals`)
 //! and the block's self-reconciliation (`Ending - Starting` vs the sum
 //! of the other keys). An absent component is reported `null` and
-//! counted as 0 in the identity; it is not a printed zero.
+//! counted as 0 in the identity; it is not a printed zero. When the
+//! session spans accounts each record carries `account` (the unit's
+//! primary account) as its first key.
 
 use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 const SECTION: &str = "Change in Combined NAV";
 const COMPONENTS: [&str; 10] = [
@@ -38,7 +40,8 @@ struct Block {
 pub struct NavSeries {
     period: String,
     blocks: Vec<Block>,
-    records: Vec<Value>,
+    stamp: AcctStamp,
+    records: Vec<(Option<String>, Value)>,
     unparsed: usize,
     bad_identity: usize,
     bad_period: usize,
@@ -49,6 +52,7 @@ impl NavSeries {
         NavSeries {
             period: String::new(),
             blocks: Vec::new(),
+            stamp: AcctStamp::default(),
             records: Vec::new(),
             unparsed: 0,
             bad_identity: 0,
@@ -64,6 +68,11 @@ impl Target for NavSeries {
 
     fn on_file_begin(&mut self) {
         self.blocks.clear();
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
@@ -112,10 +121,10 @@ impl Target for NavSeries {
 
     fn on_file_end(&mut self) {
         for block in self.blocks.drain(..) {
-            self.records.push(record_json(
-                block,
-                &mut self.bad_identity,
-                &mut self.bad_period,
+            let acct = self.stamp.current();
+            self.records.push((
+                acct,
+                record_json(block, &mut self.bad_identity, &mut self.bad_period),
             ));
         }
     }
@@ -144,7 +153,10 @@ impl Target for NavSeries {
             )));
         }
         Value::Obj(vec![
-            ("records".to_string(), Value::Arr(self.records.clone())),
+            (
+                "records".to_string(),
+                Value::Arr(self.stamp.records(&self.records)),
+            ),
             ("notes".to_string(), Value::Arr(notes)),
         ])
     }

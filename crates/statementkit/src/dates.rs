@@ -165,7 +165,9 @@ fn endpoint(text: &str) -> Option<String> {
 /// parses.
 pub fn stated_period(text: &str) -> Option<(Option<String>, Option<String>, bool)> {
     if let Some((a, b)) = text.split_once(" - ") {
-        return Some((endpoint(a), endpoint(b), true));
+        let (a, b) = (endpoint(a), endpoint(b));
+        let equal = a.is_some() && a == b;
+        return Some((a, b, !equal));
     }
     let d = endpoint(text);
     d.as_ref()?;
@@ -199,6 +201,10 @@ mod tests {
         );
         assert_eq!(
             stated_period("May 5, 2026"),
+            Some((Some("2026-05-05".into()), Some("2026-05-05".into()), false))
+        );
+        assert_eq!(
+            stated_period("May 5, 2026 - May 5, 2026"),
             Some((Some("2026-05-05".into()), Some("2026-05-05".into()), false))
         );
         assert_eq!(stated_period("whenever"), None);

@@ -6,12 +6,14 @@
 //! flows (Deposits & Withdrawals, Position Transfers), mtm
 //! (Mark-to-Market). Residual = `Ending - Starting` minus the sum of
 //! all bucketed keys; structurally 0 in well-formed blocks. A bucket
-//! is null when none of its keys appear in the block.
+//! is null when none of its keys appear in the block. When the session
+//! spans accounts each record carries `account` (the unit's primary
+//! account) as its first key.
 
 use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 const SECTION: &str = "Change in Combined NAV";
 
@@ -43,7 +45,8 @@ struct Block {
 pub struct Attribution {
     period: String,
     blocks: Vec<Block>,
-    records: Vec<Value>,
+    stamp: AcctStamp,
+    records: Vec<(Option<String>, Value)>,
     unparsed: usize,
     nonzero_residual: usize,
     bad_period: usize,
@@ -54,6 +57,7 @@ impl Attribution {
         Attribution {
             period: String::new(),
             blocks: Vec::new(),
+            stamp: AcctStamp::default(),
             records: Vec::new(),
             unparsed: 0,
             nonzero_residual: 0,
@@ -69,6 +73,11 @@ impl Target for Attribution {
 
     fn on_file_begin(&mut self) {
         self.blocks.clear();
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
@@ -121,7 +130,7 @@ impl Target for Attribution {
             if nonzero {
                 self.nonzero_residual += 1;
             }
-            self.records.push(record);
+            self.records.push((self.stamp.current(), record));
         }
     }
 
@@ -148,7 +157,10 @@ impl Target for Attribution {
             )));
         }
         Value::Obj(vec![
-            ("records".to_string(), Value::Arr(self.records.clone())),
+            (
+                "records".to_string(),
+                Value::Arr(self.stamp.records(&self.records)),
+            ),
             ("notes".to_string(), Value::Arr(notes)),
         ])
     }

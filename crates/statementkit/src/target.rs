@@ -41,10 +41,74 @@ pub trait Target {
     fn name(&self) -> &'static str;
     fn on_file_begin(&mut self) {}
     fn on_meta(&mut self, _key: &str, _value: &str) {}
+    /// Per unit before `on_file_end`: every account the unit names and
+    /// its primary (statement) account, when known.
+    fn on_file_accounts(&mut self, _accounts: &[String], _primary: Option<&str>) {}
     fn on_section(&mut self, _title: &str, _fields: &[String]) {}
     fn on_row(&mut self, _row: &RowRef) {}
     fn on_file_end(&mut self) {}
     fn report(&self) -> Value;
+}
+
+/// Per-record account stamping for account-scoped series targets.
+/// Records pair with the account of the unit that produced them; the
+/// `account` key is prepended only when the session spans accounts
+/// (more than one distinct account id seen across all units), so
+/// single-account output stays byte-identical.
+#[derive(Default)]
+pub struct AcctStamp {
+    seen: std::collections::BTreeSet<String>,
+    file: Option<String>,
+}
+
+impl AcctStamp {
+    pub fn begin_file(&mut self) {
+        self.file = None;
+    }
+
+    pub fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.seen.extend(accounts.iter().cloned());
+        self.file = primary.map(str::to_string).or_else(|| {
+            if accounts.len() == 1 {
+                Some(accounts[0].clone())
+            } else {
+                None
+            }
+        });
+    }
+
+    /// The account to pair with records built from this file.
+    pub fn current(&self) -> Option<String> {
+        self.file.clone()
+    }
+
+    pub fn records(&self, records: &[(Option<String>, Value)]) -> Vec<Value> {
+        let spanned = self.seen.len() > 1;
+        records
+            .iter()
+            .map(|(acct, v)| {
+                if !spanned {
+                    return v.clone();
+                }
+                match v.clone() {
+                    Value::Obj(mut pairs) => {
+                        pairs.insert(
+                            0,
+                            (
+                                "account".to_string(),
+                                match acct {
+                                    Some(a) => Value::Str(a.clone()),
+                                    None => Value::Null,
+                                },
+                            ),
+                        );
+                        Value::Obj(pairs)
+                    }
+                    v => v,
+                }
+            })
+            .collect()
+    }
 }
 
 /// Caller-declared scalar knobs from a spec query (`name?k=v&k=v`).

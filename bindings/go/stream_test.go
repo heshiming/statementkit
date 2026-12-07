@@ -54,12 +54,13 @@ func runStreamVector(t *testing.T, name string) {
 	}
 }
 
-func TestStreamVector(t *testing.T)     { runStreamVector(t, "stream.json") }
+func TestStreamVector(t *testing.T)       { runStreamVector(t, "stream.json") }
 func TestStreamFilterVector(t *testing.T) { runStreamVector(t, "stream_filter.json") }
 
-func TestFlexStreamVector(t *testing.T)   { runStreamVector(t, "flex_stream.json") }
-func TestFlexFullVector(t *testing.T)     { runStreamVector(t, "flex_full.json") }
-func TestReportMetaVector(t *testing.T)   { runStreamVector(t, "report_meta.json") }
+func TestFlexStreamVector(t *testing.T)    { runStreamVector(t, "flex_stream.json") }
+func TestFlexFullVector(t *testing.T)      { runStreamVector(t, "flex_full.json") }
+func TestReportMetaVector(t *testing.T)    { runStreamVector(t, "report_meta.json") }
+func TestRecordAccountVector(t *testing.T) { runStreamVector(t, "record_account.json") }
 
 func TestUnknownTargetMessage(t *testing.T) {
 	_, err := NewSession([]string{"nope"}, nil)

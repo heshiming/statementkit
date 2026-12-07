@@ -12,6 +12,8 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 **Report meta:** every report ends with a `meta` block. `files` carries one entry per fed unit, in feed order: `index` (a session is fed bytes and never sees file names, so units are numbered and callers zip their own name list), the unit's `accounts` — the Statement account columns, row-level `Account` cells and Account Information members, normalized to bare ids — its ISO period bounds `from`/`to`, the XML `period` kind when stated, and `when_generated`. `accounts` is the union across all units.
 
+**Record account:** when a session spans accounts (its units name more than one bare id), the `nav-series`, `twr` and `attribution` records carry `account` as their first key — the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Single-account sessions omit the key entirely: the output is byte-identical.
+
 **Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
 
 **Statement cadence** names the activity-statement files each extractor is designed to read: Daily, Monthly, Annual, a combination, or any cadence (one point per fed file).

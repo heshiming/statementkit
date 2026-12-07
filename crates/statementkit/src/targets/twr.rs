@@ -7,11 +7,13 @@
 //! the whole account. Where table 2 is absent, the fallback is the
 //! NAV chain: (End - Start - Deposits & Withdrawals) / Start.
 //! Periods chain multiplicatively; the TWR column is never averaged.
+//! When the session spans accounts each record carries `account` (the
+//! unit's primary account) as its first key.
 
 use crate::dates;
 use crate::dec::Dec;
 use crate::json::{self, Value};
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 const NAV_SECTION: &str = "Change in Combined NAV";
 const TWR_FIELD: &str = "Time Weighted Rate of Return";
@@ -29,7 +31,8 @@ struct File {
 
 pub struct Twr {
     file: File,
-    records: Vec<Value>,
+    stamp: AcctStamp,
+    records: Vec<(Option<String>, Value)>,
     rates: Vec<(String, String, Option<f64>)>, // from, to, rate
     no_t2: usize,
     no_total: usize,
@@ -40,6 +43,7 @@ impl Twr {
     pub fn new() -> Self {
         Twr {
             file: File::default(),
+            stamp: AcctStamp::default(),
             records: Vec::new(),
             rates: Vec::new(),
             no_t2: 0,
@@ -80,49 +84,53 @@ impl Twr {
         if f.current_total.is_none() {
             self.no_total += 1;
         }
-        self.records.push(Value::Obj(vec![
-            ("period".to_string(), Value::Str(f.period.clone())),
-            (
-                "period_from".to_string(),
-                if from.is_empty() {
-                    Value::Null
-                } else {
-                    Value::Str(from.clone())
-                },
-            ),
-            (
-                "period_to".to_string(),
-                if to.is_empty() {
-                    Value::Null
-                } else {
-                    Value::Str(to.clone())
-                },
-            ),
-            ("grain".to_string(), Value::Str(grain.to_string())),
-            (
-                "opening_nav".to_string(),
-                match f.prior_total {
-                    Some(v) => Value::num(&v),
-                    None => Value::Null,
-                },
-            ),
-            (
-                "closing_nav".to_string(),
-                match f.current_total {
-                    Some(v) => Value::num(&v),
-                    None => Value::Null,
-                },
-            ),
-            (
-                "twr_stated".to_string(),
-                match f.stated {
-                    Some(v) => Value::num(&v),
-                    None => Value::Null,
-                },
-            ),
-            ("fallback".to_string(), json::ratio(fallback)),
-            ("source".to_string(), Value::Str(source.to_string())),
-        ]));
+        let acct = self.stamp.current();
+        self.records.push((
+            acct,
+            Value::Obj(vec![
+                ("period".to_string(), Value::Str(f.period.clone())),
+                (
+                    "period_from".to_string(),
+                    if from.is_empty() {
+                        Value::Null
+                    } else {
+                        Value::Str(from.clone())
+                    },
+                ),
+                (
+                    "period_to".to_string(),
+                    if to.is_empty() {
+                        Value::Null
+                    } else {
+                        Value::Str(to.clone())
+                    },
+                ),
+                ("grain".to_string(), Value::Str(grain.to_string())),
+                (
+                    "opening_nav".to_string(),
+                    match f.prior_total {
+                        Some(v) => Value::num(&v),
+                        None => Value::Null,
+                    },
+                ),
+                (
+                    "closing_nav".to_string(),
+                    match f.current_total {
+                        Some(v) => Value::num(&v),
+                        None => Value::Null,
+                    },
+                ),
+                (
+                    "twr_stated".to_string(),
+                    match f.stated {
+                        Some(v) => Value::num(&v),
+                        None => Value::Null,
+                    },
+                ),
+                ("fallback".to_string(), json::ratio(fallback)),
+                ("source".to_string(), Value::Str(source.to_string())),
+            ]),
+        ));
         if rate.is_some() && !from.is_empty() {
             self.rates.push((from, to, rate));
         }
@@ -136,6 +144,11 @@ impl Target for Twr {
 
     fn on_file_begin(&mut self) {
         self.file = File::default();
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
@@ -261,7 +274,10 @@ impl Target for Twr {
             )));
         }
         Value::Obj(vec![
-            ("records".to_string(), Value::Arr(self.records.clone())),
+            (
+                "records".to_string(),
+                Value::Arr(self.stamp.records(&self.records)),
+            ),
             ("chain".to_string(), chain),
             ("notes".to_string(), Value::Arr(notes)),
         ])

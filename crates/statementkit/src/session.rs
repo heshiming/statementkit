@@ -101,6 +101,7 @@ pub struct SectionSummary {
 #[derive(Default)]
 struct UnitMeta {
     accounts: BTreeSet<String>,
+    primary: Option<String>,
     from: Option<String>,
     to: Option<String>,
     period_text: Option<String>,
@@ -114,6 +115,17 @@ impl UnitMeta {
         let id = bare_id(raw);
         if !id.is_empty() {
             self.accounts.insert(id);
+        }
+    }
+
+    /// Record the unit's own (statement) account; first non-blank wins.
+    fn set_primary(&mut self, raw: &str) {
+        if self.primary.is_some() {
+            return;
+        }
+        let id = bare_id(raw);
+        if !id.is_empty() {
+            self.primary = Some(id);
         }
     }
 
@@ -515,7 +527,10 @@ impl Session {
         if let Some(sel) = self.sel.as_mut() {
             sel.base_ccy.clear();
         }
+        let accounts: Vec<String> = self.unit.accounts.iter().cloned().collect();
+        let primary = self.unit.primary.clone();
         for t in self.targets.iter_mut() {
+            t.on_file_accounts(&accounts, primary.as_deref());
             t.on_file_end();
         }
         self.files.push(std::mem::take(&mut self.file));
@@ -612,7 +627,10 @@ impl Session {
                 }
             }
             match rec[2].as_str() {
-                "Account" | "Account ID" => self.unit.account(&rec[3]),
+                "Account" | "Account ID" => {
+                    self.unit.account(&rec[3]);
+                    self.unit.set_primary(&rec[3]);
+                }
                 "Period From" => self.unit.from = Some(rec[3].trim().to_string()),
                 "Period To" => self.unit.to = Some(rec[3].trim().to_string()),
                 "Period Kind" => self.unit.kind = Some(rec[3].clone()),
@@ -688,7 +706,11 @@ impl Session {
         // accounts the Statement meta may not carry.
         if title == "Account Information" {
             match row.cell("Field") {
-                Some("Account") => unit.account(row.cell("Value").unwrap_or_default()),
+                Some("Account") => {
+                    let v = row.cell("Value").unwrap_or_default();
+                    unit.account(v);
+                    unit.set_primary(v);
+                }
                 Some("Accounts Included") => {
                     for part in row.cell("Value").unwrap_or_default().split(',') {
                         unit.account(part);
