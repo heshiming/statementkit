@@ -14,7 +14,7 @@ LLC.
 
 ## Status
 
-Version `0.4.0`: exact-decimal numerics, a streaming session over 35
+Version `0.4.1`: exact-decimal numerics, a streaming session over 35
 named statement targets with optional ticker selection, per-file format
 detection — Interactive Brokers activity-statement CSV and Flex XML
 exports feed the same session and project to the same sections — and

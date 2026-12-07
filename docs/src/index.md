@@ -8,7 +8,7 @@ All parsing and derivation logic lives in the Rust core and nowhere else.
 A binding that re-implements logic, or behaves differently from another
 binding, is a bug; every binding runs the same shared test vectors.
 
-- Version 0.4.0: streaming session over 35 named statement targets
+- Version 0.4.1: streaming session over 35 named statement targets
   with standardized output fields, optional ticker selection, and
   caller-declared knobs (`"risk-ratios?rf=0.03"`).
 - Supported inputs: **Interactive Brokers activity-statement CSV** exports
