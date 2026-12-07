@@ -11,9 +11,11 @@
 //! the reference reader does.
 
 use crate::csv::Csv;
+use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{self, RowRef, Target};
+use crate::targets::metrics::bare_id;
 use crate::tickers::{root_up, ticker_prefix};
 use crate::xml::{Out, Xml};
 use std::collections::{BTreeMap, BTreeSet};
@@ -91,6 +93,60 @@ pub struct SectionSummary {
     pub title: String,
     pub fields: Vec<String>,
     pub rows: usize,
+}
+
+/// Pull metadata collected per file unit while rows flow: the
+/// accounts the unit names and the period it covers. Reported under
+/// the report's `meta` block; never enters target math.
+#[derive(Default)]
+struct UnitMeta {
+    accounts: BTreeSet<String>,
+    from: Option<String>,
+    to: Option<String>,
+    period_text: Option<String>,
+    kind: Option<String>,
+    when_generated: Option<String>,
+}
+
+impl UnitMeta {
+    /// Normalize and record one account id; blanks are not accounts.
+    fn account(&mut self, raw: &str) {
+        let id = bare_id(raw);
+        if !id.is_empty() {
+            self.accounts.insert(id);
+        }
+    }
+
+    fn fragment(&self, index: usize, all: &mut BTreeSet<String>) -> Value {
+        all.extend(self.accounts.iter().cloned());
+        let text = self.period_text.as_deref().and_then(dates::stated_period);
+        let opt = |v: Option<String>| match v {
+            Some(v) => Value::Str(v),
+            None => Value::Null,
+        };
+        let from = self
+            .from
+            .clone()
+            .or_else(|| text.as_ref().and_then(|t| t.0.clone()));
+        let to = self
+            .to
+            .clone()
+            .or_else(|| text.as_ref().and_then(|t| t.1.clone()));
+        Value::Obj(vec![
+            ("index".to_string(), Value::Num(index.to_string())),
+            (
+                "accounts".to_string(),
+                Value::Arr(self.accounts.iter().cloned().map(Value::Str).collect()),
+            ),
+            ("from".to_string(), opt(from)),
+            ("to".to_string(), opt(to)),
+            ("period".to_string(), opt(self.kind.clone())),
+            (
+                "when_generated".to_string(),
+                opt(self.when_generated.clone()),
+            ),
+        ])
+    }
 }
 
 /// Active ticker selection: rows keyed to a selected root are
@@ -316,6 +372,8 @@ impl std::error::Error for SessionError {}
 pub struct Session {
     feeder: Feeder,
     file: FileSummary,
+    unit: UnitMeta,
+    units: Vec<UnitMeta>,
     /// Index of the active section in `file.sections`.
     cur: Option<usize>,
     files: Vec<FileSummary>,
@@ -461,6 +519,7 @@ impl Session {
             t.on_file_end();
         }
         self.files.push(std::mem::take(&mut self.file));
+        self.units.push(std::mem::take(&mut self.unit));
         for t in self.targets.iter_mut() {
             t.on_file_begin();
         }
@@ -471,8 +530,8 @@ impl Session {
         &self.files
     }
 
-    /// Session report: closed file count plus each target's fragment,
-    /// in open order.
+    /// Session report: closed file count, each target's fragment in
+    /// open order, and the pull `meta` block.
     pub fn report(&self) -> Value {
         let frags = self
             .targets
@@ -487,7 +546,27 @@ impl Session {
             out.push(("filter".to_string(), sel.fragment()));
         }
         out.push(("targets".to_string(), Value::Obj(frags)));
+        out.push(("meta".to_string(), self.meta_fragment()));
         Value::Obj(out)
+    }
+
+    /// Per unit, in feed order: accounts, ISO period bounds, period
+    /// kind, generation time; plus the union of all unit accounts.
+    fn meta_fragment(&self) -> Value {
+        let mut all = BTreeSet::new();
+        let files: Vec<Value> = self
+            .units
+            .iter()
+            .enumerate()
+            .map(|(i, u)| u.fragment(i, &mut all))
+            .collect();
+        Value::Obj(vec![
+            ("files".to_string(), Value::Arr(files)),
+            (
+                "accounts".to_string(),
+                Value::Arr(all.into_iter().map(Value::Str).collect()),
+            ),
+        ])
     }
 
     /// Report as compact JSON text.
@@ -531,6 +610,17 @@ impl Session {
                 if let Some(sel) = self.sel.as_mut() {
                     sel.base_ccy = rec[3].trim().to_string();
                 }
+            }
+            match rec[2].as_str() {
+                "Account" | "Account ID" => self.unit.account(&rec[3]),
+                "Period From" => self.unit.from = Some(rec[3].trim().to_string()),
+                "Period To" => self.unit.to = Some(rec[3].trim().to_string()),
+                "Period Kind" => self.unit.kind = Some(rec[3].clone()),
+                "When Generated" | "WhenGenerated" => {
+                    self.unit.when_generated = Some(rec[3].clone())
+                }
+                "Period" => self.unit.period_text = Some(rec[3].clone()),
+                _ => {}
             }
             match self.file.meta.iter_mut().find(|e| e.0 == rec[2]) {
                 Some(e) => e.1 = rec[3].clone(),
@@ -583,8 +673,32 @@ impl Session {
         self.file.sections[i].rows += 1;
         self.file.data_rows += 1;
         let Session {
-            file, targets, sel, ..
+            file,
+            targets,
+            sel,
+            unit,
+            ..
         } = self;
+        let row = RowRef {
+            title,
+            fields: &file.sections[i].fields,
+            cells: &rec[2..],
+        };
+        // Unit account harvest: member lists and account columns name
+        // accounts the Statement meta may not carry.
+        if title == "Account Information" {
+            match row.cell("Field") {
+                Some("Account") => unit.account(row.cell("Value").unwrap_or_default()),
+                Some("Accounts Included") => {
+                    for part in row.cell("Value").unwrap_or_default().split(',') {
+                        unit.account(part);
+                    }
+                }
+                _ => {}
+            }
+        } else if let Some(a) = row.cell("Account") {
+            unit.account(a);
+        }
         if let Some(sel) = sel.as_mut() {
             let money = row_money(title, &file.sections[i].fields, &rec[2..], &sel.base_ccy);
             let root = row_root(title, &file.sections[i].fields, &rec[2..]);
@@ -629,11 +743,6 @@ impl Session {
                 }
             }
         }
-        let row = RowRef {
-            title,
-            fields: &file.sections[i].fields,
-            cells: &rec[2..],
-        };
         for t in targets.iter_mut() {
             t.on_row(&row);
         }

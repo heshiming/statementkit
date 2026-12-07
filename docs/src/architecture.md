@@ -73,9 +73,12 @@ sk_session_open ─▶ sk_session_feed* ─▶ sk_session_end_file ─▶ (more 
   incomplete trailing line carries over to the next chunk.
 - **End file.** sk_session_end_file closes the current file; the next feed
   starts the next file.
-- **Report.** Compact JSON with unquoted numeric literals, in two
-  calls: sk_session_report_len for the byte length, then sk_session_report into a
+- **Report.** Compact JSON with unquoted numeric literals, carrying
+  the file count, one fragment per target, and the pull `meta` block
+  (per-unit accounts, period bounds and generation time): in two calls: sk_session_report_len for the byte length, then sk_session_report into a
   buffer of at least `len + 1` bytes (result is NUL-terminated). Too
+  small a capacity is `SK_INVALID` with the buffer untouched.
+ffer of at least `len + 1` bytes (result is NUL-terminated). Too
   small a capacity is `SK_INVALID` with the buffer untouched.
 - **Destroy.** sk_session_close releases the session.
 

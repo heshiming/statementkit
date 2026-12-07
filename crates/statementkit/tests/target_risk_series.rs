@@ -120,7 +120,13 @@ fn chunk_invariance_and_out_of_order_files() {
         ],
         9,
     );
-    assert_eq!(shuffled, whole, "file order must not change the report");
+    // the meta block is feed-ordered by contract: compare target cores
+    let core = |s: &str| s[..s.find(",\"meta\":").expect("meta block") + 1].to_string();
+    assert_eq!(
+        core(&shuffled),
+        core(&whole),
+        "file order must not change the report"
+    );
     for size in [1usize, 64, 4096] {
         assert_eq!(report_files(&ALL, size), whole, "chunk {size}");
     }

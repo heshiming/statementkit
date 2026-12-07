@@ -5,10 +5,12 @@ The library ships 35 pluggable extractors: *targets*. A session opens over a sel
 ```python
 from statementkit import Session
 with Session(["income", "trades"], tickers=["ABC"]) as s: ...
-# report: {"files": N, "targets": {"income": {...}, "trades": {...}}, "filter": {...}}
+# report: {"files": N, "filter": {...}, "targets": {"income": {...}, "trades": {...}}, "meta": {...}}
 ```
 
 `target_names()` lists the registry. With a ticker selection the report also carries a `filter` fragment; the money with no ticker to be selected by is visible in `ticker-map`.
+
+**Report meta:** every report ends with a `meta` block. `files` carries one entry per fed unit, in feed order: `index` (a session is fed bytes and never sees file names, so units are numbered and callers zip their own name list), the unit's `accounts` — the Statement account columns, row-level `Account` cells and Account Information members, normalized to bare ids — its ISO period bounds `from`/`to`, the XML `period` kind when stated, and `when_generated`. `accounts` is the union across all units.
 
 **Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
 

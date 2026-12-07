@@ -72,7 +72,8 @@ fn fixtures_match_vector() {
     .expect("vector missing");
     let prefix = "{\"files\":4,\"targets\":{\"flow-timing\":";
     let rest = report.strip_prefix(prefix).expect("report shape");
-    assert_eq!(&rest[..rest.len() - 2], want.trim_end());
+    let end = rest.rfind(",\"meta\":").expect("meta block") - 1;
+    assert_eq!(&rest[..end], want.trim_end());
 }
 
 #[test]

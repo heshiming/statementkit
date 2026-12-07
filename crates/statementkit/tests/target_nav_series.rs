@@ -23,7 +23,8 @@ fn fragment(report: &str) -> &str {
     let Some(rest) = report.strip_prefix(prefix) else {
         panic!("unexpected report shape: {report}")
     };
-    &rest[..rest.len() - 2]
+    let end = rest.rfind(",\"meta\":").expect("meta block") - 1;
+    &rest[..end]
 }
 
 #[test]
@@ -67,7 +68,8 @@ fn single_day_record_exact_text() {
         \"Change in Dividend Accruals\":null,\"Other FX Translations\":null,\
         \"Position Transfers\":null,\"Deposits & Withdrawals\":-5},\
         \"identity_exact\":true}],\
-        \"notes\":[\"absent component keys are null and count as 0 in the identity\"]}}}";
+        \"notes\":[\"absent component keys are null and count as 0 in the identity\"]}},\
+        \"meta\":{\"files\":[{\"index\":0,\"accounts\":[],\"from\":\"2026-05-05\",\"to\":\"2026-05-05\",\"period\":null,\"when_generated\":null}],\"accounts\":[]}}";
     assert_eq!(report, want);
 }
 

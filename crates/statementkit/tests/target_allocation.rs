@@ -82,8 +82,10 @@ fn latest_snapshot_per_account_is_ranked() {
     let i_latest = report
         .find("\"latest_by_account\"")
         .expect("latest section");
-    assert!(report[i_latest..].contains("2026-09-09"), "{report}");
-    assert!(!report[i_latest..].contains("2026-09-08"), "{report}");
+    // the report's meta block echoes the period bounds: rank inside targets
+    let i_meta = report.find(",\"meta\":").expect("meta block");
+    assert!(report[i_latest..i_meta].contains("2026-09-09"), "{report}");
+    assert!(!report[i_latest..i_meta].contains("2026-09-08"), "{report}");
     assert!(i_0908 < i_latest);
     // top class Cash for both accounts
     assert!(
@@ -118,7 +120,8 @@ fn fixtures_match_vector() {
     .expect("vector missing");
     let prefix = "{\"files\":3,\"targets\":{\"allocation\":";
     let rest = report.strip_prefix(prefix).expect("report shape");
-    assert_eq!(&rest[..rest.len() - 2], want.trim_end());
+    let end = rest.rfind(",\"meta\":").expect("meta block") - 1;
+    assert_eq!(&rest[..end], want.trim_end());
 }
 
 #[test]

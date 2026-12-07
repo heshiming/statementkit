@@ -85,7 +85,8 @@ fn duplicates_across_overlapping_files_drop_to_one_leg() {
     let once = report_csvs(&[&one], 13);
     let frag = |s: &str| {
         let a = s.find("\"targets\":").expect("targets");
-        s[a..].to_string()
+        let b = s.find(",\"meta\":").expect("meta block");
+        s[a..b + 1].to_string()
     };
     assert_eq!(
         frag(&twice)
@@ -120,7 +121,8 @@ fn fixtures_match_vector() {
     .expect("vector missing");
     let prefix = "{\"files\":1,\"targets\":{\"trades\":";
     let rest = report.strip_prefix(prefix).expect("report shape");
-    assert_eq!(&rest[..rest.len() - 2], want.trim_end());
+    let end = rest.rfind(",\"meta\":").expect("meta block") - 1;
+    assert_eq!(&rest[..end], want.trim_end());
 }
 
 #[test]

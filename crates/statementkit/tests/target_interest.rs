@@ -125,7 +125,8 @@ fn fixtures_match_vector() {
     .expect("vector missing");
     let prefix = "{\"files\":2,\"targets\":{\"interest\":";
     let rest = report.strip_prefix(prefix).expect("report shape");
-    assert_eq!(&rest[..rest.len() - 2], want.trim_end());
+    let end = rest.rfind(",\"meta\":").expect("meta block") - 1;
+    assert_eq!(&rest[..end], want.trim_end());
 }
 
 #[test]
@@ -153,7 +154,13 @@ fn chunk_and_feed_order_invariance() {
         }
         s.report_text()
     };
-    assert_eq!(swapped, whole, "file order must not change the report");
+    // the meta block is feed-ordered by contract: compare target cores
+    let core = |s: &str| s[..s.find(",\"meta\":").expect("meta block") + 1].to_string();
+    assert_eq!(
+        core(&swapped),
+        core(&whole),
+        "file order must not change the report"
+    );
     for size in [1usize, 64, 4096] {
         assert_eq!(report_files(&BOTH, size), whole, "chunk {size}");
     }

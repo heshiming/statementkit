@@ -12,8 +12,9 @@ tests/fixtures/    synthetic mock statement CSVs and Flex XML (per target shape)
 ```
 
 `tests/vectors/` holds `dec.tsv` for the decimal parser, `stream.json`
-and `stream_filter.json` for the session lifecycle, `flex_stream.json`
-for **Flex XML** ingest, and per-topic JSON vectors (`income.json`,
+and `stream_filter.json` for the session lifecycle, `report_meta.json`
+for the pull `meta` block, `flex_stream.json` for **Flex XML** ingest,
+and per-topic JSON vectors (`income.json`,
 `risk_series.json`, `twr.json`, `wash_sales.json`, …) for every
 derivation. Fixtures are named by shape, not by any real account.
 
