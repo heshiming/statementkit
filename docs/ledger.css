@@ -14,10 +14,10 @@ html.light {
   --bg:#ffffff; --fg:#3f3f46;
   --sk-ink:#101012; --sk-muted:#6b7280; --sk-faint:#6b7280;
   --sk-hair:#e8e8e5; --sk-tint:#f6f6f4; --sk-hover:rgba(16,16,18,.05);
-  --sidebar-bg:#ffffff; --sidebar-fg:#52525b; --sidebar-active:#1d4ed8;
+  --sidebar-bg:#ffffff; --sidebar-fg:#52525b; --sidebar-active:#1574c1;
   --sidebar-non-existant:#a1a1aa; --sidebar-spacer:#ececeb;
   --icons:#6b7280; --icons-hover:#101012;
-  --links:#1d4ed8; --inline-code-color:#1d4ed8;
+  --links:#1574c1; --inline-code-color:#1574c1;
   --quote-bg:#f6f6f4; --quote-border:#e4e4e1;
   --table-border-color:#e8e8e5; --table-header-bg:#f6f6f4; --table-alternate-bg:transparent;
   --searchbar-bg:#fafafa; --searchbar-border-color:#e0e0dd; --searchbar-fg:#101012;
@@ -30,10 +30,10 @@ html.coal {
   --bg:#101214; --fg:#b4b7bd;
   --sk-ink:#e8eaed; --sk-muted:#9aa0a8; --sk-faint:#8b8f96;
   --sk-hair:#2a2c30; --sk-tint:#15171a; --sk-hover:rgba(232,234,237,.06);
-  --sidebar-bg:#0b0c0e; --sidebar-fg:#9ba1a9; --sidebar-active:#7aa2ff;
+  --sidebar-bg:#0b0c0e; --sidebar-fg:#9ba1a9; --sidebar-active:#67afe9;
   --sidebar-non-existant:#5b5f66; --sidebar-spacer:#1e2024;
   --icons:#8b8f96; --icons-hover:#e8eaed;
-  --links:#7aa2ff; --inline-code-color:#7aa2ff;
+  --links:#67afe9; --inline-code-color:#67afe9;
   --quote-bg:#15171a; --quote-border:#2a2c30;
   --table-border-color:#2a2c30; --table-header-bg:#15171a; --table-alternate-bg:transparent;
   --searchbar-bg:#15171a; --searchbar-border-color:#2a2c30; --searchbar-fg:#e8eaed;
@@ -71,15 +71,13 @@ html.coal ::-webkit-scrollbar-thumb:hover { background:#3a3d42; }
 .sk-mark {
   display:inline-flex; align-items:center;
   line-height:var(--menu-bar-height); margin:0 6px 0 2px;
+  font-family:"Hanken Grotesk","Schibsted Grotesk",sans-serif;
   font-weight:700; font-size:16.5px; letter-spacing:-.01em;
   color:var(--sk-ink); border-bottom:0; text-decoration:none;
 }
 .sk-mark::before {
-  content:"sk"; width:21px; height:21px; margin-right:9px; flex:none;
-  display:grid; place-items:center; align-content:center; background:var(--links);
-  border-radius:5px; color:#fff; line-height:1;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-weight:600; font-size:10.5px;
+  content:""; width:21px; height:21px; margin-right:9px; flex:none;
+  background:url("mark.svg") center/21px 21px no-repeat;
 }
 #mdbook-menu-bar .right-buttons a:has(#print-button),
 #mdbook-menu-bar .right-buttons a[title="Git repository"] { display:none; }
@@ -203,7 +201,7 @@ html.light .hljs-literal { color:#574b7a; }
 html.light .hljs-string, html.light .hljs-symbol, html.light .hljs-bullet { color:#3f6b47; }
 html.light .hljs-number, html.light .hljs-regexp { color:#8a5636; }
 html.light .hljs-title, html.light .hljs-title.function_,
-html.light .hljs-section { color:#1d4ed8; }
+html.light .hljs-section { color:#1574c1; }
 html.light .hljs-type, html.light .hljs-title.class_,
 html.light .hljs-built_in, html.light .hljs-attr, html.light .hljs-params { color:#0f6a8f; }
 html.light .hljs-meta, html.light .hljs-link { color:#6b7280; }

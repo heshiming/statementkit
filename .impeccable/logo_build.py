@@ -1,5 +1,5 @@
 """Build statementkit logo + badge SVGs from the docs' self-hosted fonts."""
-import base64, re, os
+import base64, re, os, shutil
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -134,6 +134,11 @@ def badge(label, value, href=None, fname=None):
 
 open(f"{OUT}/mark.svg", "w").write(mark_svg(64))
 open(f"{OUT}/mark-16.svg", "w").write(mark_svg(16, letter="s", f_ratio=0.72))
+
+# Docs chrome consumes the same tiles; mdBook copies src/ into the book root.
+DOCS = "/home/heshiming/assayer/statementkit/docs/src"
+for f in ("mark.svg", "mark-16.svg"):
+    shutil.copyfile(f"{OUT}/{f}", f"{DOCS}/{f}")
 logo()
 badge("license", "Apache-2.0", "LICENSE", "badge-license.svg")
 badge("docs", "website", "https://heshiming.github.io/statementkit/", "badge-docs.svg")

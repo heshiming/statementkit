@@ -6,21 +6,31 @@
     rust: 1, c: 1, java: 1
   };
 
+  // Book-root prefix for this page. mdBook pre-computes the right number of
+  // ../ on its own stylesheet links, so read it there instead of counting
+  // URL slashes (wrong under the GitHub Pages /statementkit/ prefix).
+  function rootPrefix() {
+    var links = document.querySelectorAll("link[href]");
+    for (var i = 0; i < links.length; i++) {
+      var m = links[i].getAttribute("href").match(/^(\.\.\/)+/);
+      if (m) return m[0];
+    }
+    return "";
+  }
+
   function wordmark() {
     var bar = document.querySelector(".menu-bar");
     if (!bar || bar.querySelector(".sk-mark")) return;
-    var depth = (location.pathname.match(/\//g) || []).length - 1;
-    var root = "../".repeat(Math.max(depth, 0));
     var a = document.createElement("a");
     a.className = "sk-mark";
-    a.href = root + "index.html";
+    a.href = rootPrefix() + "index.html";
     a.textContent = "statementkit";
     var lb = bar.querySelector(".left-buttons") || bar;
     lb.insertBefore(a, lb.firstChild);
 
     var nav = document.createElement("span");
     nav.className = "sk-nav";
-    [["Docs", root + "index.html", 1]].forEach(function (l) {
+    [["Docs", rootPrefix() + "index.html", 1]].forEach(function (l) {
       var x = document.createElement("a");
       x.href = l[1];
       x.textContent = l[0];
@@ -177,7 +187,23 @@
     }
   }
 
-  function start() { wordmark(); tabs(); tocIcons(); themes(); }
+  // Favicon: the brand tile. mdBook's book.js swaps its own icon in after
+  // DOM ready, so hold ours with a head observer instead of racing it.
+  function favicon() {
+    var href = rootPrefix() + "mark-16.svg";
+    var link = document.querySelector('link[rel~="icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    if (link.getAttribute("href") !== href) {
+      link.type = "image/svg+xml";
+      link.href = href;
+    }
+  }
+
+  function start() { wordmark(); favicon(); tabs(); tocIcons(); themes(); }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);
   } else start();
@@ -186,5 +212,10 @@
   var sb = document.getElementById("mdbook-sidebar");
   if (sb && window.MutationObserver) {
     new MutationObserver(tocIcons).observe(sb, {childList: true, subtree: true});
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function () { favicon(); })
+      .observe(document.head, {childList: true, subtree: true,
+                               attributeFilter: ["href", "rel"]});
   }
 })();

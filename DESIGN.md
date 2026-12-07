@@ -19,9 +19,12 @@ tokens + structure), `docs/fonts.css` (embedded fonts), `docs/canon-chrome.js`
 |---|---|---|
 | everything UI + prose | Schibsted Grotesk (variable 400–700, self-hosted OFL) | body 15.5px/1.72, H1 2.35em/600, H2 1.62em/600 with 1px rule above, H3 1.17em/600 |
 | code + identifiers | JetBrains Mono (variable 400–700, self-hosted OFL) | 0.9em in blocks; inline `.88em`, no chip, accent-colored |
+| brand wordmark only | Hanken Grotesk 700 (static, self-hosted OFL; not for UI/prose) | menu-bar wordmark 16.5px, -.01em |
 | chrome labels, tabs, nav | Schibsted Grotesk | 13.5–14.5px, weight 500; active = ink + accent underline, never heavier-only |
 
-Wordmark: 700, 14.5px, -.01em tracking, ink.
+Wordmark: Hanken Grotesk 700, 16.5px, -.01em tracking, ink. Brand tile is
+the real `mark.svg` (azure #1574c1, white sk — same file as the README
+logo family), not a CSS-drawn tile.
 
 ## Color (light / coal)
 
@@ -34,19 +37,19 @@ Wordmark: 700, 14.5px, -.01em tracking, ink.
 | muted / inactive tabs | #6b7280 | #9aa0a8 |
 | hairline | #e8e8e5 | #2a2c30 |
 | panel tint (code, kbd, quote) | #f6f6f4 | #15171a |
-| accent (links, active) | #1d4ed8 | #7aa2ff |
+| accent (links, active) | #1574c1 | #67afe9 |
 
 Light code-pane tokens: keyword #574b7a, string #3f6b47, number #8a5636,
-title/section #1d4ed8, type/built_in #0f6a8f, comment #8f8f8c. Coal reuses
+title/section #1574c1, type/built_in #0f6a8f, comment #8f8f8c. Coal reuses
 mdBook's tomorrow-night palette on the #15171a pane.
 
 ## Components
 
 - **Menu bar** (`#mdbook-menu-bar` — id-specificity required): 57px
   (`--menu-bar-height` overridden), white, 1px bottom hairline, 22px inline
-  padding. Left→right: blue 21px `sk` tile + 16.5px/700 wordmark (tile text
-  needs `line-height:1` — the bar's 57px line-height overflows the tile
-  otherwise), nav pills Docs (active = tint pill, ink 600) + GitHub
+  padding. Left→right: `mark.svg` 21px brand tile (theme-independent;
+  copied to `docs/src/` by `.impeccable/logo_build.py`) + 16.5px/700
+  Hanken wordmark, nav pills Docs (active = tint pill, ink 600) + GitHub
   (external), 240px search pill (magnifier mask + `kbd /`, opens native
   search via `#mdbook-search-toggle`; the native `/` keybinding is
   mdBook's own — re-binding it double-toggles). Printer and octocat

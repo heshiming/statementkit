@@ -51,7 +51,12 @@ names live in the docs' C guide). Disclaimer stays on-surface (footer).
 
 ## Open items
 
-- Docs chrome still renders its `sk` tile via CSS pseudo-element
-  (ledger.css); it can adopt assets/mark.svg in a later docs change.
-- Docs accent is still #1d4ed8 (light) / #7aa2ff (coal); if the greener
-  #1574c1 stays, sync ledger.css so the site and logo share one blue.
+None. Docs integration landed: menu-bar tile is `mark.svg` (ledger.css
+background-image), wordmark is Hanken 700 (face appended to docs/fonts.css),
+accent is #1574c1 light / #67afe9 coal (7.94:1 on coal ground), favicon is
+mark-16.svg swapped at runtime (canon-chrome.js holds it against mdBook's
+book.js reset with a head observer). logo_build.py copies both marks into
+docs/src/. Also fixed: wordmark/Docs-link depth came from counting URL
+slashes, which mis-resolved one level too high under the Pages
+/statementkit/ prefix (live prod bug); rootPrefix() now reads mdBook's own
+pre-computed ../ off a stylesheet link.
