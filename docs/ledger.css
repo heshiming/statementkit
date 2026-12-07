@@ -111,6 +111,30 @@ html.coal .sk-nav a.on { background:#1b1d20; }
 html.coal .sk-srch kbd { border-color:#2a2c30; }
 @media (min-width: 1200px) { #mdbook-search-toggle { display:none; } }
 @media (max-width: 1199px) { .sk-srch { display:none; } }
+
+/* ---------- topbar layout ---------- */
+/* bar fixed across the viewport; sidebar and content split below it.
+   html-prefixed selectors outrank book.js's html.sidebar-visible sticky
+   rule. On phones the sidebar overlays instead of pushing: a transform
+   on page-wrapper would become the bar's containing block and drag it
+   off-screen. */
+html #mdbook-menu-bar.menu-bar {
+  position:fixed; top:0; left:0; right:0; margin:0; box-sizing:border-box;
+}
+.sidebar { top:var(--menu-bar-height); }
+/* menu bar leaves the flow; keep the hover placeholder's height as the
+   content offset instead of mdBook cancelling it with a negative margin */
+.page { margin-block-start:0; }
+@media only screen and (max-width: 619px) {
+  #mdbook-sidebar-toggle-anchor:checked ~ .page-wrapper {
+    transform:none; margin-inline-start:0;
+  }
+  .sidebar {
+    z-index:100;
+    box-shadow:12px 0 24px rgba(0,0,0,.14);
+  }
+  html.coal .sidebar { box-shadow:12px 0 24px rgba(0,0,0,.5); }
+}
 #mdbook-sidebar-resize-handle .sidebar-resize-indicator { opacity:0; }
 #mdbook-sidebar-resize-handle:hover .sidebar-resize-indicator { opacity:1; }
 

@@ -45,9 +45,9 @@ mdBook's tomorrow-night palette on the #15171a pane.
 
 ## Components
 
-- **Menu bar** (`#mdbook-menu-bar` — id-specificity required): 57px
-  (`--menu-bar-height` overridden), white, 1px bottom hairline, 22px inline
-  padding. Left→right: `mark.svg` 21px brand tile (theme-independent;
+- **Menu bar** (`#mdbook-menu-bar` — id-specificity required): fixed to the
+  viewport top, full width, 57px (`--menu-bar-height` overridden), white,
+  1px bottom hairline, 22px inline padding. Left→right: `mark.svg` 21px brand tile (theme-independent;
   copied to `docs/src/` by `.impeccable/logo_build.py`) + 16.5px/700
   Hanken wordmark, nav pills Docs (active = tint pill, ink 600) + GitHub
   (external), 240px search pill (magnifier mask + `kbd /`, opens native
@@ -56,7 +56,10 @@ mdBook's tomorrow-night palette on the #15171a pane.
   buttons hidden (octocat duplicates the GitHub pill); hamburger + theme
   toggle kept. Below 1200px the search pill yields to the native
   magnifier icon.
-- **Sidebar**: default width 224px (`--sidebar-target-width` override;
+- **Sidebar**: starts below the menu bar (`top: --menu-bar-height`), so the
+  bar spans full width and nav/content split under it; below 620px it
+  overlays the full-width content (shadow, z 100) instead of pushing.
+  Default width 224px (`--sidebar-target-width` override;
   drag-resizable, and a dragged width persists in localStorage and wins
   over the default). White (light theme), 1px right hairline; chapter links
   13.5px/500, hover ink; active = ink 600 + 2px accent left bar (not blue
