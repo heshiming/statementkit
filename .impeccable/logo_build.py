@@ -142,4 +142,4 @@ for f in ("mark.svg", "mark-16.svg"):
 logo()
 badge("license", "Apache-2.0", "LICENSE", "badge-license.svg")
 badge("docs", "website", "https://heshiming.github.io/statementkit/", "badge-docs.svg")
-badge("release", "0.4.1", "https://github.com/heshiming/statementkit/releases", "badge-release.svg")
+badge("release", "0.5.0", "https://github.com/heshiming/statementkit/releases", "badge-release.svg")
