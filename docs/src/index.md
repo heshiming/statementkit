@@ -8,13 +8,15 @@ All parsing and derivation logic lives in the Rust core and nowhere else.
 A binding that re-implements logic, or behaves differently from another
 binding, is a bug; every binding runs the same shared test vectors.
 
-- Version 0.4.1: streaming session over 35 named statement targets
-  with standardized output fields, optional ticker selection, and
-  caller-declared knobs (`"risk-ratios?rf=0.03"`).
-- Supported inputs: **Interactive Brokers activity-statement CSV** exports
-  and **Flex XML** exports. The parsing entry point is the same for both (one streaming
-  session, one `feed`), and each file's format is
-  detected from its first bytes.
+- Version 0.4.1: streaming session over 47 named targets spanning
+  statements and portfolio-analysis exports, with standardized output
+  fields, optional ticker selection, and caller-declared knobs
+  (`"risk-ratios?rf=0.03"`).
+- Supported inputs: **Interactive Brokers activity-statement CSV** exports,
+  **Flex XML** exports, and **portfolio-analysis export CSVs**
+  (performance and risk reports). The parsing entry point is the same for
+  all three (one streaming session, one `feed`), and each file's format is
+  detected from its first bytes (`meta.files[*].format`).
 - Published: crates.io (Rust), PyPI (Python), npm (Node, raw WASM),
   Maven Central (Java, natives embedded in the jar), and a
   remotely-fetchable Go module (cgo; `go get
@@ -41,7 +43,8 @@ tests/fixtures/          synthetic mock statement CSVs and Flex XML
 - [Quick start](quickstart.md) installs the library in every language
   and points at your first session.
 - Start with [Architecture](architecture.md) to see where logic lives.
-- [Extractors](extractors.md) covers the 35 pluggable targets: what each
-  one is for, which statement cadence it reads, and an example output.
+- [Extractors](extractors.md) covers the 47 pluggable targets: what each
+  one is for, which report and sections it reads, the fields it makes
+  available, and an example output.
 - [API references](references.md) links the per-ecosystem reference
   docs; this site covers concepts and guides, not signatures.

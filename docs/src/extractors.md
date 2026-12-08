@@ -82,6 +82,81 @@ Three analysis sections carry content identical to activity-statement sections a
 
 Everything else keeps its raw title for the analysis-only targets (`perf-summary`, `holdings`, `return-series`, …). The contamination contract: feeding a portfolio file leaves every other target's fragment in its empty shape — event and NAV-series readers see no rows they can read — while the three projected sections above flow normally.
 
+## Fields by report
+
+What each input report yields, in one place: the extractors below list the
+fragment keys each one emits, so a consumer can pick fields before reading
+target prose. Every fragment also carries a `notes` array unless the row
+shows its keys inline beside `records` (where the note keys are listed
+as `frag:`). `notes` never changes the value keys. The lists are pinned
+from the shipped vectors in `tests/vectors/` — exactly what the
+library prints today, nothing more.
+
+### Portfolio-analysis export CSV (`ibkr-portfolio-csv`)
+
+One export covers a whole analysis window. These extractors read the
+named sections; `xirr`, `interest` and `dividends` also read ordinary
+activity statements (the section projections above).
+
+| extractor | source section(s) | available fields (fragment keys) |
+|---|---|---|
+| `perf-summary` | Key Statistics | `period_from, period_to, opening_nav, closing_nav, return_cumulative_pct, return_1m_pct, return_3m_pct, best_return_pct, worst_return_pct, return_1m_period, return_3m_period, best_return_period, worst_return_period, components.Mark-to-Market, components.Deposits & Withdrawals, components.Dividends, components.Interest, components.Commissions, components.Other, components.Change in NAV, identity_exact, frag: measure, frequency, notes` |
+| `account-rollup` | Breakdown of Accounts; Introduction | `account, opening_nav, closing_nav, return_pct, deposits, withdrawals, dividends, interest, fees, flows_net, frag: entity, notes` |
+| `return-series` | Time Period Benchmark Comparison | `period_from, period_to, return_pct, benchmarks, frag: frequency, notes` |
+| `growth-series` | Cumulative Benchmark Comparison | `period_from, period_to, vami, benchmarks, frag: frequency, notes` |
+| `risk-measures` | Risk Measures Benchmark Comparison | `measure, vami_end, benchmarks, frag: notes` |
+| `allocation-series` | Allocation/Performance by Asset Class + Financial Instrument | `period_from, period_to, class, nav, weights_pct.Equities, weights_pct.Fixed Income, weights_pct.Cash, returns_pct.Equities, returns_pct.Fixed Income, returns_pct.Cash, frag: frequency, notes` |
+| `window-performance` | Allocation and Performance by Region / Sector | `dimension, name, window, pnl, return_pct, frag: notes` |
+| `holdings` | Open Position Summary | `as_of, symbol, description, instrument, sector, currency, quantity, close_price, market_value, cost_basis, unrealized_pnl, fx_rate_to_base, frag: notes` |
+| `concentration` | Concentration | `dimension, name, as_of, long_amount, long_pct, short_amount, short_pct, gross_amount, gross_pct, net_amount, net_pct, frag: notes` |
+| `perf-attribution` | Performance Attribution vs. <label> | `benchmark, contributions[]{benchmark,sector,account_contribution_pct,benchmark_contribution_pct,difference_pct}, effects[]{benchmark,sector,allocation_effect_pct,selection_effect_pct,total_effect_pct}, notes` |
+| `contribution` | Performance by Symbol; by Long Short | `symbol, description, instrument, sector, avg_weight_pct, return_pct, contribution_pct, unrealized_pnl, realized_pnl, still_open, frag: notes` |
+| `trade-summary` | Trade Summary | `instrument, currency, symbol, description, sector, bought.quantity, bought.avg_price, bought.proceeds, bought.proceeds_base, sold.quantity, sold.avg_price, sold.proceeds, sold.proceeds_base, frag: notes` |
+| `xirr` | Deposits And Withdrawals + NAV (projected) | `period, period_from, period_to, opening_nav, closing_nav, flows_net, flow_source, flows, pnl, xirr_period, xirr_annualized, twr_approx, return_on_opening_capital, return_on_average_capital, frag: notes` |
+| `interest` | Interest Details (projected) | `rows, rate_dates, buckets[]{bucket,currency_group,rows,received_usd,paid_usd}, received_usd, paid_usd, net, nav_interest_component, residual, accrual_summary, notes` |
+| `dividends` | Dividends (projected) | `calendar_view, net_by_pay_month[]{month,net}, trailing_12m, forward_same_quarter_prior_year, symbols[]{symbol,net,quoted_gross_rates}, postings, withholding_tax, notes` |
+
+### Activity-statement CSV and Flex XML (`ibkr-stmt-csv`, `ibkr-flex-xml`)
+
+Activity statements carry one period per file; every extractor below
+reads the named statement sections from either encoding — a CSV export
+and its Flex XML twin produce field-identical fragments.
+
+| extractor | statement section(s) read | available fields (fragment keys) |
+|---|---|---|
+| `allocation` | Open Positions | `snapshots[]{account,period_end,nav,classes,currency_shares}, latest_by_account[]{account,period_end,nav,top_classes}, notes` |
+| `attribution` | Cash Report, Change in NAV | `period, period_from, period_to, frequency, buckets.income, buckets.fees, buckets.tax, buckets.fx, buckets.flows, buckets.mtm, residual, frag: notes` |
+| `basis-recon` | Trades, Open Positions | `compared, symbols[]{symbol,statement_cost_price,in_window_avg_fill,rel_diff_vs_statement}, notes` |
+| `borrow-fees` | Cash Report, Interest | `blocks, block_control, posting_control_files, total, symbols[]{symbol,days,peak_shares,fee,fee_per_share_day,fee_pct_of_value_day}, notes` |
+| `capital-base` | Trades, Open Positions | `legs[]{account,ratios,bases}, vol_target, notes` |
+| `cash-coverage` | Open Positions, Change in NAV | `periods[]{period_end,cash_total,nav,coverage,forex_balances_usd}, notes` |
+| `economics` | Change in NAV, Cash Report | `account, year, months, avg_nav, nav_min, nav_max, turnover_pct, cost_ratio, income_yield, tax_efficiency, effective_borrow_rate, win_rate, payoff_ratio, expectancy, non_usd_rows` |
+| `family-detected` | all section titles | `detections[]{account,combined_marker,legs,master_name,account_type,nav_twin,account_column_sections,member_rows,combine_reason}, corpus, notes` |
+| `family-stated` | all section titles | `families[]{account,marker,account_type,capabilities,members,files,nav_files,combined_nav_files,twr_rate_rows,tagged_rows,tagged_by_account,member_named_rows}, sections_scanned, margin_like_sections, notes` |
+| `financing-legs` | Open Positions, Interest | `legs[]{account,buckets,non_usd_rows}, members_without_interest, notes` |
+| `flow-timing` | Cash Report, Change in NAV | `window, twr, mwr_xirr_annualized, behavior_gap_annualized, flow_periods, events[]{period_from,period_to,flow_usd,flow_over_nav,prior_drift,next_drift,class}, dated_flows[]{date,amount_usd}, notes` |
+| `fx-exposure` | Open Positions, FX Translation | `snapshots, months[]{month,days,net_over_nav_avg,gross_over_nav_avg,gross_over_nav_max,top_currencies}, other_fx_translations, notes` |
+| `idle-cash` | Cash Report | `sweep_posted_rate, latest_segments, months[]{month,credit_interest,avg_cash,annualized_yield,cash_basis}, accrual_view[]{month,accrued,annualized_yield,days}, notes` |
+| `income` | Dividends, Interest, Tax, Fees & Commissions, Trades, Cash Report, Change in NAV | `account_years[]{account,year,dividends,credit_interest,debit_interest,borrow_fees,stock_loan,insured_deposit,borrow_fee_rows,withholding_tax,commissions}, accruals, notes` |
+| `leverage` | Open Positions, Change in NAV | `snapshots[]{period_end,nav,position_rows,position_sum,position_abs,cash_total,cash_in_numerator,gross_over_nav,net_over_nav,check_pos_plus_cash_minus_nav}, notes` |
+| `nav-series` | Change in NAV | `period, period_from, period_to, frequency, opening_nav, closing_nav, period_pnl, components.Mark-to-Market, components.Interest, components.Dividends, components.Commissions, components.Withholding Tax, components.Change in Interest Accruals, components.Change in Dividend Accruals, components.Other FX Translations, components.Position Transfers, components.Deposits & Withdrawals, identity_exact, frag: notes` |
+| `quality` | Trades, Open Positions, Cash Report | `checks[]{check,passed,failed}, shares, borrow_detail_rows_by_file[]{file_seq,rows}, notes` |
+| `realized-stlt` | Trades | `account_years[]{account,year,st_profit,st_loss,lt_profit,lt_loss,realized_total,unreal_st_profit,unreal_st_loss,unreal_lt_profit,unreal_lt_loss,symbol_rows}, notes` |
+| `risk-ratios` | Change in NAV | `burke, calmar, excess_return_annualized, excess_return_cum, frequency, from, k_ratio, notes, omega, points, return_annualized, sharpe_annualized, sharpe_std_error, sortino_annualized, sterling, time_under_water, to, ulcer_index, ulcer_performance_ratio, volatility_annualized` |
+| `risk-series` | Change in NAV | `volatility_annualized` |
+| `roll-yield` | Trades (futures) | `rolls[]{flat_date,closing_fill,next_contract,close_price,open_price,quantity,multiplier,roll_cost,gap_ratio,gap_annualized,cost_over_nav}, unmatched_closes, total_roll_cost, notes` |
+| `stock-loan` | Stock Loan Interest, Open Positions | `present, symbols[]{symbol,currency,interest_paid_to_customer,fee_earned,total_lending_income,annualized_yield_on_collateral}, loan_windows[]{symbol,start,value_date,collateral,fee_rate_pct,interest,fee}, control[]{currency,detail_cash_total,interest_postings_total,residual}, notes` |
+| `subaccount-ledger` | Change in NAV, Cash Report (per account) | `legs[]{account,series,metrics,excluded_rows}, notes` |
+| `subset-calendar` | Change in NAV (selected tickers) | `calendar, marks, non_usd_rows` |
+| `subset-ledger` | Change in NAV, Trades (selected tickers) | `roots[]{root,realized,commissions,dividends,borrow_fee,total,metrics}, subset_periods[]{period_from,period_to,total}, metrics, capital_bases[]{kind,k,return_annualized,volatility_annualized,cum_ratio}, grand_total, non_usd_rows, unattributed_rows, notes` |
+| `symbol-pnl` | Trades, Open Positions, Change in NAV | `snapshots, symbols[]{symbol,realized,delta_unrealized,dividends,borrow_fee,all_in}, total, notes` |
+| `tail-risk` | Change in NAV | `frequency, points, from, to, skew, excess_kurtosis, tail_ratio, levels[]{alpha,var_hist_ratio,cvar_hist_ratio,var_norm_ratio,var_cf_ratio,var_amount,cvar_amount}` |
+| `ticker-map` | all ticker-bearing sections | `sections, vocabulary_symbols, notes` |
+| `trades` | Trades | `blocks, fills, transfers, marker_close_rows, closes_matched, closes_censored, hold_seconds, hours[]{class,hour,fills}, realized_pnl, notes` |
+| `twr` | Change in NAV, Cash Report | `period, period_from, period_to, frequency, opening_nav, closing_nav, twr_stated, fallback, source, frag: chain, notes` |
+| `wash-sales` | Wash Sales, Trades | `symbols_flagged, loss_symbols, symbols[]{symbol,loss,flagged,share}, totals, notes` |
+| `weights` | Open Positions | `snapshots[]{date,nav,classes,symbols,plain_rows,option_units,futures_overlay,closure,notes}, dated_snapshots, notes` |
+
 ## Quick index
 
 | Target | Statements |

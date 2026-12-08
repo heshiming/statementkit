@@ -3,8 +3,9 @@
 **statementkit** parses brokerage statement content into actionable
 knowledge and numbers. It is a library for upper applications: you feed
 it statement bytes, it returns a structured report. Supported inputs are
-**Interactive Brokers activity-statement CSV** and **Flex XML**;
-the parsing entry point is the same for either: the session detects
+**Interactive Brokers activity-statement CSV**, **Flex XML**, and
+**portfolio-analysis export CSV** (performance and risk reports);
+the parsing entry point is the same for any of them: the session detects
 each file's format from its first bytes. No network I/O, no
 credentials, no telemetry; checkable in a network namespace. Every
 fixture and example is synthetic; the library has never seen a real
@@ -19,9 +20,30 @@ is a bug (see [Test vectors](vectors.md)). Usage is uniform too: open a
 streaming session over a selection of named extractors (targets), feed
 it files, take one compact JSON report carrying one fragment per
 selected target plus a `meta` block describing what was fed — per unit
-its format (`ibkr-stmt-csv` or `ibkr-flex-xml`), accounts and period,
+its format (`ibkr-stmt-csv`, `ibkr-flex-xml`, or `ibkr-portfolio-csv`),
+accounts and period,
 and per file its byte and row counters. See [Architecture](architecture.md) and
 [Extractors](extractors.md).
+
+A first session in ten seconds (Python; every language has the same
+shape):
+
+```python
+from statementkit import Session
+
+with Session(["income", "trades"]) as s:        # statement CSV or Flex XML
+    s.feed(open("statement.csv", "rb").read())
+    s.end_file()
+    print(s.report())     # {"files":1,"targets":{"income":{...},"trades":{...}},...}
+
+with Session(["holdings", "return-series"]) as s:   # portfolio-analysis export
+    s.feed(open("analysis.csv", "rb").read())
+    s.end_file()
+    print(s.report())     # positions + monthly returns; meta stamps the format
+```
+
+Which fields each report makes available is mapped in
+[Extractors — Fields by report](extractors.md#fields-by-report).
 
 ## Install
 
