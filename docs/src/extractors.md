@@ -121,6 +121,63 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [family-detected](#family-detected) | Any cadence |
 | [ticker-map](#ticker-map) | Monthly |
 | [quality](#quality) | Monthly |
+| [perf-summary](#perf-summary) | Analysis export |
+
+## Portfolio analysis
+
+Targets that read the portfolio-analysis export family (`meta.files[*].format` = `"ibkr-portfolio-csv"`). Feeding an activity statement to these renders the empty shape; feeding an analysis export leaves the statement targets in their empty shapes except for the three projected sections listed under [Input families](#input-families-statements-and-analysis-exports).
+
+### perf-summary
+
+The file-wide rollup of the `Key Statistics` section: opening and closing NAV, the file's stated return columns, and the period Change-in-NAV dollar block. The dollar components render under the generic component keys `nav-series` ships (`MTM` → `Mark-to-Market`, `Fees & Commissions` → `Commissions`, `ChangeInNAV` → `Change in NAV`), so one reader consumes both families' change-in-NAV blocks. The `Introduction.PerformanceMeasure` word (a TWR-class word, e.g. `TWR`) echoes once per fragment as `measure`, lowercased; `frequency` derives from the `Analysis Period` the file itself states. Return columns print at the statement's own scale and echo as `_pct` — no rescaling; the date columns beside them (`202612`, `202610 - 202612`) normalize to `YYYY-MM` / `YYYY-MM - YYYY-MM` period keys. `identity_exact` pins that the components sum to the stated `Change in NAV`; a non-numeric money cell renders `null`, drops that record's identity pin, and is counted in a note — it never enters arithmetic.
+
+**Exports:** Analysis CSV; the vector feeds `pa_meta_m1.csv` and `pa_stats_m1.csv`, one `records` entry per file's `Key Statistics` row.
+
+Example output:
+
+```json
+{
+  "measure": "twr",
+  "frequency": "annual",
+  "records": [
+    {
+      "period_from": "2026-01-01",
+      "period_to": "2026-12-31",
+      "opening_nav": 1000000,
+      "closing_nav": 1219200,
+      "return_cumulative_pct": 17.5,
+      "return_1m_pct": 2.5,
+      "return_3m_pct": 7.25,
+      "best_return_pct": 4.1,
+      "worst_return_pct": -1.2,
+      "return_1m_period": "2026-12",
+      "return_3m_period": "2026-10 - 2026-12",
+      "best_return_period": "2026-07",
+      "worst_return_period": "2026-03",
+      "components": {
+        "Mark-to-Market": 125000,
+        "Deposits & Withdrawals": 75000,
+        "Dividends": 18000,
+        "Interest": 4500,
+        "Commissions": -3200,
+        "Other": -100,
+        "Change in NAV": 219200
+      },
+      "identity_exact": true
+    },
+    {
+      "period_from": "2025-01-01",
+      "...": "..."
+    }
+  ],
+  "notes": [
+    "returns echo the statement's own scale (percent); date columns normalized to YYYY-MM",
+    "non-numeric money cells rendered null: 1"
+  ]
+}
+```
+
+The second record above is the poisoned file: its `Mark-to-Market` cell printed `N/A`, so it renders `"Mark-to-Market": null`, carries no `identity_exact` key, and the count appears in `notes`.
 
 ## Income and financing
 

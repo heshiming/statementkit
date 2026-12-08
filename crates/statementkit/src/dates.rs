@@ -180,6 +180,13 @@ pub fn month_key(text: &str) -> Option<String> {
     if t.len() >= 8 && digits(&t[..8]) {
         return Some(format!("{}-{}", &t[..4], &t[4..6]));
     }
+    if t.len() == 6 && digits(t) {
+        let mm: u32 = t[4..].parse().ok()?;
+        if (1..=12).contains(&mm) {
+            return Some(format!("{}-{}", &t[..4], &t[4..]));
+        }
+        return None;
+    }
     if t.len() >= 7 && t.as_bytes().get(4) == Some(&b'-') && digits(&t[..4]) && digits(&t[5..7]) {
         return Some(t[..7].to_string());
     }
@@ -445,6 +452,8 @@ mod tests {
         assert_eq!(slash_to_iso("12/04"), None);
         // month_key and date_to_days accept the slash form too
         assert_eq!(month_key("12/04/26").as_deref(), Some("2026-12"));
+        assert_eq!(month_key("202512").as_deref(), Some("2025-12"));
+        assert_eq!(month_key("202513"), None);
         assert_eq!(date_to_days("12/04/2026"), date_to_days("December 4, 2026"));
     }
 }

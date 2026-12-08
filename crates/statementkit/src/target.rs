@@ -361,6 +361,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             |p| plain(p, targets::subset_calendar::SubsetCalendar::new()),
             &[],
         ),
+        (
+            "perf-summary",
+            |p| plain(p, targets::perf_summary::PerfSummary::new()),
+            &[],
+        ),
     ]
 }
 

@@ -1,0 +1,5 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Capital LLC,AAA0000001,,USD,Individual,"January 1, 2025 to December 31, 2025 (Monthly)",TWR
+Key Statistics,MetaInfo,Analysis Period,"January 1, 2025 - December 31, 2025"
+Key Statistics,Header,BeginningNAV,EndingNAV,CumulativeReturn,1MonthReturn,1MonthReturnDateRange,3MonthReturn,3MonthReturnDateRange,BestReturn,BestReturnDate,WorstReturn,WorstReturnDate,MTM,Deposits & Withdrawals,Dividends,Interest,Fees & Commissions,Other,ChangeInNAV
+Key Statistics,Data,500000,610000,22,1.5,202512,5.5,202510 - 202512,3.2,202506,-2.4,202502,N/A,60000,12000,3000,-2500,-500,110000
