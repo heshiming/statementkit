@@ -123,6 +123,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [quality](#quality) | Monthly |
 | [perf-summary](#perf-summary) | Analysis export |
 | [account-rollup](#account-rollup) | Analysis export |
+| [return-series](#return-series) | Analysis export |
 
 ## Portfolio analysis
 
@@ -217,6 +218,41 @@ Example output:
     "absurd returns are echoed, not repaired: per-account Beginning NAV can print 0",
     "records with zero Beginning NAV: 1",
     "Total subtotal rows excluded: 1"
+  ]
+}
+```
+
+### return-series
+
+Monthly portfolio and benchmark returns from the `Time Period Benchmark Comparison` section, one record per printed month row. The month label (`Jan 2026`) names the period — `period_from`/`period_to` are that month's calendar first and last day — and `return_pct` is the `Consolidated` column at the statement's own percent scale. Benchmark columns arrive as (name, return) pairs beside the portfolio number; the portfolio return is never blended into `benchmarks`. Benchmark name columns are stable per column in real exports; when a column's name drifts row-to-row the drifted rows are counted in a note and each row keeps its stated name — names are never coerced to one spelling.
+
+**Exports:** Analysis CSV; the vector feeds `pa_series_m1.csv` (6 months, 3 benchmarks, one benchmark renaming mid-series).
+
+Example output:
+
+```json
+{
+  "frequency": "monthly",
+  "records": [
+    {
+      "period_from": "2026-01-01",
+      "period_to": "2026-01-31",
+      "return_pct": 1.5,
+      "benchmarks": [
+        { "name": "ACME INDEX", "return_pct": 1.1 },
+        { "name": "ACME BLENDED 60/40", "return_pct": 0.8 },
+        { "name": "ACME GROWTH", "return_pct": 2.2 }
+      ]
+    },
+    {
+      "period_from": "2026-02-01",
+      "period_to": "2026-02-28",
+      "...": "..."
+    }
+  ],
+  "notes": [
+    "returns echo the statement's own scale (percent)",
+    "rows whose benchmark names differ from the column's first name: 3"
   ]
 }
 ```

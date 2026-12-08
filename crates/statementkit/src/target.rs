@@ -371,6 +371,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             |p| plain(p, targets::account_rollup::AccountRollup::new()),
             &[],
         ),
+        (
+            "return-series",
+            |p| plain(p, targets::return_series::ReturnSeries::new()),
+            &[],
+        ),
     ]
 }
 

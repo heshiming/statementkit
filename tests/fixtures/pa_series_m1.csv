@@ -1,0 +1,16 @@
+Time Period Benchmark Comparison,MetaInfo,Analysis Period,"January 1, 2026 - June 30, 2026"
+Time Period Benchmark Comparison,Header,Date,BM1,BM1Return,BM2,BM2Return,BM3,BM3Return,Consolidated,ConsolidatedReturn
+Time Period Benchmark Comparison,Data,Jan 2026,ACME INDEX,1.1,ACME BLENDED 60/40,0.8,ACME GROWTH,2.2,Consolidated,1.5
+Time Period Benchmark Comparison,Data,Feb 2026,ACME INDEX,-0.4,ACME BLENDED 60/40,-0.2,ACME GROWTH,-1.1,Consolidated,-0.3
+Time Period Benchmark Comparison,Data,Mar 2026,ACME INDEX,2.0,ACME BLENDED 60/40,1.5,ACME GROWTH,3.0,Consolidated,1.8
+Time Period Benchmark Comparison,Data,Apr 2026,ACME INDEX,0.5,ACME ALTERNATIVES,0.4,ACME GROWTH,0.9,Consolidated,0.6
+Time Period Benchmark Comparison,Data,May 2026,ACME INDEX,1.25,ACME ALTERNATIVES,1.0,ACME GROWTH,2.5,Consolidated,1.2
+Time Period Benchmark Comparison,Data,Jun 2026,ACME INDEX,-2.0,ACME ALTERNATIVES,-1.5,ACME GROWTH,-3.0,Consolidated,-1.75
+Cumulative Benchmark Comparison,MetaInfo,Analysis Period,"January 1, 2026 - June 30, 2026"
+Cumulative Benchmark Comparison,Header,Date,BM1,BM1Return,BM2,BM2Return,BM3,BM3Return,Consolidated,ConsolidatedReturn
+Cumulative Benchmark Comparison,Data,Jan 2026,ACME INDEX,1.1,ACME BLENDED 60/40,0.8,ACME GROWTH,2.2,Consolidated,1.5
+Cumulative Benchmark Comparison,Data,Feb 2026,ACME INDEX,0.6956,ACME BLENDED 60/40,0.5984,ACME GROWTH,1.0758,Consolidated,1.1955
+Cumulative Benchmark Comparison,Data,Mar 2026,ACME INDEX,2.709512,ACME BLENDED 60/40,2.107376,ACME GROWTH,4.108074,Consolidated,3.017019
+Cumulative Benchmark Comparison,Data,Apr 2026,ACME INDEX,3.22305956,ACME ALTERNATIVES,2.515805504,ACME GROWTH,5.045046666,Consolidated,3.635121114
+Cumulative Benchmark Comparison,Data,May 2026,ACME INDEX,4.513347804,ACME ALTERNATIVES,3.540963559,ACME GROWTH,7.671172833,Consolidated,4.878742567
+Cumulative Benchmark Comparison,Data,Jun 2026,ACME INDEX,2.423080848,ACME ALTERNATIVES,1.987849106,ACME GROWTH,4.441037648,Consolidated,3.043364572
