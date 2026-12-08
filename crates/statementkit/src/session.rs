@@ -108,6 +108,9 @@ struct UnitMeta {
     kind: Option<String>,
     when_generated: Option<String>,
     format: Option<&'static str>,
+    /// Base currency (ISO 4217) stated by portfolio-analysis exports;
+    /// keyed only when known, so other families' meta is untouched.
+    currency: Option<String>,
 }
 
 /// What the session saw in one fed file (one `end_file`), in feed
@@ -158,7 +161,7 @@ impl UnitMeta {
             .to
             .clone()
             .or_else(|| text.as_ref().and_then(|t| t.1.clone()));
-        Value::Obj(vec![
+        let mut members = vec![
             ("index".to_string(), Value::Num(index.to_string())),
             (
                 "format".to_string(),
@@ -178,7 +181,11 @@ impl UnitMeta {
                 "when_generated".to_string(),
                 opt(self.when_generated.clone()),
             ),
-        ])
+        ];
+        if let Some(c) = &self.currency {
+            members.push(("currency".to_string(), Value::Str(c.clone())));
+        }
+        Value::Obj(members)
     }
 }
 
@@ -840,5 +847,28 @@ impl Session {
         for t in targets.iter_mut() {
             t.on_row(&row);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::UnitMeta;
+    use std::collections::BTreeSet;
+
+    #[test]
+    fn meta_currency_only_when_known() {
+        let mut all = BTreeSet::new();
+        let mut m = UnitMeta::default();
+        let text = m.fragment(0, &mut all).text();
+        assert!(
+            !text.contains("currency"),
+            "unknown currency must not be keyed: {text}"
+        );
+        m.currency = Some("USD".to_string());
+        let text = m.fragment(0, &mut all).text();
+        assert!(
+            text.ends_with("\"currency\":\"USD\"}"),
+            "known currency must be keyed last: {text}"
+        );
     }
 }
