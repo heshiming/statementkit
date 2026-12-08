@@ -257,7 +257,7 @@ pub fn days_to_iso(days: i64) -> String {
 
 /// Compact `20240105` or ISO `2024-01-05` -> `Some("2024-01-05")`.
 /// Strict: exact length, digits only, month/day in range.
-fn compact_to_iso(text: &str) -> Option<String> {
+pub fn compact_to_iso(text: &str) -> Option<String> {
     let t = text.trim();
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
     let (y, m, d) = if t.len() == 8 && digits(t) {

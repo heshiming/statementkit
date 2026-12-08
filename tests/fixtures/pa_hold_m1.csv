@@ -1,0 +1,9 @@
+Open Position Summary,MetaInfo,As Of,"March 31, 2026"
+Open Position Summary,Header,Date,FinancialInstrument,Currency,Symbol,Description,Sector,Quantity,ClosePrice,Value,Cost Basis,UnrealizedP&L,FXRateToBase
+Open Position Summary,Data,"March 31, 2026",Stocks,USD,ACME,Acme Stock A,Technology,100,250.00,25000.00,20000.00,5000.00,1.0
+Open Position Summary,Data,"March 31, 2026",ETFs,USD,ACME ETF,Acme Broad ETF,Broad Market,50,400.00,20000.00,19500.00,500.00,1.0
+Open Position Summary,Data,"March 31, 2026",Stocks,GBP,ACME GB,Acme Stock B,Industrials,1000,10.00,10000.00,,,1.27
+Open Position Summary,Data,"March 31, 2026",Futures,USD,ACME F1,Acme Energy Futures,Energy,-2,3100.00,56000.00,55100.00,900.00,1.0
+Open Position Summary,Data,"March 31, 2026",Cash,JPY,JPY,Cash,Cash,-3000000,1.00,3000000,,,0.0064
+Open Position Summary,Data,Total,Stocks,USD,,,,,25000.00,20000.00,5000.00
+Open Position Summary,Data,"March 31, 2026",Options,USD,ACME O1,Acme Call,Technology,,N/A,1250.00,1000.00,250.00,1.0

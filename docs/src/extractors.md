@@ -127,6 +127,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [growth-series](#growth-series) | Analysis export |
 | [risk-measures](#risk-measures) | Analysis export |
 | [allocation-series](#allocation-series) | Analysis export |
+| [holdings](#holdings) | Analysis export |
 
 ## Portfolio analysis
 
@@ -376,6 +377,50 @@ Example output:
     "weights_pct is derived: bucket amount over the row NAV (the export prints bucket amounts, not percents)",
     "Total subtotal rows skipped: 1",
     "non-numeric cells rendered null: 1"
+  ]
+}
+```
+
+### holdings
+
+Position snapshot from the `Open Position Summary` section, one record per position row, each stamped with the section's own `as_of` (the `As Of` meta date, normalized ISO). The export prints `Value` in the **position's own currency** (non-base rows equal `Quantity × ClosePrice`; base rows print `FXRateToBase` exactly 1.0), so `market_value` is derived: `Value × FXRateToBase`, exact decimal — the base-currency mark. Derivative rows print a vendor base valuation that already folds contract multipliers, and their rate (1.0) leaves it untouched. `quantity`, `close_price`, `cost_basis` and `unrealized_pnl` echo the printed cells (blanks render null, one bad cell per row is counted in a note); `cost_basis`/`unrealized_pnl` stay in the row currency by design — mixing them across currencies is a conversion decision, not this target's. Instrument subtotal rows print `Total` in the Date column and are excluded and counted.
+
+**Exports:** Analysis CSV; the vector feeds `pa_hold_m1.csv` (USD, GBP and JPY rows, a futures row, an options row with blank quantity and `N/A` price, one `Total` subtotal row).
+
+Example output:
+
+```json
+{
+  "records": [
+    {
+      "as_of": "2026-03-31",
+      "symbol": "ACME",
+      "description": "Acme Stock A",
+      "instrument": "Stocks",
+      "sector": "Technology",
+      "currency": "USD",
+      "quantity": 100,
+      "close_price": 250,
+      "market_value": 25000,
+      "cost_basis": 20000,
+      "unrealized_pnl": 5000,
+      "fx_rate_to_base": 1
+    },
+    {
+      "as_of": "2026-03-31",
+      "symbol": "ACME GB",
+      "currency": "GBP",
+      "quantity": 1000,
+      "market_value": 12700,
+      "fx_rate_to_base": 1.27,
+      "...": "..."
+    }
+  ],
+  "notes": [
+    "market_value is derived: Value x FXRateToBase (the export prints Value in the position's own currency)",
+    "cost_basis and unrealized_pnl echo the printed cells in the row currency; blanks render null",
+    "Total subtotal rows excluded: 1",
+    "rows with non-numeric cells: 1"
   ]
 }
 ```
