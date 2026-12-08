@@ -15,7 +15,9 @@ tests/fixtures/    synthetic mock statement CSVs and Flex XML (per target shape)
 and `stream_filter.json` for the session lifecycle, `report_meta.json`
 for the pull `meta` block, `record_account.json` for the per-record
 `account` stamp of a spanning session, `flex_stream.json` for
-**Flex XML** ingest, and per-topic JSON vectors (`income.json`,
+**Flex XML** ingest, `portfolio_stream.json` for the
+**portfolio-analysis export** envelope (all twelve analysis targets
+over one full-section specimen), and per-topic JSON vectors (`income.json`,
 `risk_series.json`, `twr.json`, `wash_sales.json`, …) for every
 derivation. Fixtures are named by shape, not by any real account.
 

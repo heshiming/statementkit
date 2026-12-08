@@ -1,0 +1,181 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Capital LLC,AAA0000001,,USD,Individual,"January 1, 2026 to December 31, 2026 (Monthly)",TWR
+Breakdown of Accounts,MetaInfo,Analysis Period,"January 1, 2025 - December 31, 2025"
+Breakdown of Accounts,Header,Account,Name,Beginning NAV,Ending NAV,Return,Deposits,Withdrawals,Dividends,Interest,Fees
+Breakdown of Accounts,Data,AAA0000001,Acme One,500000,610000,22,60000,-10000,5000,1200,-800
+Breakdown of Accounts,Data,AAA0000002,Acme Two,0,150000,1234567.89,150000,0,0,0,0
+Breakdown of Accounts,Data,AAA0000003,Acme Three,250000,0,-100,0,-250000,-30000,-500,-200
+Breakdown of Accounts,Data,Total,,750000,760000,1.33,210000,-260000,-25000,700,-1000
+Key Statistics,MetaInfo,Analysis Period,"January 1, 2025 - December 31, 2025"
+Key Statistics,Header,BeginningNAV,EndingNAV,CumulativeReturn,1MonthReturn,1MonthReturnDateRange,3MonthReturn,3MonthReturnDateRange,BestReturn,BestReturnDate,WorstReturn,WorstReturnDate,MTM,Deposits & Withdrawals,Dividends,Interest,Fees & Commissions,Other,ChangeInNAV
+Key Statistics,Data,500000,610000,22,1.5,202512,5.5,202510 - 202512,3.2,202506,-2.4,202502,N/A,60000,12000,3000,-2500,-500,110000
+Historical Performance Benchmark Comparison,MetaInfo,Analysis Period,"January 1, 2025 - March 31, 2026"
+Historical Performance Benchmark Comparison,Header,Account,MTD,QTD,YTD
+Historical Performance Benchmark Comparison,Data,AAA0000001,0.34,1.15,4.71
+Historical Performance Benchmark Comparison,Header,Month,ACME INDEX,Account
+Historical Performance Benchmark Comparison,Data,Jan 2026,1.0,1.5
+Historical Performance Benchmark Comparison,Data,Feb 2026,-0.4,-0.3
+Open Position Summary,MetaInfo,As Of,"March 31, 2026"
+Open Position Summary,Header,Date,FinancialInstrument,Currency,Symbol,Description,Sector,Quantity,ClosePrice,Value,Cost Basis,UnrealizedP&L,FXRateToBase
+Open Position Summary,Data,"March 31, 2026",Stocks,USD,ACME,Acme Stock A,Technology,100,250.00,25000.00,20000.00,5000.00,1.0
+Open Position Summary,Data,"March 31, 2026",ETFs,USD,ACME ETF,Acme Broad ETF,Broad Market,50,400.00,20000.00,19500.00,500.00,1.0
+Open Position Summary,Data,"March 31, 2026",Stocks,GBP,ACME GB,Acme Stock B,Industrials,1000,10.00,10000.00,,,1.27
+Open Position Summary,Data,"March 31, 2026",Futures,USD,ACME F1,Acme Energy Futures,Energy,-2,3100.00,56000.00,55100.00,900.00,1.0
+Open Position Summary,Data,"March 31, 2026",Cash,JPY,JPY,Cash,Cash,-3000000,1.00,3000000,,,0.0064
+Open Position Summary,Data,Total,Stocks,USD,,,,,25000.00,20000.00,5000.00
+Open Position Summary,Data,"March 31, 2026",Options,USD,ACME O1,Acme Call,Technology,,N/A,1250.00,1000.00,250.00,1.0
+Concentration,MetaInfo,As Of,20260331
+Concentration,Header,SubSection,Type,LongAmount,LongPercent,ShortAmount,ShortPercent,GrossAmount,GrossPercent,NetAmount,NetPercent
+Concentration,Data,Exposure,Parsed,900000.00,90.0,-100000.00,-10.0,1000000.00,100.0,800000.00,80.0
+Concentration,Data,Exposure,Unparsed,40000.00,4.0,-6000.00,-0.6,46000.00,4.6,34000.00,3.4
+Concentration,Header,SubSection,AssetClass,LongWeight,LongParsedWeight,+/-,ShortWeight,ShortParsedWeight,+/-
+Concentration,Data,Asset Class Allocation,Equities,55.0,55.0,,0.0,0.0,
+Concentration,Data,Asset Class Allocation,Fixed Income,20.0,20.0,,5.0,5.0,
+Concentration,Data,Asset Class Allocation,Total,75.0,75.0,,5.0,5.0,
+Concentration,Header,SubSection,Sector,LongWeight,LongParsedWeight,+/-,ShortWeight,ShortParsedWeight,+/-
+Concentration,Data,Sector Allocation,Financials,40.0,40.0,,0.0,0.0,
+Concentration,Data,Sector Allocation,Energy,15.0,15.0,,N/A,N/A,
+Concentration,Header,SubSection,Thematic,LongWeight,LongParsedWeight,+/-,ShortWeight,ShortParsedWeight,+/-
+Concentration,Data,Clean Energy Themes,Clean Energy,10.0,10.0,,0.0,0.0,
+ESG,MetaInfo,As Of,"March 31, 2026"
+ESG,Header,SubSection,Category,Score
+ESG,Data,Overall,Environmental,72.5
+ESG,Header,SubSection,Symbol,Description,Weight (%)
+ESG,Data,Overall,ACME,Acme Manufacturing Corp,60.0
+Investment Themes,MetaInfo,As Of,"March 31, 2026"
+Investment Themes,Header,Investment Theme,Company Count,Description,Weight %
+Investment Themes,Data,Clean Energy,3,Renewable and grid names,12.5
+Allocation by Asset Class,MetaInfo,Analysis Period,"January 1, 2026 - May 31, 2026"
+Allocation by Asset Class,Header,Date,Equities,Fixed Income,Cash,NAV
+Allocation by Asset Class,Data,202601,600000,300000,100000,1000000
+Allocation by Asset Class,Data,202602,620000,295000,100000,1015000
+Allocation by Asset Class,Data,202603,605000,298000,101850,1004850
+Allocation by Asset Class,Data,202604,615000,310000,104970.75,1029970.75
+Allocation by Asset Class,Data,202605,620000,315000,105270.6,1040270.6
+Allocation by Financial Instrument,MetaInfo,Analysis Period,"January 1, 2026 - May 31, 2026"
+Allocation by Financial Instrument,Header,Date,Stocks,ETFs,Treasury Bills,NAV
+Allocation by Financial Instrument,Data,202601,500000,300000,200000,1000000
+Allocation by Financial Instrument,Data,202602,520000,290000,205000,1015000
+Allocation by Financial Instrument,Data,202603,505000,295000,204850,1004850
+Allocation by Financial Instrument,Data,202604,515000,305000,209970.75,1029970.75
+Allocation by Financial Instrument,Data,202605,520000,310000,210270.6,1040270.6
+Allocation and Performance by Region,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Allocation and Performance by Region,Header,Allocation by Region,Ending NAV,Ending %,MTD NAV,MTD %,QTD NAV,QTD %,YTD NAV,YTD %,1Year NAV,1Year %,3Year NAV,3Year %,Inception NAV,Inception %
+Allocation and Performance by Region,Data,Europe,600000.00,60.0,610000.00,60.5,600000.00,60.0,600000.00,60.0,580000.00,58.0,560000.00,56.0,540000.00,54.0
+Allocation and Performance by Region,Data,Asia,300000.00,30.0,295000.00,29.2,300000.00,30.0,300000.00,30.0,320000.00,32.0,330000.00,33.0,340000.00,34.0
+Allocation and Performance by Region,Data,Americas,100000.00,10.0,102000.00,10.2,100000.00,10.0,100000.00,10.0,100000.00,10.0,110000.00,11.0,120000.00,12.0
+Allocation and Performance by Region,Data,Total,1000000.00,100.0,1007000.00,100.0,1000000.00,100.0,1000000.00,100.0,1000000.00,100.0,1000000.00,100.0,1000000.00,100.0
+Allocation and Performance by Region,Header,Performance by Region,MTD MTM,MTD %,QTD MTM,QTD %,YTD MTM,YTD %,1Year MTM,1Year %,3Year MTM,3Year %,Inception MTM,Inception %
+Allocation and Performance by Region,Data,Europe,2000.00,0.33,5000.00,0.84,5000.00,0.84,18000.00,3.10,N/A,N/A,40000.00,7.41
+Allocation and Performance by Region,Data,Asia,-1000.00,-0.34,-2500.00,-0.83,-2500.00,-0.83,-8000.00,-2.50,-12000.00,-3.60,-20000.00,-5.56
+Allocation and Performance by Region,Data,Americas,400.00,0.40,900.00,0.90,900.00,0.90,1500.00,1.50,2200.00,2.20,3300.00,3.30
+Allocation and Performance by Region,Data,Total,1400.00,0.14,3400.00,0.34,3400.00,0.34,11500.00,1.15,-9800.00,-0.98,23300.00,2.33
+Allocation and Performance by Sector,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Allocation and Performance by Sector,Header,Performance by Sector,MTD MTM,MTD %,QTD MTM,QTD %,YTD MTM,YTD %,1Year MTM,1Year %,3Year MTM,3Year %,Inception MTM,Inception %
+Allocation and Performance by Sector,Data,Financials,1500.00,0.50,3000.00,1.00,3000.00,1.00,7000.00,2.30,9000.00,3.00,15000.00,5.00
+Allocation and Performance by Sector,Data,Energy,-100.00,-0.20,400.00,0.40,400.00,0.40,4500.00,1.50,-800.00,-0.40,8300.00,2.80
+Time Period Benchmark Comparison,MetaInfo,Analysis Period,"January 1, 2026 - June 30, 2026"
+Time Period Benchmark Comparison,Header,Date,BM1,BM1Return,BM2,BM2Return,BM3,BM3Return,Consolidated,ConsolidatedReturn
+Time Period Benchmark Comparison,Data,Jan 2026,ACME INDEX,1.1,ACME BLENDED 60/40,0.8,ACME GROWTH,2.2,Consolidated,1.5
+Time Period Benchmark Comparison,Data,Feb 2026,ACME INDEX,-0.4,ACME BLENDED 60/40,-0.2,ACME GROWTH,-1.1,Consolidated,-0.3
+Time Period Benchmark Comparison,Data,Mar 2026,ACME INDEX,2.0,ACME BLENDED 60/40,1.5,ACME GROWTH,3.0,Consolidated,1.8
+Time Period Benchmark Comparison,Data,Apr 2026,ACME INDEX,0.5,ACME ALTERNATIVES,0.4,ACME GROWTH,0.9,Consolidated,0.6
+Time Period Benchmark Comparison,Data,May 2026,ACME INDEX,1.25,ACME ALTERNATIVES,1.0,ACME GROWTH,2.5,Consolidated,1.2
+Time Period Benchmark Comparison,Data,Jun 2026,ACME INDEX,-2.0,ACME ALTERNATIVES,-1.5,ACME GROWTH,-3.0,Consolidated,-1.75
+Cumulative Benchmark Comparison,MetaInfo,Analysis Period,"January 1, 2026 - June 30, 2026"
+Cumulative Benchmark Comparison,Header,Date,BM1,BM1Return,BM2,BM2Return,BM3,BM3Return,Consolidated,ConsolidatedReturn
+Cumulative Benchmark Comparison,Data,Jan 2026,ACME INDEX,1.1,ACME BLENDED 60/40,0.8,ACME GROWTH,2.2,Consolidated,1.5
+Cumulative Benchmark Comparison,Data,Feb 2026,ACME INDEX,0.6956,ACME BLENDED 60/40,0.5984,ACME GROWTH,1.0758,Consolidated,1.1955
+Cumulative Benchmark Comparison,Data,Mar 2026,ACME INDEX,2.709512,ACME BLENDED 60/40,2.107376,ACME GROWTH,4.108074,Consolidated,3.017019
+Cumulative Benchmark Comparison,Data,Apr 2026,ACME INDEX,3.22305956,ACME ALTERNATIVES,2.515805504,ACME GROWTH,5.045046666,Consolidated,3.635121114
+Cumulative Benchmark Comparison,Data,May 2026,ACME INDEX,4.513347804,ACME ALTERNATIVES,3.540963559,ACME GROWTH,7.671172833,Consolidated,4.878742567
+Cumulative Benchmark Comparison,Data,Jun 2026,ACME INDEX,2.423080848,ACME ALTERNATIVES,1.987849106,ACME GROWTH,4.441037648,Consolidated,3.043364572
+Risk Measures Benchmark Comparison,MetaInfo,Analysis Period,"January 1, 2026 - June 30, 2026"
+Risk Measures Benchmark Comparison,Header,Risk Measure,BM1,BM1 Value,BM2,BM2 Value,BM3,BM3 Value,Account,Account Value
+Risk Measures Benchmark Comparison,Data,Ending VAMI:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,1030.43364572
+Risk Measures Benchmark Comparison,Data,Max Drawdown:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,1.75
+Risk Measures Benchmark Comparison,Data,Peak-To-Valley:,ACME INDEX,20260531 - 20260630,ACME BLENDED 60/40,20260430 - 20260531,ACME GROWTH,20260228 - 20260331,Account,20260531 - 20260630
+Risk Measures Benchmark Comparison,Data,Recovery:,ACME INDEX,20260228 - 20260331,ACME BLENDED 60/40,N/A,ACME GROWTH,20260430 - 20260531,Account,N/A
+Risk Measures Benchmark Comparison,Data,Sharpe Ratio:,ACME INDEX,0.5,ACME BLENDED 60/40,0.3,ACME GROWTH,0.2,Account,0.4
+Risk Measures Benchmark Comparison,Data,Sortino Ratio:,ACME INDEX,0.7,ACME BLENDED 60/40,0.5,ACME GROWTH,0.4,Account,0.6
+Risk Measures Benchmark Comparison,Data,Calmar Ratio:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,3.485714286
+Risk Measures Benchmark Comparison,Data,Standard Deviation:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,1.333572895
+Risk Measures Benchmark Comparison,Data,Downside Deviation:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,0.9
+Risk Measures Benchmark Comparison,Data,Turnover:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,450.25
+Risk Measures Benchmark Comparison,Data,Mean Return:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,0.508333333
+Risk Measures Benchmark Comparison,Data,Positive Periods:,ACME INDEX,5 (83.333333333),ACME BLENDED 60/40,3 (50),ACME GROWTH,4 (66.666666667),Account,4 (66.666666667)
+Risk Measures Benchmark Comparison,Data,Negative Periods:,ACME INDEX,1 (16.666666667),ACME BLENDED 60/40,3 (50),ACME GROWTH,2 (33.333333333),Account,2 (33.333333333)
+Risk Measures Benchmark Comparison,Data,Skewness:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,0.12
+Risk Measures Benchmark Comparison,Header,Risk Measure Relative to Benchmark,BM1,BM1 Value,BM2,BM2 Value,BM3,BM3 Value
+Risk Measures Benchmark Comparison,Data,Correlation:,ACME INDEX,0.95,ACME BLENDED 60/40,0.88,ACME GROWTH,0.91
+Risk Measures Benchmark Comparison,Data,Beta:,ACME INDEX,0.9,ACME BLENDED 60/40,1.05,ACME GROWTH,0.8
+Risk Measures Benchmark Comparison,Data,Alpha:,ACME INDEX,1.2,ACME BLENDED 60/40,-0.5,ACME GROWTH,2.0
+Risk Measures Benchmark Comparison,Data,Tracking Error:,ACME INDEX,2.5,ACME BLENDED 60/40,3.1,ACME GROWTH,4.0
+Risk Measures Benchmark Comparison,Data,Information Ratio:,ACME INDEX,0.5,ACME BLENDED 60/40,0.2,ACME GROWTH,-0.1
+Performance Attribution vs. ACME INDEX,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Performance Attribution vs. ACME INDEX,Header,SubSection,Sector,AccountContributionToReturn,BM_ContributionToReturn,ContributionToReturnDifference
+Performance Attribution vs. ACME INDEX,Data,Contribution To Return,Financials,1.20,0.80,0.40
+Performance Attribution vs. ACME INDEX,Data,Contribution To Return,Energy,-0.50,0.30,-0.80
+Performance Attribution vs. ACME INDEX,Data,Contribution To Return,Cash,0.05,0.00,0.05
+Performance Attribution vs. ACME INDEX,Data,Contribution To Return,Total,0.75,1.10,-0.35
+Performance Attribution vs. ACME INDEX,Header,SubSection,Sector,Allocation,Selection,Total
+Performance Attribution vs. ACME INDEX,Data,Attribution Effect,Financials,0.30,0.90,1.20
+Performance Attribution vs. ACME INDEX,Data,Attribution Effect,Energy,-0.20,N/A,N/A
+Performance Attribution vs. ACME INDEX,Data,Attribution Effect,Cash,0.00,0.05,0.05
+Performance Attribution vs. ACME INDEX,Data,Attribution Effect,Total,0.10,0.95,1.05
+Performance by Asset Class,MetaInfo,Analysis Period,"January 1, 2026 - May 31, 2026"
+Performance by Asset Class,Header,Date,Equities,Fixed Income,Cash
+Performance by Asset Class,Data,202601,1.2,-0.4,0.1
+Performance by Asset Class,Data,202602,1.8,-0.2,0.05
+Performance by Asset Class,Data,202603,-0.9,N/A,0.2
+Performance by Asset Class,Data,202604,1.6,0.5,0.05
+Performance by Asset Class,Data,202605,0.9,0.4,0.03
+Performance by Financial Instrument,MetaInfo,Analysis Period,"January 1, 2026 - May 31, 2026"
+Performance by Financial Instrument,Header,Date,Stocks,ETFs,Treasury Bills
+Performance by Financial Instrument,Data,202512,0.5,0.3,0.01
+Performance by Financial Instrument,Data,202601,1.1,1.4,0.02
+Performance by Financial Instrument,Data,202602,1.1,1.4,0.02
+Performance by Financial Instrument,Data,202603,1.1,1.4,0.02
+Performance by Financial Instrument,Data,202604,1.1,1.4,0.02
+Performance by Financial Instrument,Data,202605,1.1,1.4,0.02
+Performance by Financial Instrument,Data,Total,4.6,2.4,0.13
+Performance by Symbol,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Performance by Symbol,Header,Symbol,Description,FinancialInstrument,Sector,AvgWeight,Return,Contribution,Unrealized_P&L,Realized_P&L,Open
+Performance by Symbol,Data,ACME,Acme Manufacturing Corp,Stocks,Financials,2.50,4.00,0.10,1250.00,300.00,Yes
+Performance by Symbol,Data,ACMX,Acme Index ETF,ETFs,Technology,1.00,-2.00,-0.02,-400.00,50.00,No
+Performance by Symbol,Data,ACMF,Acme Futures Position,Futures,Energy,0.50,< -12.00,-0.06,,,-
+Performance by Symbol,Data,Total,All securities,,,,,,,10.00,,
+Performance by Symbol,Data,Total ETFs,ETF subtotal,,,,,,,900.00,,
+Performance by Long Short,Header,Long/Short,Symbol,Description,Sector,FinancialInstrument,AvgWeight,Return,Contribution,Unrealized_P&L,Realized_P&L,Open
+Performance by Long Short,Data,Long,ACME,Acme Manufacturing Corp,Financials,Stocks,3.00,4.00,0.12,1250.00,300.00,Yes
+Performance by Long Short,Data,Short,ACMS,Acme Short Basket,Energy,Futures,0.40,-1.00,-0.004,-90.00,0.00,No
+Performance by Long Short,Data,Total Energy,Energy subtotal,,,,0.90,,,,,
+Performance by Long Short,Data,Total,All long/short,,,,,,,3200.00,,
+Projected Income,MetaInfo,As Of,"March 31, 2026"
+Projected Income,Header,Financial Inst.,Symbol,Description,Frequency
+Projected Income,Data,Stocks,ACME,Acme Manufacturing Corp,Quarterly
+Trade Summary,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Trade Summary,Header,Financial Instrument,Currency,Symbol,Description,Sector,Quantity Bought,Average Price Bought,Proceeds Bought,Proceeds Bought in Base,Quantity Sold,Average Price Sold,Proceeds Sold,Proceeds Sold in Base
+Trade Summary,Data,Stocks,USD,ACME,Acme Manufacturing Corp,Financials,1000,25.00,-25000.00,-25000.00,400,26.50,10600.00,10600.00
+Trade Summary,Data,ETFs,GBP,ACMX,Acme Index ETF,Technology,5000,12.00,-60000.00,-76200.00,0,0.00,0.00,0.00
+Trade Summary,Data,Futures,USD,ACMF,Acme Crude Futures,Energy,0,0.00,0.00,0.00,-3,N/A,56000.00,56000.00
+Trade Summary,Data,Stocks,JPY,ACMJ,Acme Tokyo Listings,Consumer Cyclical,3000000,2500.00,-7500000000.00,-48000000.00,1000000,2550.00,2550000000.00,16320000.00
+Deposits And Withdrawals,Header,Date,Account,Type,Description,Amount
+Deposits And Withdrawals,Data,01/15/26,AAA0000001,DEPOSIT,ACM,100000.00
+Deposits And Withdrawals,Data,06/20/26,AAA0000002,WITHDRAWAL,ACM,-25000.00
+Deposits And Withdrawals,Data,09/01/26,AAA0000003,NA,ACM,0.00
+Corporate Actions,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Corporate Actions,Header,Date,Account,Type,Description
+Corporate Actions,Data,20260214,AAA0000001,Spin-Off,Acme spin distribution
+Dividends,MetaInfo,As Of,"December 15, 2026"
+Dividends,Header,PayDate,Ex-Date,Account,Symbol,Note,Quantity,DividendPerShare,Amount
+Dividends,Data,20260320,20260310,AAA0000001,ACM,,1000,0.25,250.00
+Dividends,Data,20260618,20260605,AAA0000002,ACM,adj,500,0.30,150.00
+Interest Details,Header,Date,Account,Description,Amount
+Interest Details,Data,20260131,AAA0000001,USD Interest for Jan-2026,123.45
+Interest Details,Data,20260228,AAA0000002,USD Interest for Feb-2026,-45.10
+Fee Summary,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Fee Summary,Header,Date,Account,Description,Amount
+Fee Summary,Data,20260131,AAA0000001,Market data fee,-25.00
+Notes and Disclosure,Header,Type,Note
+Notes and Disclosure,Data,Disclosure,Synthetic specimen. Independent tool. Not affiliated with or endorsed by Interactive Brokers LLC.

@@ -62,6 +62,8 @@ func TestFlexFullVector(t *testing.T)      { runStreamVector(t, "flex_full.json"
 func TestReportMetaVector(t *testing.T)    { runStreamVector(t, "report_meta.json") }
 func TestRecordAccountVector(t *testing.T) { runStreamVector(t, "record_account.json") }
 
+func TestPortfolioStreamVector(t *testing.T) { runStreamVector(t, "portfolio_stream.json") }
+
 func TestUnknownTargetMessage(t *testing.T) {
 	_, err := NewSession([]string{"nope"}, nil)
 	if err == nil || !strings.Contains(err.Error(), "unknown targets: nope") {

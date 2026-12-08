@@ -12,10 +12,11 @@ cargo build --release -p statementkit-c
 
 ## Streaming session
 
-One streaming session reads both supported inputs — Interactive
-Brokers activity-statement CSV and Flex XML exports. Read a statement
+One streaming session reads every supported input — Interactive
+Brokers activity-statement CSV and Flex XML exports and the
+portfolio-analysis export CSV. Read a statement
 file, feed its bytes, take the report; the format is detected from
-each file's first bytes, so the calls are identical for both.
+each file's first bytes, so the calls are identical for all of them.
 
 ```c
 #include "statementkit.h"
@@ -151,6 +152,17 @@ Rules that matter in C: full list in
 library returns is to be freed by the caller, out-params are valid only
 on `SK_OK`, and a Rust panic arrives as `SK_PANIC`, never as an unwind.
 
+## Portfolio-analysis CSV
+
+The same calls parse the portfolio-analysis export: feed its bytes and
+the fragments are keyed by target name, with the detection surfaced as
+`meta.files[*].format = "ibkr-portfolio-csv"`. One file covers a whole
+analysis window, so these targets are as-of snapshots, stamped series
+and period roll-ups rather than per-event rows; statement targets fed
+an analysis file simply render their empty shapes. The binding suites
+run the shared `portfolio_stream.json` envelope over the full-section
+synthetic specimen, so a binding that reads the export differently
+from Rust fails CI.
 ## Reference consumer
 
 `scripts/c-smoke.sh` links `crates/statementkit-c/tests/smoke.c`

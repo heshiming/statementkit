@@ -9,10 +9,11 @@ Sentinels: `ErrEmpty`, `ErrInvalid`, `ErrPanic`, `ErrNullInput`
 
 ## Streaming session
 
-One streaming session reads both supported inputs — Interactive
-Brokers activity-statement CSV and Flex XML exports. `Feed` takes
+One streaming session reads every supported input — Interactive
+Brokers activity-statement CSV and Flex XML exports and the
+portfolio-analysis export CSV. `Feed` takes
 file bytes and each file's format is detected from its first bytes,
-so the reader is the same for both; only the bytes differ.
+so the reader is the same for all of them; only the bytes differ.
 
 ```go
 data, err := os.ReadFile("statement.csv") // the library opens no files
@@ -113,6 +114,17 @@ and realized P/L over close rows only:
 }
 ```
 
+## Portfolio-analysis CSV
+
+The same calls parse the portfolio-analysis export: feed its bytes and
+the fragments are keyed by target name, with the detection surfaced as
+`meta.files[*].format = "ibkr-portfolio-csv"`. One file covers a whole
+analysis window, so these targets are as-of snapshots, stamped series
+and period roll-ups rather than per-event rows; statement targets fed
+an analysis file simply render their empty shapes. The binding suites
+run the shared `portfolio_stream.json` envelope over the full-section
+synthetic specimen, so a binding that reads the export differently
+from Rust fails CI.
 ## Distribution
 
 `go get github.com/heshiming/statementkit/bindings/go` fetches the
