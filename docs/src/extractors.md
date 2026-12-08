@@ -125,6 +125,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [account-rollup](#account-rollup) | Analysis export |
 | [return-series](#return-series) | Analysis export |
 | [growth-series](#growth-series) | Analysis export |
+| [risk-measures](#risk-measures) | Analysis export |
 
 ## Portfolio analysis
 
@@ -290,6 +291,52 @@ Example output:
   "notes": [
     "levels are VAMI on base 100: 100 + the stated cumulative percent",
     "rows whose benchmark names differ from the column's first name: 3"
+  ]
+}
+```
+
+### risk-measures
+
+Risk statistics from the `Risk Measures Benchmark Comparison` section, one record per printed row, the account value beside its benchmark values. The section prints **two tables** under one title: the measure table (account pair included) and a relative table whose measures exist only against a benchmark — those records carry `"basis": "benchmark_relative"` and no account value. Each record's `measure` is the frozen output key for the printed label, and every benchmark entry carries the same key.
+
+Two labels need an exact scale move, both confirmed by recompute against the export's own monthly returns: the vendor prints `Ending VAMI` on a **base of 1000** (`1030.43364572` for a +3.043364572% window) and it re-emerges as `vami_end` on the library's base 100, matching [growth-series](#growth-series); `Max Drawdown` prints as percent and enters the shipped ratio key `max_drawdown` (0.0175, same form as the statement-side drawdown). `Standard Deviation` printed exactly the monthly (not annualized) standard deviation, so it ships as `stdev_pct` rather than borrowing the annualized volatility key. `Sharpe Ratio` and `Sortino Ratio` could not be reproduced from the file's own return series at any annualization — the printed values even contradict its sign — so they echo verbatim under `sharpe_ratio`/`sortino_ratio` with a note, claiming no convention the file does not show.
+
+Two printed forms are not plain numbers and keep their shape: `Positive Periods`/`Negative Periods` print `N (P)` and split into an `n_*` count plus the stated percent (count and percent keys side by side, account and benchmark alike); `Peak-To-Valley`/`Recovery` print `YYYYMMDD - YYYYMMDD` windows and normalize to `"YYYY-MM-DD - YYYY-MM-DD"` strings under `peak_to_valley_range`/`recovery_range` — an unrecovered window prints `N/A` and renders `null`, counted in a note. Unknown future labels echo under a lower-case slug and are named in a note, never dropped.
+
+**Exports:** Analysis CSV; the vector feeds `pa_risk_m1.csv` (all 18 shipped labels plus one unknown label, one `N/A` recovery window).
+
+Example output:
+
+```json
+{
+  "records": [
+    { "measure": "vami_end", "vami_end": 103.043364572, "benchmarks": ["..."] },
+    { "measure": "max_drawdown", "max_drawdown": 0.0175, "benchmarks": ["..."] },
+    {
+      "measure": "positive_periods_pct",
+      "n_positive_periods": 4,
+      "positive_periods_pct": 66.666666667,
+      "benchmarks": [
+        { "name": "ACME INDEX", "n_positive_periods": 5, "positive_periods_pct": 83.333333333 },
+        "..."
+      ]
+    },
+    { "measure": "recovery_range", "recovery_range": null, "benchmarks": ["..."] },
+    { "measure": "skewness", "skewness": 0.12, "benchmarks": ["..."] },
+    {
+      "measure": "correlation",
+      "basis": "benchmark_relative",
+      "benchmarks": [
+        { "name": "ACME INDEX", "correlation": 0.95 },
+        "..."
+      ]
+    }
+  ],
+  "notes": [
+    "Ending VAMI re-emerges on base 100 (export prints base 1000); Max Drawdown enters the ratio key (export prints percent)",
+    "sharpe_ratio and sortino_ratio are echoed verbatim: they are not reproducible from the export's own return series at any annualization, so no annualization is claimed",
+    "unmapped risk labels echoed under slugs: skewness",
+    "rows with unparseable value cells: 1"
   ]
 }
 ```

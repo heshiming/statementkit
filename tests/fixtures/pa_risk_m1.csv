@@ -1,0 +1,22 @@
+Risk Measures Benchmark Comparison,MetaInfo,Analysis Period,"January 1, 2026 - June 30, 2026"
+Risk Measures Benchmark Comparison,Header,Risk Measure,BM1,BM1 Value,BM2,BM2 Value,BM3,BM3 Value,Account,Account Value
+Risk Measures Benchmark Comparison,Data,Ending VAMI:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,1030.43364572
+Risk Measures Benchmark Comparison,Data,Max Drawdown:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,1.75
+Risk Measures Benchmark Comparison,Data,Peak-To-Valley:,ACME INDEX,20260531 - 20260630,ACME BLENDED 60/40,20260430 - 20260531,ACME GROWTH,20260228 - 20260331,Account,20260531 - 20260630
+Risk Measures Benchmark Comparison,Data,Recovery:,ACME INDEX,20260228 - 20260331,ACME BLENDED 60/40,N/A,ACME GROWTH,20260430 - 20260531,Account,N/A
+Risk Measures Benchmark Comparison,Data,Sharpe Ratio:,ACME INDEX,0.5,ACME BLENDED 60/40,0.3,ACME GROWTH,0.2,Account,0.4
+Risk Measures Benchmark Comparison,Data,Sortino Ratio:,ACME INDEX,0.7,ACME BLENDED 60/40,0.5,ACME GROWTH,0.4,Account,0.6
+Risk Measures Benchmark Comparison,Data,Calmar Ratio:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,3.485714286
+Risk Measures Benchmark Comparison,Data,Standard Deviation:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,1.333572895
+Risk Measures Benchmark Comparison,Data,Downside Deviation:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,0.9
+Risk Measures Benchmark Comparison,Data,Turnover:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,450.25
+Risk Measures Benchmark Comparison,Data,Mean Return:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,0.508333333
+Risk Measures Benchmark Comparison,Data,Positive Periods:,ACME INDEX,5 (83.333333333),ACME BLENDED 60/40,3 (50),ACME GROWTH,4 (66.666666667),Account,4 (66.666666667)
+Risk Measures Benchmark Comparison,Data,Negative Periods:,ACME INDEX,1 (16.666666667),ACME BLENDED 60/40,3 (50),ACME GROWTH,2 (33.333333333),Account,2 (33.333333333)
+Risk Measures Benchmark Comparison,Data,Skewness:,ACME INDEX,1.0,ACME BLENDED 60/40,0.5,ACME GROWTH,1.5,Account,0.12
+Risk Measures Benchmark Comparison,Header,Risk Measure Relative to Benchmark,BM1,BM1 Value,BM2,BM2 Value,BM3,BM3 Value
+Risk Measures Benchmark Comparison,Data,Correlation:,ACME INDEX,0.95,ACME BLENDED 60/40,0.88,ACME GROWTH,0.91
+Risk Measures Benchmark Comparison,Data,Beta:,ACME INDEX,0.9,ACME BLENDED 60/40,1.05,ACME GROWTH,0.8
+Risk Measures Benchmark Comparison,Data,Alpha:,ACME INDEX,1.2,ACME BLENDED 60/40,-0.5,ACME GROWTH,2.0
+Risk Measures Benchmark Comparison,Data,Tracking Error:,ACME INDEX,2.5,ACME BLENDED 60/40,3.1,ACME GROWTH,4.0
+Risk Measures Benchmark Comparison,Data,Information Ratio:,ACME INDEX,0.5,ACME BLENDED 60/40,0.2,ACME GROWTH,-0.1

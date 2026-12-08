@@ -26,6 +26,7 @@ pub mod perf_summary;
 pub mod quality;
 pub mod realized_stlt;
 pub mod return_series;
+pub mod risk_measures;
 pub mod risk_ratios;
 pub mod risk_series;
 pub mod roll_yield;

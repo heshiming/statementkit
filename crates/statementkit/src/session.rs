@@ -881,6 +881,7 @@ impl Session {
             if !a.is_empty()
                 && !a.eq_ignore_ascii_case("total")
                 && !a.eq_ignore_ascii_case("totals")
+                && !a.eq_ignore_ascii_case("account")
             {
                 unit.account(a);
             }

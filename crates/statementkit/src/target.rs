@@ -381,6 +381,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             |p| plain(p, targets::growth_series::GrowthSeries::new()),
             &[],
         ),
+        (
+            "risk-measures",
+            |p| plain(p, targets::risk_measures::RiskMeasures::new()),
+            &[],
+        ),
     ]
 }
 
