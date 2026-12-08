@@ -54,6 +54,71 @@ pub fn year(text: &str) -> Option<String> {
     None
 }
 
+/// Month number from a month word or a >=3-letter prefix of one
+/// (case-insensitive): `January`, `Jan`, `sep`.
+fn month_of(word: &str) -> Option<u32> {
+    let w = word.trim().to_ascii_lowercase();
+    if w.len() < 3 {
+        return None;
+    }
+    MONTHS
+        .iter()
+        .find(|(name, _)| *name == w || name.starts_with(&w))
+        .map(|(_, i)| *i)
+}
+
+/// ISO first and last day of the month a label names: `Jan 2024`,
+/// `January 2024`, `202401` -> `("2024-01-01", "2024-01-31")`.
+/// Analysis-export series sections print labels in these forms.
+pub fn month_bounds(text: &str) -> Option<(String, String)> {
+    let t = text.trim();
+    let digits = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
+    let (y, m) = if t.len() == 6 && digits(t) {
+        (t[..4].parse::<u32>().ok()?, t[4..].parse::<u32>().ok()?)
+    } else {
+        let (word, y) = t.rsplit_once(' ')?;
+        (y.parse::<u32>().ok()?, month_of(word)?)
+    };
+    if !(1900..=2999).contains(&y) || !(1..=12).contains(&m) {
+        return None;
+    }
+    let first = format!("{y:04}-{m:02}-01");
+    let (ny, nm) = if m == 12 { (y + 1, 1) } else { (y, m + 1) };
+    let next = format!("{ny:04}-{nm:02}-01");
+    let last = days_to_iso(iso_to_days(&next)? - 1);
+    Some((first, last))
+}
+
+/// `12/04/26` or `12/04/2026` (US slash form) ->
+/// `Some("2026-12-04")`. Two-digit years pivot at 70: `26` reads 2026,
+/// `99` reads 1999. Strict: exact parts, month/day in range.
+pub fn slash_to_iso(text: &str) -> Option<String> {
+    let t = text.trim();
+    let (m, d, y) = match t.split_once('/') {
+        Some((m, rest)) => {
+            let (d, y) = rest.split_once('/')?;
+            (m, d, y)
+        }
+        None => return None,
+    };
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    if !(digits(m) && digits(d) && (digits(y) && (y.len() == 2 || y.len() == 4))) {
+        return None;
+    }
+    let m: u32 = m.parse().ok()?;
+    let d: u32 = d.parse().ok()?;
+    let y: u32 = if y.len() == 2 {
+        let yy: u32 = y.parse().ok()?;
+        if yy < 70 { 2000 + yy } else { 1900 + yy }
+    } else {
+        y.parse().ok()?
+    };
+    if !(1900..=2999).contains(&y) || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+        return None;
+    }
+    Some(format!("{y:04}-{m:02}-{d:02}"))
+}
+
 /// `YYYY-MM` for any IB-printed date form (see [`year`]).
 pub fn month_key(text: &str) -> Option<String> {
     let t = text.trim();
@@ -64,7 +129,7 @@ pub fn month_key(text: &str) -> Option<String> {
     if t.len() >= 7 && t.as_bytes().get(4) == Some(&b'-') && digits(&t[..4]) && digits(&t[5..7]) {
         return Some(t[..7].to_string());
     }
-    if let Some(iso) = stated_to_iso(t) {
+    if let Some(iso) = stated_to_iso(t).or_else(|| slash_to_iso(t)) {
         return Some(iso[..7].to_string());
     }
     if let Some((y, m)) = t.split_once(", ") {
@@ -88,7 +153,7 @@ pub fn date_to_days(text: &str) -> Option<i64> {
         format!("{}-{}-{}", &t[..4], &t[4..6], &t[6..8])
     } else if t.len() >= 10 && t.as_bytes()[4] == b'-' && t.as_bytes()[7] == b'-' {
         t[..10].to_string()
-    } else if let Some(iso) = stated_to_iso(t) {
+    } else if let Some(iso) = stated_to_iso(t).or_else(|| slash_to_iso(t)) {
         iso
     } else {
         t.to_string()
@@ -176,7 +241,10 @@ pub fn stated_period(text: &str) -> Option<(Option<String>, Option<String>, bool
 
 #[cfg(test)]
 mod tests {
-    use super::{days_to_iso, iso_to_days, stated_period, stated_to_iso};
+    use super::{
+        date_to_days, days_to_iso, iso_to_days, month_bounds, month_key, slash_to_iso,
+        stated_period, stated_to_iso,
+    };
 
     #[test]
     fn parses_stated_dates() {
@@ -251,5 +319,56 @@ mod tests {
         assert_eq!(days_to_iso(20458), "2026-01-05");
         assert_eq!(days_to_iso(-1), "1969-12-31");
         assert_eq!(days_to_iso(20457), "2026-01-04");
+    }
+
+    #[test]
+    fn month_labels_to_bounds() {
+        let mb = month_bounds;
+        assert_eq!(
+            mb("Jan 2024"),
+            Some(("2024-01-01".to_string(), "2024-01-31".to_string()))
+        );
+        assert_eq!(
+            mb(" February 2024 "),
+            Some(("2024-02-01".to_string(), "2024-02-29".to_string()))
+        );
+        assert_eq!(
+            mb("sep 2023"),
+            Some(("2023-09-01".to_string(), "2023-09-30".to_string()))
+        );
+        assert_eq!(
+            mb("December 2023"),
+            Some(("2023-12-01".to_string(), "2023-12-31".to_string()))
+        );
+        assert_eq!(
+            mb("202402"),
+            Some(("2024-02-01".to_string(), "2024-02-29".to_string()))
+        );
+        assert_eq!(
+            mb("202302"),
+            Some(("2023-02-01".to_string(), "2023-02-28".to_string()))
+        );
+        // rejects: 2-letter prefixes, unknown words, bad month, no space
+        assert_eq!(mb("Fe 2024"), None);
+        assert_eq!(mb("Smarch 2024"), None);
+        assert_eq!(mb("Jan 2024x"), None);
+        assert_eq!(mb("20241"), None);
+        assert_eq!(mb("202413"), None);
+    }
+
+    #[test]
+    fn slash_dates_to_iso() {
+        assert_eq!(slash_to_iso("12/04/26").as_deref(), Some("2026-12-04"));
+        assert_eq!(slash_to_iso("12/04/99").as_deref(), Some("1999-12-04"));
+        assert_eq!(slash_to_iso("2/5/26").as_deref(), Some("2026-02-05"));
+        assert_eq!(slash_to_iso("12/04/2026").as_deref(), Some("2026-12-04"));
+        assert_eq!(slash_to_iso("13/01/26"), None);
+        assert_eq!(slash_to_iso("12/32/26"), None);
+        assert_eq!(slash_to_iso("12-04-26"), None);
+        assert_eq!(slash_to_iso("12/04/202"), None);
+        assert_eq!(slash_to_iso("12/04"), None);
+        // month_key and date_to_days accept the slash form too
+        assert_eq!(month_key("12/04/26").as_deref(), Some("2026-12"));
+        assert_eq!(date_to_days("12/04/2026"), date_to_days("December 4, 2026"));
     }
 }
