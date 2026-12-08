@@ -15,6 +15,7 @@ pub mod family_stated;
 pub mod financing_legs;
 pub mod flow_timing;
 pub mod fx_exposure;
+pub mod growth_series;
 pub mod idle_cash;
 pub mod income;
 pub mod interest;

@@ -124,6 +124,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [perf-summary](#perf-summary) | Analysis export |
 | [account-rollup](#account-rollup) | Analysis export |
 | [return-series](#return-series) | Analysis export |
+| [growth-series](#growth-series) | Analysis export |
 
 ## Portfolio analysis
 
@@ -252,6 +253,42 @@ Example output:
   ],
   "notes": [
     "returns echo the statement's own scale (percent)",
+    "rows whose benchmark names differ from the column's first name: 3"
+  ]
+}
+```
+
+### growth-series
+
+Monthly index-level series from the `Cumulative Benchmark Comparison` section, one record per month row. That section prints cumulative-to-date **percent** per column (verified against the monthly section by recompute: chaining the monthly percents reproduces it), and this target renders levels on a base of 100 — the VAMI form, `level = 100 + cumulative_percent` — so the portfolio (`vami`) and every benchmark arrive as comparable index levels, never renormalized. Benchmark name columns behave exactly as in [return-series](#return-series): row-stated names, drift counted in a note.
+
+**Exports:** Analysis CSV; the vector feeds the Cumulative section of `pa_series_m1.csv`.
+
+Example output:
+
+```json
+{
+  "frequency": "monthly",
+  "records": [
+    {
+      "period_from": "2026-01-01",
+      "period_to": "2026-01-31",
+      "vami": 101.5,
+      "benchmarks": [
+        { "name": "ACME INDEX", "level": 101.1 },
+        { "name": "ACME BLENDED 60/40", "level": 100.8 },
+        { "name": "ACME GROWTH", "level": 102.2 }
+      ]
+    },
+    {
+      "period_from": "2026-02-01",
+      "period_to": "2026-02-28",
+      "vami": 101.1955,
+      "...": "..."
+    }
+  ],
+  "notes": [
+    "levels are VAMI on base 100: 100 + the stated cumulative percent",
     "rows whose benchmark names differ from the column's first name: 3"
   ]
 }
