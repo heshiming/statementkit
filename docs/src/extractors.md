@@ -130,6 +130,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [holdings](#holdings) | Analysis export |
 | [concentration](#concentration) | Analysis export |
 | [window-performance](#window-performance) | Analysis export |
+| [perf-attribution](#perf-attribution) | Analysis export |
 
 ## Portfolio analysis
 
@@ -493,6 +494,33 @@ Example output:
   "notes": [
     "Total subtotal rows excluded: 1",
     "allocation-table rows skipped (NAV/share levels, not period gains): 4",
+    "rows with non-numeric cells: 1"
+  ]
+}
+```
+
+### perf-attribution
+
+Brinson attribution against a named benchmark, from the `Performance Attribution vs. <benchmark>` sections. The benchmark label is embedded in the section title — the section is matched by the `Performance Attribution vs. ` **prefix** and the label ships as record data (`benchmark`), never as an object key, so vectors stay name-stable for any benchmark. The section prints two SubSection table grammars, selected by the `SubSection` cell: `Contribution To Return` (`AccountContributionToReturn` / `BM_ContributionToReturn` / `ContributionToReturnDifference`) unfolds to `{benchmark, sector, account_contribution_pct, benchmark_contribution_pct, difference_pct}`, and `Attribution Effect` (`Allocation` [`Interaction`] `Selection` `Total`) unfolds to `{benchmark, sector, allocation_effect_pct, [interaction_effect_pct,] selection_effect_pct, total_effect_pct}` — the interaction key appears **only** for benchmarks whose export prints that column. Columns are resolved by header name, the percent-point cells echo verbatim under `_pct` keys, and `Total` sector rows are excluded and counted. When several benchmarks are attributed in one file every record carries its own `benchmark` and the fragment-level `benchmark` shows the first label (noted).
+
+**Exports:** Analysis CSV; the vector feeds `pa_attrib_m1.csv` (both SubSections vs one benchmark, `Total` rows, an `N/A` effect cell, and a second benchmark whose effects add the `Interaction` column).
+
+Example output:
+
+```json
+{
+  "benchmark": "ACME INDEX",
+  "contributions": [
+    { "benchmark": "ACME INDEX", "sector": "Financials", "account_contribution_pct": 1.2, "benchmark_contribution_pct": 0.8, "difference_pct": 0.4 }
+  ],
+  "effects": [
+    { "benchmark": "ACME INDEX", "sector": "Financials", "allocation_effect_pct": 0.3, "selection_effect_pct": 0.9, "total_effect_pct": 1.2 },
+    { "benchmark": "ACME INDEX", "sector": "Energy", "allocation_effect_pct": -0.2, "selection_effect_pct": null, "total_effect_pct": null },
+    { "benchmark": "ACME BLENDED 60/40", "sector": "Financials", "allocation_effect_pct": 0.2, "interaction_effect_pct": 0.1, "selection_effect_pct": 0.9, "total_effect_pct": 1.2 }
+  ],
+  "notes": [
+    "attribution sections vs 2 benchmarks; every record carries its benchmark",
+    "Total subtotal rows excluded: 2",
     "rows with non-numeric cells: 1"
   ]
 }

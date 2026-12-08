@@ -25,6 +25,7 @@ pub mod interest;
 pub mod leverage;
 pub mod metrics;
 pub mod nav_series;
+pub mod perf_attribution;
 pub mod perf_summary;
 pub mod quality;
 pub mod realized_stlt;
