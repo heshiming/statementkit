@@ -1,0 +1,30 @@
+Allocation by Asset Class,MetaInfo,Analysis Period,"January 1, 2026 - May 31, 2026"
+Allocation by Asset Class,Header,Date,Equities,Fixed Income,Cash,NAV
+Allocation by Asset Class,Data,202601,600000,300000,100000,1000000
+Allocation by Asset Class,Data,202602,620000,295000,100000,1015000
+Allocation by Asset Class,Data,202603,605000,298000,101850,1004850
+Allocation by Asset Class,Data,202604,615000,310000,104970.75,1029970.75
+Allocation by Asset Class,Data,202605,620000,315000,105270.6,1040270.6
+Performance by Asset Class,MetaInfo,Analysis Period,"January 1, 2026 - May 31, 2026"
+Performance by Asset Class,Header,Date,Equities,Fixed Income,Cash
+Performance by Asset Class,Data,202601,1.2,-0.4,0.1
+Performance by Asset Class,Data,202602,1.8,-0.2,0.05
+Performance by Asset Class,Data,202603,-0.9,N/A,0.2
+Performance by Asset Class,Data,202604,1.6,0.5,0.05
+Performance by Asset Class,Data,202605,0.9,0.4,0.03
+Allocation by Financial Instrument,MetaInfo,Analysis Period,"January 1, 2026 - May 31, 2026"
+Allocation by Financial Instrument,Header,Date,Stocks,ETFs,Treasury Bills,NAV
+Allocation by Financial Instrument,Data,202601,500000,300000,200000,1000000
+Allocation by Financial Instrument,Data,202602,520000,290000,205000,1015000
+Allocation by Financial Instrument,Data,202603,505000,295000,204850,1004850
+Allocation by Financial Instrument,Data,202604,515000,305000,209970.75,1029970.75
+Allocation by Financial Instrument,Data,202605,520000,310000,210270.6,1040270.6
+Performance by Financial Instrument,MetaInfo,Analysis Period,"January 1, 2026 - May 31, 2026"
+Performance by Financial Instrument,Header,Date,Stocks,ETFs,Treasury Bills
+Performance by Financial Instrument,Data,202512,0.5,0.3,0.01
+Performance by Financial Instrument,Data,202601,1.1,1.4,0.02
+Performance by Financial Instrument,Data,202602,1.1,1.4,0.02
+Performance by Financial Instrument,Data,202603,1.1,1.4,0.02
+Performance by Financial Instrument,Data,202604,1.1,1.4,0.02
+Performance by Financial Instrument,Data,202605,1.1,1.4,0.02
+Performance by Financial Instrument,Data,Total,4.6,2.4,0.13

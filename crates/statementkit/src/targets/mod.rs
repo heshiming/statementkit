@@ -2,6 +2,7 @@
 
 pub mod account_rollup;
 pub mod alloc;
+pub mod allocation_series;
 pub mod attribution;
 pub mod basis_recon;
 pub mod borrow_fees;

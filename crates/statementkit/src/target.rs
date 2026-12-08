@@ -382,6 +382,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &[],
         ),
         (
+            "allocation-series",
+            |p| plain(p, targets::allocation_series::AllocationSeries::new()),
+            &[],
+        ),
+        (
             "risk-measures",
             |p| plain(p, targets::risk_measures::RiskMeasures::new()),
             &[],

@@ -126,6 +126,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [return-series](#return-series) | Analysis export |
 | [growth-series](#growth-series) | Analysis export |
 | [risk-measures](#risk-measures) | Analysis export |
+| [allocation-series](#allocation-series) | Analysis export |
 
 ## Portfolio analysis
 
@@ -337,6 +338,44 @@ Example output:
     "sharpe_ratio and sortino_ratio are echoed verbatim: they are not reproducible from the export's own return series at any annualization, so no annualization is claimed",
     "unmapped risk labels echoed under slugs: skewness",
     "rows with unparseable value cells: 1"
+  ]
+}
+```
+
+### allocation-series
+
+Monthly bucket mix and bucket returns merged from the four `Allocation/Performance by Asset Class|Financial Instrument` sections: one record per class and month, `class` being `asset_class` or `instrument`. Bucket columns are data-driven from each section's header, and the two classes keep disjoint bucket sets. The Allocation sections print each bucket's **NAV amount** (the amounts sum to the row `NAV`, verified against real exports) and the row `NAV` is the portfolio's own NAV chain — so `nav` and the bucket returns echo the export, while `weights_pct` is derived: `bucket_amount / row_nav × 100`, exact decimal. A month printed only in one of the paired sections still renders one record with the other side's keys null, so readers always see the same shape.
+
+**Exports:** Analysis CSV; the vector feeds `pa_mix_m1.csv` (two classes, five months, disjoint buckets, one performance-only month, one `Total` footer row, one `N/A` cell).
+
+Example output:
+
+```json
+{
+  "frequency": "monthly",
+  "records": [
+    {
+      "period_from": "2026-01-01",
+      "period_to": "2026-01-31",
+      "class": "asset_class",
+      "nav": 1000000,
+      "weights_pct": { "Equities": 60, "Fixed Income": 30, "Cash": 10 },
+      "returns_pct": { "Equities": 1.2, "Fixed Income": -0.4, "Cash": 0.1 }
+    },
+    {
+      "period_from": "2025-12-01",
+      "period_to": "2025-12-31",
+      "class": "instrument",
+      "nav": null,
+      "weights_pct": { "Stocks": null, "ETFs": null, "Treasury Bills": null },
+      "returns_pct": { "Stocks": 0.5, "ETFs": 0.3, "Treasury Bills": 0.01 }
+    },
+    { "period_from": "2026-02-01", "period_to": "2026-02-28", "...": "..." }
+  ],
+  "notes": [
+    "weights_pct is derived: bucket amount over the row NAV (the export prints bucket amounts, not percents)",
+    "Total subtotal rows skipped: 1",
+    "non-numeric cells rendered null: 1"
   ]
 }
 ```
