@@ -19,3 +19,6 @@ bindings/java/target/
 
 # docs build output
 docs/book/
+
+# internal plans (kept local, not part of the repo)
+docs/plan/
