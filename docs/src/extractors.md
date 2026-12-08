@@ -57,6 +57,31 @@ Every report ends with a `meta` block. `files` carries one entry per fed unit, i
 }
 ```
 
+## Input families: statements and analysis exports
+
+An **ACTIVITY STATEMENT** (CSV or Flex XML) describes ONE period per file — event rows plus that period's NAV snapshot; a PERIOD STAMP (`period_from`/`to`) binds every fact. A **PORTFOLIO-ANALYSIS EXPORT** (CSV) covers a whole analysis window in ONE file: monthly-frequency TIME SERIES (returns, growth, mix), AS-OF SNAPSHOTS (holdings, concentration) stamped `as_of`, and PERIOD ROLLUPS (trade summary, contribution) stamped by the file's analysis period. The output grammar mirrors the input: series records are frequency-stamped, snapshot records carry `as_of`, rollups state their period once per fragment. Consumers choose by `meta.files[*].format`.
+
+Detection is content-based, never file-name-based: a CSV unit that prints a `MetaInfo` row or an `Introduction` section is tagged `"ibkr-portfolio-csv"` in place of the generic `"ibkr-stmt-csv"`; both `meta.files[*].format` and `meta.sources[*].format` carry the refined tag.
+
+`MetaInfo` rows are a third row type of the analysis family — section-scoped key/value pairs:
+
+```text
+Key Statistics,MetaInfo,Analysis Period,"January 1, 2026 - December 31, 2026"
+Dividends,MetaInfo,As Of,"December 15, 2026"
+```
+
+The session harvests `Analysis Period` into the unit's period (so `meta.files[*].from`/`to` bound the analysis window) and `As Of` into `meta.files[*].to` when no period end is otherwise known; targets receive every pair through the `on_section_meta` hook, and the count appears in `FileSummary.meta_rows`. The `Introduction` section's first data row names the report entity (the family's statement account), its `BaseCurrency` (surfaced as `meta.files[*].currency`) and the analysis window.
+
+Three analysis sections carry content identical to activity-statement sections and are projected onto them at section open — inputs rename, output names never change — so `xirr`, `interest` and `dividends` consume portfolio files with no duplicated logic:
+
+| analysis section (raw) | projected to | column renames |
+|---|---|---|
+| `Deposits And Withdrawals` | `Deposits & Withdrawals` | `Date` → `Settle Date` |
+| `Interest Details` | `Interest` | — (rows are already base-currency converted; no `Currency` column) |
+| `Dividends` | `Dividends` (identity) | `PayDate` → `Pay Date`, `Ex-Date` → `Ex Date` |
+
+Everything else keeps its raw title for the analysis-only targets (`perf-summary`, `holdings`, `return-series`, …). The contamination contract: feeding a portfolio file leaves every other target's fragment in its empty shape — event and NAV-series readers see no rows they can read — while the three projected sections above flow normally.
+
 ## Quick index
 
 | Target | Statements |

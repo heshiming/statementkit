@@ -41,6 +41,10 @@ pub trait Target {
     fn name(&self) -> &'static str;
     fn on_file_begin(&mut self) {}
     fn on_meta(&mut self, _key: &str, _value: &str) {}
+    /// A section-scoped `MetaInfo` key/value (portfolio-analysis
+    /// exports); fires against the section named by field 1,
+    /// independent of the active section cursor.
+    fn on_section_meta(&mut self, _section: &str, _key: &str, _value: &str) {}
     /// Per unit before `on_file_end`: every account the unit names and
     /// its primary (statement) account, when known.
     fn on_file_accounts(&mut self, _accounts: &[String], _primary: Option<&str>) {}

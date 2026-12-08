@@ -81,8 +81,12 @@ pub struct FileSummary {
     pub short_rows: usize,
     /// Data rows with no section opened yet.
     pub orphan_rows: usize,
-    /// Rows whose row type is neither `Header`, `Data` nor `Row`.
+    /// Rows whose row type is neither `Header`, `Data`, `Row` nor
+    /// `MetaInfo`.
     pub other_rows: usize,
+    /// Section-scoped `MetaInfo` key/value rows (portfolio-analysis
+    /// exports).
+    pub meta_rows: usize,
     /// CSV records dropped as malformed.
     pub bad_rows: usize,
 }
@@ -267,6 +271,32 @@ fn row_money(
         }
     }
     if any { Some(Some(sum)) } else { None }
+}
+
+/// Portfolio-analysis projection: at section open on a portfolio
+/// export, the three sections whose content matches an activity
+/// statement target are renamed to the title that target reads.
+/// Input-only renames; output names belong to the targets. Every
+/// other title is presented raw.
+fn pamap(title: &str, fields: &[String]) -> (String, Vec<String>) {
+    let (t, cols): (&str, &[(&str, &str)]) = match title {
+        "Deposits And Withdrawals" => ("Deposits & Withdrawals", &[("Date", "Settle Date")]),
+        "Interest Details" => ("Interest", &[]),
+        "Dividends" => (
+            "Dividends",
+            &[("PayDate", "Pay Date"), ("Ex-Date", "Ex Date")],
+        ),
+        _ => return (title.to_string(), fields.to_vec()),
+    };
+    let mut f = fields.to_vec();
+    for slot in &mut f {
+        for (from, to) in cols {
+            if slot == from {
+                *slot = (*to).to_string();
+            }
+        }
+    }
+    (t.to_string(), f)
 }
 
 /// A row's selection key: the `Symbol` column when present and
@@ -687,15 +717,45 @@ impl Session {
             }
             return;
         }
+        if rtype == "MetaInfo" {
+            // Family refine (content-based, never file-name-based).
+            if self.format == Some("ibkr-stmt-csv") {
+                self.format = Some("ibkr-portfolio-csv");
+            }
+            if rec.len() < 4 {
+                self.file.other_rows += 1;
+                return;
+            }
+            self.file.meta_rows += 1;
+            match rec[2].as_str() {
+                "Analysis Period" => self.unit.period_text = Some(rec[3].clone()),
+                "As Of" if self.unit.to.is_none() => {
+                    self.unit.to = dates::stated_to_iso(&rec[3]);
+                }
+                _ => {}
+            }
+            for t in self.targets.iter_mut() {
+                t.on_section_meta(&rec[0], &rec[2], &rec[3]);
+            }
+            return;
+        }
         if rtype == "Header" {
+            if self.format == Some("ibkr-stmt-csv") && rec[0] == "Introduction" {
+                self.format = Some("ibkr-portfolio-csv");
+            }
+            let (title, fields) = if self.format == Some("ibkr-portfolio-csv") {
+                pamap(&rec[0], &rec[2..])
+            } else {
+                (rec[0].clone(), rec[2..].to_vec())
+            };
             self.file.sections.push(SectionSummary {
-                title: rec[0].clone(),
-                fields: rec[2..].to_vec(),
+                title: title.clone(),
+                fields: fields.clone(),
                 rows: 0,
             });
             self.cur = Some(self.file.sections.len() - 1);
             for t in self.targets.iter_mut() {
-                t.on_section(&rec[0], &rec[2..]);
+                t.on_section(&title, &fields);
             }
             return;
         }
@@ -732,8 +792,7 @@ impl Session {
             self.file.other_rows += 1;
             return;
         }
-        let mut title: &str = &rec[0];
-        if title == "Change in NAV" {
+        if rec[0] == "Change in NAV" {
             let want = "Change in Combined NAV";
             match self.file.sections.iter().rposition(|s| s.title == want) {
                 Some(i) => self.cur = Some(i),
@@ -761,7 +820,6 @@ impl Session {
                     }
                 },
             }
-            title = want;
         }
         let Some(i) = self.cur else {
             self.file.orphan_rows += 1;
@@ -776,6 +834,10 @@ impl Session {
             unit,
             ..
         } = self;
+        // Dispatch on the OPENED section title: portfolio-analysis
+        // projection renames at the Header; rows still print the raw
+        // section name on every line.
+        let title: &str = &file.sections[i].title;
         let row = RowRef {
             title,
             fields: &file.sections[i].fields,
@@ -796,6 +858,22 @@ impl Session {
                     }
                 }
                 _ => {}
+            }
+        } else if title == "Introduction" {
+            // The report entity IS this family's statement account.
+            if let Some(a) = row.cell("Account") {
+                unit.set_primary(a);
+            }
+            if unit.currency.is_none() {
+                if let Some(c) = row.cell("BaseCurrency") {
+                    let c = c.trim().to_string();
+                    if !c.is_empty() {
+                        unit.currency = Some(c.clone());
+                        if let Some(sel) = sel.as_mut() {
+                            sel.base_ccy = c;
+                        }
+                    }
+                }
             }
         } else if let Some(a) = row.cell("Account") {
             unit.account(a);

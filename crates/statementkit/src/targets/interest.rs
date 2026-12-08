@@ -135,16 +135,22 @@ impl Target for Interest {
                 }
             }
             "Interest" => {
-                let (Some(ccy), Some(raw_date), Some(desc), Some(raw)) = (
-                    row.cell("Currency"),
+                let (Some(raw_date), Some(desc), Some(raw)) = (
                     row.cell("Date"),
                     row.cell("Description"),
                     row.cell("Amount"),
                 ) else {
                     return;
                 };
-                let (Ok(amount), Some(date)) = (Dec::parse(raw), dates::stated_to_iso(raw_date))
-                else {
+                let base = self.file_base.clone();
+                // Portfolio-analysis exports omit Currency: their
+                // Amount column is already base-currency converted.
+                let ccy = row.cell("Currency").unwrap_or(&base).to_string();
+                let (Ok(amount), Some(date)) = (
+                    Dec::parse(raw),
+                    dates::stated_to_iso(raw_date)
+                        .or_else(|| dates::date_to_days(raw_date).map(dates::days_to_iso)),
+                ) else {
                     return;
                 };
                 let d = desc.to_string();
@@ -154,7 +160,7 @@ impl Target for Interest {
                     self.linked += 1;
                 }
                 let r = Row {
-                    ccy: ccy.to_string(),
+                    ccy,
                     date,
                     desc: d,
                     amount,
