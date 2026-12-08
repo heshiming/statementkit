@@ -1,7 +1,7 @@
-//! `risk-series`: equity curve per grain with volatility and drawdown.
+//! `risk-series`: equity curve per frequency with volatility and drawdown.
 //!
 //! Points come from the shared [`curve`] ingest (one de-flowed point
-//! per file, grain-grouped). Volatility = sample stdev of simple
+//! per file, frequency-grouped). Volatility = sample stdev of simple
 //! returns annualized by sqrt(periods per year): 252 for daily, mean
 //! calendar spacing otherwise. Drawdown walks the same curve: peak
 //! tracking, trough = min ratio, recovery = first point back at the
@@ -51,13 +51,13 @@ impl Target for RiskSeries {
         let mut notes = vec![Value::Str(
             "volatility and drawdown are f64 ratios rounded to 6 decimals".to_string(),
         )];
-        for (grain, raw) in &self.curve.points {
+        for (frequency, raw) in &self.curve.points {
             let pts = sorted_dedup(raw);
             duplicates += raw.len() - pts.len();
-            let vol = volatility(&pts, curve::annual_freq(grain, &pts));
+            let vol = volatility(&pts, curve::annual_freq(frequency, &pts));
             let dd = drawdown(&pts);
             let mut members = vec![
-                ("grain".to_string(), Value::Str(grain.to_string())),
+                ("frequency".to_string(), Value::Str(frequency.to_string())),
                 ("points".to_string(), Value::Num(pts.len().to_string())),
                 ("from".to_string(), Value::Str(pts[0].date.clone())),
                 (
@@ -108,10 +108,12 @@ impl Target for RiskSeries {
                     },
                 ),
             ];
-            if *grain == "range" {
+            if *frequency != "daily" {
                 members.push((
                     "note".to_string(),
-                    Value::Str("range grain cannot see intra-period drawdown".to_string()),
+                    Value::Str(format!(
+                        "frequency {frequency} cannot see intra-period drawdown"
+                    )),
                 ));
             }
             series.push(Value::Obj(members));
@@ -124,7 +126,7 @@ impl Target for RiskSeries {
         }
         if duplicates > 0 {
             notes.push(Value::Str(format!(
-                "same-date points within a grain, last kept: {duplicates}"
+                "same-date points within a frequency, last kept: {duplicates}"
             )));
         }
         Value::Obj(vec![

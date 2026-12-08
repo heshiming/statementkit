@@ -62,7 +62,7 @@ fn curve_matches_vector() {
 #[test]
 fn alpha_adds_a_level_and_dedups() {
     let base = report("tail-risk", None);
-    assert_eq!(base.matches("\"alpha\":").count(), 4, "{base}"); // 2 levels x 2 grains
+    assert_eq!(base.matches("\"alpha\":").count(), 4, "{base}"); // 2 levels x 2 frequencies
     let added = report("tail-risk", Some("alpha=0.9"));
     assert!(added.contains("\"alpha\":0.9,"), "{added}");
     assert_eq!(added.matches("\"alpha\":").count(), 6, "{added}");

@@ -62,7 +62,7 @@ fn single_day_record_exact_text() {
     let report = report_csv(&[csv]);
     let want = "{\"files\":1,\"targets\":{\"nav-series\":{\"records\":[{\
         \"period\":\"May 5, 2026\",\"period_from\":\"2026-05-05\",\"period_to\":\"2026-05-05\",\
-        \"grain\":\"day\",\"opening_nav\":100,\"closing_nav\":115,\"period_pnl\":20,\
+        \"frequency\":\"daily\",\"opening_nav\":100,\"closing_nav\":115,\"period_pnl\":20,\
         \"components\":{\"Mark-to-Market\":20,\"Interest\":null,\"Dividends\":null,\
         \"Commissions\":null,\"Withholding Tax\":null,\"Change in Interest Accruals\":null,\
         \"Change in Dividend Accruals\":null,\"Other FX Translations\":null,\
@@ -108,16 +108,16 @@ fn two_blocks_in_one_file_make_two_records() {
                  Change in NAV,Data,Mark-to-Market,1\n";
     let csv = format!("Statement,Data,Period,\"May 5, 2026\"\n{block}{block}");
     let report = report_csv(&[csv.as_bytes()]);
-    assert_eq!(report.match_indices("\"grain\":\"day\"").count(), 2);
+    assert_eq!(report.match_indices("\"frequency\":\"daily\"").count(), 2);
 }
 
 #[test]
-fn missing_period_gives_unknown_grain() {
+fn missing_period_gives_unknown_frequency() {
     let csv = b"Change in Combined NAV,Header,Field,Value\n\
                 Change in NAV,Data,Starting Value,1\n\
                 Change in NAV,Data,Ending Value,1\n";
     let report = report_csv(&[csv]);
-    assert!(report.contains("\"grain\":\"unknown\""));
+    assert!(report.contains("\"frequency\":\"unknown\""));
     assert!(report.contains("unparsable statement Period: 1"));
 }
 

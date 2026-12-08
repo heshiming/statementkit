@@ -119,6 +119,60 @@ pub fn slash_to_iso(text: &str) -> Option<String> {
     Some(format!("{y:04}-{m:02}-{d:02}"))
 }
 
+/// Period size of a calendar interval, in SDMX `CL_FREQ` adjective
+/// forms: `daily | monthly | quarterly | annual | irregular`.
+/// Calendar-aligned endpoints only (first day through last day of the
+/// same month/quarter/year); anything else is `irregular`; a
+/// non-ISO endpoint is `unknown`.
+pub fn frequency(from: &str, to: &str) -> &'static str {
+    fn parts(s: &str) -> Option<(u32, u32, u32)> {
+        let d = |a: usize, b: usize| s.get(a..b)?.parse().ok();
+        let (y, m, dday) = (d(0, 4)?, d(5, 7)?, d(8, 10)?);
+        (s.len() == 10 && (1900..=2999).contains(&y) && (1..=12).contains(&m))
+            .then_some((y, m, dday))?;
+        Some((y, m, dday))
+    }
+    fn last_day(y: u32, m: u32) -> Option<String> {
+        let (ny, nm) = if m == 12 { (y + 1, 1) } else { (y, m + 1) };
+        Some(days_to_iso(
+            iso_to_days(&format!("{ny:04}-{nm:02}-01"))? - 1,
+        ))
+    }
+    fn classify(from: &str, to: &str) -> Option<&'static str> {
+        let (fy, fm, fd) = parts(from)?;
+        let (ty, tm, _) = parts(to)?;
+        if from == to {
+            return Some("daily");
+        }
+        if fd != 1 || fy != ty || tm < fm {
+            return Some("irregular");
+        }
+        if to != last_day(ty, tm)? {
+            return Some("irregular");
+        }
+        if fm == tm {
+            return Some("monthly");
+        }
+        if fm % 3 == 1 && tm == fm + 2 {
+            return Some("quarterly");
+        }
+        if fm == 1 && tm == 12 {
+            return Some("annual");
+        }
+        Some("irregular")
+    }
+    classify(from, to).unwrap_or("unknown")
+}
+
+/// [`frequency`] over optional endpoints: absent endpoints are
+/// `unknown`.
+pub fn frequency_or_unknown(from: Option<&str>, to: Option<&str>) -> &'static str {
+    match (from, to) {
+        (Some(a), Some(b)) => frequency(a, b),
+        _ => "unknown",
+    }
+}
+
 /// `YYYY-MM` for any IB-printed date form (see [`year`]).
 pub fn month_key(text: &str) -> Option<String> {
     let t = text.trim();
@@ -242,8 +296,8 @@ pub fn stated_period(text: &str) -> Option<(Option<String>, Option<String>, bool
 #[cfg(test)]
 mod tests {
     use super::{
-        date_to_days, days_to_iso, iso_to_days, month_bounds, month_key, slash_to_iso,
-        stated_period, stated_to_iso,
+        date_to_days, days_to_iso, frequency, frequency_or_unknown, iso_to_days, month_bounds,
+        month_key, slash_to_iso, stated_period, stated_to_iso,
     };
 
     #[test]
@@ -354,6 +408,28 @@ mod tests {
         assert_eq!(mb("Jan 2024x"), None);
         assert_eq!(mb("20241"), None);
         assert_eq!(mb("202413"), None);
+    }
+
+    #[test]
+    fn frequency_forms() {
+        assert_eq!(frequency("2024-03-05", "2024-03-05"), "daily");
+        assert_eq!(frequency("2024-02-01", "2024-02-29"), "monthly");
+        assert_eq!(frequency("2023-02-01", "2023-02-28"), "monthly");
+        assert_eq!(frequency("2024-01-01", "2024-03-31"), "quarterly");
+        assert_eq!(frequency("2024-04-01", "2024-06-30"), "quarterly");
+        assert_eq!(frequency("2024-01-01", "2024-12-31"), "annual");
+        // not calendar-aligned -> irregular
+        assert_eq!(frequency("2024-02-01", "2024-02-28"), "irregular");
+        assert_eq!(frequency("2024-01-15", "2024-02-14"), "irregular");
+        assert_eq!(frequency("2024-01-01", "2024-02-29"), "irregular");
+        assert_eq!(frequency("2024-01-01", "2025-12-31"), "irregular");
+        assert_eq!(frequency("nope", "2024-01-31"), "unknown");
+        assert_eq!(frequency("2024-13-01", "2024-13-31"), "unknown");
+        assert_eq!(frequency_or_unknown(None, Some("2024-01-31")), "unknown");
+        assert_eq!(
+            frequency_or_unknown(Some("2024-01-01"), Some("2024-01-31")),
+            "monthly"
+        );
     }
 
     #[test]

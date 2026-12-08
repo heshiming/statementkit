@@ -14,7 +14,7 @@
 //! - annual `Borrow Fee Details` is a partial extract — where a file
 //!   also posts `USD Borrow Fees for Mon-YYYY` rows in `Interest`, the
 //!   postings are the annual control total and the gap is reported;
-//! - the two grains are never added together.
+//! - the two sources are never added together.
 //!
 //! Detail rows are deduplicated across overlapping files by
 //! (symbol, value date, quantity, fee). `Fee Rate (%)` is a percent
@@ -247,7 +247,7 @@ impl Target for BorrowFees {
             Value::Str("statement P&L is gross of borrow fees (identity checks verified); fee stays its own line, never subtracted from realized here".to_string()),
             Value::Str("fee/share-day and fee/%-of-value-day are blended ratios; the Fee Rate (%) column is a percent form and is not parsed".to_string()),
             Value::Str("annual Borrow Fee Details is a partial extract: the Interest postings are the annual control".to_string()),
-            Value::Str("detail and Interest posting grains are the same fee; they are never added together".to_string()),
+            Value::Str("detail and Interest postings are the same fee; they are never added together".to_string()),
         ];
         if control_bad > 0 {
             notes.push(Value::Str(format!(
@@ -257,7 +257,7 @@ impl Target for BorrowFees {
         }
         for (seq, posting) in &annual_gaps {
             notes.push(Value::Str(format!(
-                "file seq {seq}: both fee grains present; Interest posting total {posting} is the annual control, detail is a partial extract"
+                "file seq {seq}: both fee sources present; Interest posting total {posting} is the annual control, detail is a partial extract"
             )));
         }
         if self.dupes > 0 {

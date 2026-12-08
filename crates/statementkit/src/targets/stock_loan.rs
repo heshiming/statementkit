@@ -9,7 +9,7 @@
 //! held-day-weighted: income ÷ Σ(collateral × days(Start→Value)) ×
 //! 365. The annual `Interest` section's SYEP description bucket is a
 //! control total only — compared, reported as residual, never added
-//! to the detail rows (same money, two grains). No annual file
+//! to the detail rows (same money, two sources). No annual file
 //! carries loan termination; closed loans appear only via their fee
 //! windows.
 
@@ -164,7 +164,7 @@ impl Target for StockLoan {
                 (
                     "notes".to_string(),
                     Value::Arr(vec![Value::Str(
-                        "no stock-loan tables in these files; annual grain only in this corpus"
+                        "no stock-loan tables in these files; annual templates only in this corpus"
                             .to_string(),
                     )]),
                 ),

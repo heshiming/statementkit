@@ -4,13 +4,13 @@
 //! `Realized & Unrealized Performance Summary` columns `Realized S/T
 //! Profit | S/T Loss | L/T Profit | L/T Loss` and the `Unrealized
 //! S/T * | L/T *` columns, summed per file's account-year. The
-//! holding-period grain is IB's own: lot granularity is NOT in the
+//! holding-period timing is IB's own: lot granularity is NOT in the
 //! file and IB's holding-period convention governs, not the reader's
 //! tax jurisdiction. Never rebuild these from `Trades` dates — FIFO
 //! holds are approximations. The embedded `Total` row is excluded
 //! before summing. Annual templates additionally carry per-symbol
 //! `Month & Year to Date Performance Summary` for the same read at
-//! month grain; not parsed here.
+//! month level; not parsed here.
 
 use crate::dates;
 use crate::dec::Dec;
@@ -148,9 +148,9 @@ impl Target for RealizedStlt {
             (
                 "notes".to_string(),
                 Value::Arr(vec![
-                    Value::Str("IB's shipped S/T-L/T grain, symbol-aggregated, under IB's holding-period convention; lot granularity is not in the file".to_string()),
+                    Value::Str("IB's shipped S/T-L/T holding-period convention, symbol-aggregated; lot granularity is not in the file".to_string()),
                     Value::Str("not recomputed from Trades dates: FIFO holds are approximations".to_string()),
-                    Value::Str("annual templates also carry per-symbol Month & Year to Date Performance Summary for the same read at month grain".to_string()),
+                    Value::Str("annual templates also carry per-symbol Month & Year to Date Performance Summary for the same read at month level".to_string()),
                 ]),
             ),
         ])

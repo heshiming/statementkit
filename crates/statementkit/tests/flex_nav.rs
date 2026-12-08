@@ -17,7 +17,7 @@ fn xml_year_statement_is_a_range_record() {
     let got = report("flex_sample.xml");
     assert!(
         got.contains(
-            "\"period\":\"2024-01-01 - 2024-12-31\",\"period_from\":\"2024-01-01\",\"period_to\":\"2024-12-31\",\"grain\":\"range\""
+            "\"period\":\"2024-01-01 - 2024-12-31\",\"period_from\":\"2024-01-01\",\"period_to\":\"2024-12-31\",\"frequency\":\"annual\""
         ),
         "{got}"
     );
@@ -28,9 +28,9 @@ fn xml_daily_statement_is_a_day_record() {
     // flex_full unit: fromDate == toDate
     let got = report("flex_full.xml");
     assert!(
-        got.contains("\"grain\":\"day\",\"opening_nav\"")
+        got.contains("\"frequency\":\"daily\",\"opening_nav\"")
             || got.contains(
-                "\"period_from\":\"2024-01-03\",\"period_to\":\"2024-01-03\",\"grain\":\"day\""
+                "\"period_from\":\"2024-01-03\",\"period_to\":\"2024-01-03\",\"frequency\":\"daily\""
             ),
         "{got}"
     );

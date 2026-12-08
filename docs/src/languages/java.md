@@ -68,7 +68,7 @@ marks elided tails, account numbers are relabeled per the
 [Extractors](../extractors.md) convention, which also gives field
 meanings.
 
-**income**: posted income at account-year grain, accruals beside it,
+**income**: posted income per account-year, accruals beside it,
 never merged:
 
 ```json

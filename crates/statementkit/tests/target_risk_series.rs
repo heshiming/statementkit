@@ -51,19 +51,23 @@ fn daily_drawdown_no_recovery_in_window() {
 }
 
 #[test]
-fn grains_never_mix_and_range_grain_is_flagged() {
+fn frequencies_never_mix_and_monthly_is_flagged() {
     let report = report_files(&ALL, 13);
-    assert_eq!(report.match_indices("\"grain\":").count(), 2, "{report}");
-    assert!(
-        report.contains("\"grain\":\"day\",\"points\":4"),
+    assert_eq!(
+        report.match_indices("\"frequency\":").count(),
+        2,
         "{report}"
     );
     assert!(
-        report.contains("\"grain\":\"range\",\"points\":2"),
+        report.contains("\"frequency\":\"daily\",\"points\":4"),
         "{report}"
     );
     assert!(
-        report.contains("range grain cannot see intra-period drawdown"),
+        report.contains("\"frequency\":\"monthly\",\"points\":2"),
+        "{report}"
+    );
+    assert!(
+        report.contains("frequency monthly cannot see intra-period drawdown"),
         "{report}"
     );
 }
@@ -82,7 +86,7 @@ fn monthly_drawdown_from_de_flowaged_withdrawal_month() {
 }
 
 #[test]
-fn volatility_annualizes_by_grain() {
+fn volatility_annualizes_by_frequency() {
     let report = report_files(&ALL, usize::MAX);
     // daily returns -0.1, 1/18, 6/190; sample stdev * sqrt(252);
     // the 2-point range series has one return, below the stdev floor

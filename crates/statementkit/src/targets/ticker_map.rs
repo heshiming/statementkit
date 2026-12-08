@@ -17,7 +17,7 @@
 //!
 //! Template asymmetry is by construction: a dailies file carries
 //! no `Dividends` or `Borrow Fee Details` section, so a
-//! per-ticker calendar at daily grain is trades-only there. The
+//! per-ticker calendar at daily frequency is trades-only there. The
 //! untitled `Dividends` postings (empty `Description`) are real
 //! money with no recoverable attribution — counted, never guessed.
 
@@ -134,7 +134,7 @@ impl Target for TickerMap {
             .collect();
         let mut notes = vec![
             Value::Str("Interest, Withholding Tax, Deposits & Withdrawals, Transfers and every NAV/TWR number carry no ticker: no selection can price financing or a return denominator".to_string()),
-            Value::Str("a dailies template carries no Dividends or Borrow Fee Details section: a daily-grain ticker ledger is trades-only by construction".to_string()),
+            Value::Str("a dailies template carries no Dividends or Borrow Fee Details section: a daily ticker ledger is trades-only by construction".to_string()),
             Value::Str("attribution rule: Symbol column where present; description TICKER( prefix where absent; empty-symbol rows fall back to the same rule on their description — an empty Description stays unattributed".to_string()),
         ];
         if self.dividends_untitled > 0 {

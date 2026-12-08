@@ -15,7 +15,7 @@
 //! - `effective_borrow_rate` = |debit interest| / mean negative Cash
 //!   Report balance, null without a negative day; the Cash Report is
 //!   a month-average, so the rate reads over the statement year.
-//! - `win_rate`, `payoff_ratio`, `expectancy` on the file-grain
+//! - `win_rate`, `payoff_ratio`, `expectancy` on the file-level
 //!   ledger series (realized + carry, same rows as `capital-base`).
 //!
 //! Sign classification decides debit vs credit interest, never the
@@ -330,7 +330,7 @@ impl Target for Economics {
                     Value::Str("turnover_pct is PERCENT scale (35.0 = 35%), min(gross buys, gross sells): the SEC-prospectus convention".to_string()),
                     Value::Str("gross_div = Dividends postings − Withholding Tax postings (wwt negative), so tax_efficiency is on the gross basis".to_string()),
                     Value::Str("effective_borrow_rate reads over the statement year: the Cash Report carries month-average balances, not daily ones".to_string()),
-                    Value::Str("win_rate/payoff_ratio/expectancy run on the file-grain ledger series (realized + carry), legs keyed as in capital-base".to_string()),
+                    Value::Str("win_rate/payoff_ratio/expectancy run on the file-level ledger series (realized + carry), legs keyed as in capital-base".to_string()),
                 ]),
             ),
         ])

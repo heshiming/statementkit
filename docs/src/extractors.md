@@ -20,6 +20,14 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 **Units and affixes:** library ratios are decimal fractions and take `_ratio`; per-NAV exposure ratios take `_over_nav`; position weights are `weight`. `max_drawdown` is a ratio; dollar drawdowns take `_usd`. `_pct` and `_pp` keys carry PERCENT scale (0.35 → 35.0); a fraction under a percent name is renamed to `_ratio`, never silently rescaled: a renamed key fails loudly, a re-united value fails silently. `_pct` appears on statement echoes only, verbatim. Annualization is the `_annualized` suffix on a named metric (`sharpe_annualized`, `return_annualized`, `volatility_annualized`, `xirr_annualized`); the `ann_` prefix and a bare nounless `annualized` are retired, and `annualized_yield*` is exempt because "yield" is quoted as an annual rate; the word is part of the term, not an affix pattern. Money is always signed: paid amounts are negative, never unsigned magnitude columns. Booleans are JSON booleans, never strings. Closed-set classifier values are `snake_case`. Established metric terms carry their term as-is (`calmar`, `win_rate`, `coverage`, `weight`, `tax_efficiency`); affixes apply only to compound descriptive keys.
 
+**Time vocabulary:** every period-scoped record derives a `frequency` key from its own `period_from`/`period_to`, in SDMX `CL_FREQ` adjective forms: `daily` (same day), `monthly` / `quarterly` / `annual` (calendar-aligned: first day through last day of one month/quarter/year), `irregular` (any other span), `unknown` (no parseable period). The equity-curve targets (`risk-series`, `risk-ratios`, `tail-risk`) emit one record per frequency present in the fed files; frequencies never mix. Terms that stand for standardized concepts keep their shipped short names, aliased here once: `xirr` is the GIPS-2020 money-weighted return (MWR); `flows` is external cash flows; a snapshot-as-of date is `as_of` while `period_end` marks the end of an interval; count keys shipped before v0.5 (`months`, `periods`) keep their plural names and new counts are `n_*`; `*_profit` keys echo GAAP gain/loss wording but keep the shipped spelling.
+
+```json
+{"period_from": "2026-01-01", "period_to": "2026-01-31", "frequency": "monthly"}
+{"period_from": "2026-09-08", "period_to": "2026-09-08", "frequency": "daily"}
+{"period_from": "2026-01-15", "period_to": "2026-02-14", "frequency": "irregular"}
+```
+
 **Target parameters:** a target spec is `name` or `name?k=v&k=v`. Knobs are caller-declared scalar constants: bare finite decimals (`NaN`, percents, parentheses are rejected), never fetched data. Each target declares its accepted knob keys; an unknown key, a malformed value, an out-of-limit value, or an empty query fails `Session::open` naming the spec and the accepted keys. Two specs sharing a base name are rejected. A fragment echoes its knob value (`"rf": 0.03`) only when the knob was given; without knobs the output is the default.
 
 ## Report meta
@@ -93,7 +101,7 @@ Every report ends with a `meta` block. `files` carries one entry per fed unit, i
 
 ### income
 
-Builds an income statement by posting at account-year grain from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, stock loan, insured deposit), trade commissions, and borrow-fee row counts. The accrual grain (Change in Dividend Accruals, Interest Accruals) is reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed.
+Builds an income statement by posting, per account-year, from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, stock loan, insured deposit), trade commissions, and borrow-fee row counts. The accrual records (Change in Dividend Accruals, Interest Accruals) are reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed.
 
 **Statements:** Monthly; Vector feeds the single monthly file income_m1.csv; postings roll up to account-year books.
 
@@ -136,7 +144,7 @@ Example output:
 
 Dividend calendar and income run-rate: accruals keyed by Pay Date (cash view), posted Dividends joined back by pay date with unmatched postings counted only. Run-rate is net by pay month over trailing 12 months ÷ 12; forward is the same quarter last year, not the mean; IB's Gross Rate is quoted, never recomputed.
 
-**Statements:** Monthly; Vector from dividends_m1.csv; pay-month buckets and the trailing-12m window are monthly grain by construction.
+**Statements:** Monthly; Vector from dividends_m1.csv; pay-month buckets and the trailing-12m window are monthly frequency by construction.
 
 Example output:
 
@@ -255,9 +263,9 @@ Example output:
 
 ### borrow-fees
 
-Fee economics for a short book from Borrow Fee Details: per-symbol fee/share-day and fee/%-of-value-day, kept as its own line because the statement's per-symbol P&L is gross of borrow cost. Block totals are tied against their detail sums and annual Interest postings as control totals; the two grains are never added together.
+Fee economics for a short book from Borrow Fee Details: per-symbol fee/share-day and fee/%-of-value-day, kept as its own line because the statement's per-symbol P&L is gross of borrow cost. Block totals are tied against their detail sums and annual Interest postings as control totals; the two sources are never added together.
 
-**Statements:** Monthly; Vector = borrow_m1/borrow_m2 monthlies + borrow_a1 annual (partial extract controlled by Interest postings); fee detail lives at monthly and annual grains.
+**Statements:** Monthly; Vector = borrow_m1/borrow_m2 monthlies + borrow_a1 annual (partial extract controlled by Interest postings); fee detail lives at monthly and annual frequencies.
 
 Example output:
 
@@ -378,7 +386,7 @@ Example output:
 
 ### economics
 
-Extracts the decision-table activity keys per account-year: one record per (leg, year), the leg keyed as in [capital-base](#capital-base). `avg_nav` is the mean of the file `Ending Value` NAVs in the group (month-average; min/max disclosed). `turnover_pct` = min(gross buys, gross sells) / avg_nav x 100 on PERCENT scale (the SEC-prospectus convention; gross is |Quantity x Trade Price| on base-ccy Trades rows). `cost_ratio` = (|commissions| + |borrow fees|) / avg_nav. `income_yield` = gross_div / avg_nav with gross_div = Dividends − Withholding Tax, so `tax_efficiency` = 1 − |wwt| / gross_div reads on the gross basis. `effective_borrow_rate` = |debit interest| / mean negative Cash Report balance, null without a negative day. `win_rate`/`payoff_ratio`/`expectancy` run on the file-grain ledger series (realized + carry). Sign classification, never description wording; foreign-currency rows are counted in `non_usd_rows` and dropped, never mixed.
+Extracts the decision-table activity keys per account-year: one record per (leg, year), the leg keyed as in [capital-base](#capital-base). `avg_nav` is the mean of the file `Ending Value` NAVs in the group (month-average; min/max disclosed). `turnover_pct` = min(gross buys, gross sells) / avg_nav x 100 on PERCENT scale (the SEC-prospectus convention; gross is |Quantity x Trade Price| on base-ccy Trades rows). `cost_ratio` = (|commissions| + |borrow fees|) / avg_nav. `income_yield` = gross_div / avg_nav with gross_div = Dividends − Withholding Tax, so `tax_efficiency` = 1 − |wwt| / gross_div reads on the gross basis. `effective_borrow_rate` = |debit interest| / mean negative Cash Report balance, null without a negative day. `win_rate`/`payoff_ratio`/`expectancy` run on the file-level ledger series (realized + carry). Sign classification, never description wording; foreign-currency rows are counted in `non_usd_rows` and dropped, never mixed.
 
 **Statements:** Monthly; one record per account-year rolled across the monthlies.
 
@@ -664,7 +672,7 @@ Example output:
 
 The NAV chain, one record per statement block from the `Change in Combined NAV` EAV: starting/ending value, each change component, all-in P&L (Ending - Starting - Deposits & Withdrawals) and the block's self-reconciliation. An absent component is reported null and counted as 0 in the identity, so it is never mistaken for a printed zero.
 
-**Statements:** Any cadence; one record per fed file, day or range grain: the vector holds a day record (Sep 8) and a month-range record fed from daily_sample.csv + monthly_sample.csv. Flex XML files feed the same chain: the header arrives under the raw `ChangeInNAV` tag, and when the stated period text does not parse the record falls back to the statement's `Period From`/`Period To` dates (equal endpoints are day grain, as in a daily Activity Flex).
+**Statements:** Any cadence; one record per fed file, daily or period record: the vector holds a daily record (Sep 8) and a month-range record fed from daily_sample.csv + monthly_sample.csv. Flex XML files feed the same chain: the header arrives under the raw `ChangeInNAV` tag, and when the stated period text does not parse the record falls back to the statement's `Period From`/`Period To` dates (equal endpoints make a daily record, as in a daily Activity Flex).
 
 Example output:
 
@@ -675,7 +683,7 @@ Example output:
       "period": "September 8, 2026",
       "period_from": "2026-09-08",
       "period_to": "2026-09-08",
-      "grain": "day",
+      "frequency": "daily",
       "opening_nav": 6540000,
       "closing_nav": 6552100,
       "period_pnl": 12100,
@@ -707,7 +715,7 @@ Example output:
   "records": [
     {
       "period": "September 8, 2026",
-      "grain": "day",
+      "frequency": "daily",
       "opening_nav": 6540000,
       "closing_nav": 6552100,
       "twr_stated": 0.0019,
@@ -731,7 +739,7 @@ Example output:
 
 Money-weighted return per statement period, which IB does not publish: solves prior x (1+r) + sum of flow_i x (1+r)^e_i = current by bisection over dated Deposits & Withdrawals rows (or the net D&W key as one midpoint flow), annualized to (1+r)^(365/D)-1, alongside period P&L over start, end, and days-weighted denominators. Dividends and interest are not flows.
 
-**Statements:** Any cadence (one point per file); Solves one record per file's period; fixtures span monthly and annual grain (monthly_sample.csv, xirr_annual.csv).
+**Statements:** Any cadence (one point per file); Solves one record per file's period; fixtures span monthly and annual frequency (monthly_sample.csv, xirr_annual.csv).
 
 **Knob:** `?rf=` (annual decimal, |rf| ≤ 0.5) adds per-record `excess_return_annualized` = xirr_annualized − rf plus a root `"rf"` echo; without the knob neither appears.
 
@@ -767,7 +775,7 @@ Example output:
 
 ### flow-timing
 
-Measures whether the owner's own deposits and withdrawals helped or hurt: the behavior gap XIRR − chained TWR over the period-grain NAV curve built from each file's Change in NAV block, plus an event study classifying every non-zero-flow period as bought/sold strength or weakness against surrounding NAV drift.
+Measures whether the owner's own deposits and withdrawals helped or hurt: the behavior gap XIRR − chained TWR over the period-level NAV curve built from each file's Change in NAV block, plus an event study classifying every non-zero-flow period as bought/sold strength or weakness against surrounding NAV drift.
 
 **Statements:** Monthly; Vector feeds four monthly files flow_m1.csv–flow_m4.csv; the EAV NAV block gives one number per period (month).
 
@@ -808,9 +816,9 @@ Example output:
 
 ### risk-series
 
-Equity curve per grain with annualized volatility and drawdown: one de-flowed point per statement file (equity = Ending Value - Deposits & Withdrawals). Day and range grains never mix; volatility is sample stdev of simple returns x sqrt(252) on dailies, mean-calendar-spacing otherwise; drawdown tracks peak, trough and first recovery.
+Equity curve per frequency with annualized volatility and drawdown: one de-flowed point per statement file (equity = Ending Value - Deposits & Withdrawals). Frequencies never mix; volatility is sample stdev of simple returns x sqrt(252) on dailies, mean-calendar-spacing otherwise; drawdown tracks peak, trough and first recovery.
 
-**Statements:** Daily+Monthly; Daily grain for the sqrt(252) volatility (risk_d1-d4); range grain gives a calendar-spaced curve (2 points fall below the stdev floor -> null).
+**Statements:** Daily+Monthly; Daily frequency for the sqrt(252) volatility (risk_d1-d4); the monthly records give a calendar-spaced curve (2 points fall below the stdev floor -> null).
 
 Example output:
 
@@ -818,7 +826,7 @@ Example output:
 {
   "series": [
     {
-      "grain": "day",
+      "frequency": "daily",
       "points": 4,
       "from": "2026-01-05",
       "to": "2026-01-08",
@@ -849,17 +857,17 @@ Example output:
 
 ### risk-ratios
 
-Risk-adjusted return ratios on the same shared curve as `risk-series`, one record per grain: geometric `return_annualized` by `freq` (252 daily, mean calendar spacing otherwise); Sharpe and Sortino against a caller-declared `rf` (default 0, spec `risk-ratios?rf=0.03`, echoed as `"rf":0.03` only when given); `omega`; `calmar`/`sterling`/`burke`/`k_ratio` from drawdown episodes (peak→trough→recovery; an open episode contributes its trough depth); `ulcer_index`/`ulcer_performance_ratio`/`time_under_water`; `sharpe_std_error` (iid assumption); `excess_return_cum`/`excess_return_annualized` against `rf` over the real span. Sample sd is the `risk-series` engine ÷(n−1), reused verbatim. A measure below its point-count floor renders null: never a confident number from a thin sample.
+Risk-adjusted return ratios on the same shared curve as `risk-series`, one record per frequency: geometric `return_annualized` by `freq` (252 daily, mean calendar spacing otherwise); Sharpe and Sortino against a caller-declared `rf` (default 0, spec `risk-ratios?rf=0.03`, echoed as `"rf":0.03` only when given); `omega`; `calmar`/`sterling`/`burke`/`k_ratio` from drawdown episodes (peak→trough→recovery; an open episode contributes its trough depth); `ulcer_index`/`ulcer_performance_ratio`/`time_under_water`; `sharpe_std_error` (iid assumption); `excess_return_cum`/`excess_return_annualized` against `rf` over the real span. Sample sd is the `risk-series` engine ÷(n−1), reused verbatim. A measure below its point-count floor renders null: never a confident number from a thin sample.
 
 **Statements:** Daily+Monthly; dailies carry the dense curve (32 points over risk_d1-d4 + curve_d01-d28 clear every floor); a 2-point range record clears only the excess-return floor.
 
-Example output (day grain, 32 points, no rf):
+Example output (daily record, 32 points, no rf):
 
 ```json
 {
   "series": [
     {
-      "grain": "day",
+      "frequency": "daily",
       "points": 32,
       "from": "2026-01-05",
       "to": "2026-02-05",
@@ -889,15 +897,15 @@ Example output (day grain, 32 points, no rf):
 
 ### tail-risk
 
-Historical VaR/CVaR levels per grain on the shared curve, on excess returns `x_i = r_i − rf/freq`. Quantiles are type-7 linear interpolation; `z(α)` is the Acklam rational approximation with two Halley refinements (exact to ~1e-12; tabulated: z(0.05) = −1.644854, z(0.01) = −2.326348). Levels default to {0.95, 0.99}; the `alpha` knob adds one (`0.5 < α < 0.999`). `horizon` (integer days) scales the magnitude ratios and amounts by √h, iid assumption, noted; `tail_ratio`, `skew` and `excess_kurtosis` are shape measures and stay unscaled. Amounts are ratio × final de-flowed equity, statement base currency (no suffix: `_usd` is reserved for rate-converted money). Floors: VaR/CVaR historical and amounts n≥20, normal VaR n≥2, Cornish–Fisher VaR n≥30, skew n≥3, kurtosis n≥4: a confident number from a thin sample is banned; below-floor measures render null.
+Historical VaR/CVaR levels per frequency on the shared curve, on excess returns `x_i = r_i − rf/freq`. Quantiles are type-7 linear interpolation; `z(α)` is the Acklam rational approximation with two Halley refinements (exact to ~1e-12; tabulated: z(0.05) = −1.644854, z(0.01) = −2.326348). Levels default to {0.95, 0.99}; the `alpha` knob adds one (`0.5 < α < 0.999`). `horizon` (integer days) scales the magnitude ratios and amounts by √h, iid assumption, noted; `tail_ratio`, `skew` and `excess_kurtosis` are shape measures and stay unscaled. Amounts are ratio × final de-flowed equity, statement base currency (no suffix: `_usd` is reserved for rate-converted money). Floors: VaR/CVaR historical and amounts n≥20, normal VaR n≥2, Cornish–Fisher VaR n≥30, skew n≥3, kurtosis n≥4: a confident number from a thin sample is banned; below-floor measures render null.
 
 **Statements:** Daily+Monthly; the dense 32-point day curve clears every floor (risk_d1-d4 + curve_d01-d28); a 1-point range record pins the all-null regime.
 
-Example output (day grain record, defaults):
+Example output (daily record, defaults):
 
 ```json
 {
-  "grain": "day",
+  "frequency": "daily",
   "points": 32,
   "from": "2026-01-05",
   "to": "2026-02-05",
@@ -923,7 +931,7 @@ Example output (day grain record, defaults):
 
 Maps the Change in Combined NAV EAV keys of each statement block into buckets (income, fees, tax, fx, flows, mtm) and reports the residual of IB's own ledger identity (Ending minus Starting minus bucketed keys), structurally 0 in well-formed blocks.
 
-**Statements:** Any cadence; one record per fed file, day or range grain: vector feeds daily_sample (grain "day") + monthly_sample (grain "range"). Flex XML files resolve the same way as nav-series (raw `ChangeInNAV` header, `Period From`/`Period To` fallback).
+**Statements:** Any cadence; one record per fed file, daily or period record: vector feeds daily_sample (frequency "daily") + monthly_sample (frequency "monthly"). Flex XML files resolve the same way as nav-series (raw `ChangeInNAV` header, `Period From`/`Period To` fallback).
 
 Example output:
 
@@ -932,7 +940,7 @@ Example output:
   "records": [
     {
       "period": "September 8, 2026",
-      "grain": "day",
+      "frequency": "daily",
       "buckets": {
         "income": 75,
         "fees": -50,
@@ -945,7 +953,7 @@ Example output:
     },
     {
       "period": "September 1, 2026 - September 30, 2026",
-      "grain": "range",
+      "frequency": "monthly",
       "buckets": {
         "income": 6400,
         "fees": -3000,
@@ -1009,7 +1017,7 @@ Example output:
 
 ### realized-stlt
 
-Short-term vs long-term realized (and unrealized), IB's shipped answer: the `Realized & Unrealized Performance Summary` S/T and L/T columns summed per file's account-year, embedded Total row excluded. The holding-period grain is IB's own; lot granularity is not in the file, so it must never be rebuilt from Trades dates.
+Short-term vs long-term realized (and unrealized), IB's shipped answer: the `Realized & Unrealized Performance Summary` S/T and L/T columns summed per file's account-year, embedded Total row excluded. The holding-period convention is IB's own; lot granularity is not in the file, so it must never be rebuilt from Trades dates.
 
 **Statements:** Annual; Sums per file's account-year; the fixture's Period is the full year Jan 1 - Dec 31, 2026 (annual content).
 
@@ -1167,9 +1175,9 @@ Example output:
 
 ### subset-calendar
 
-The selection day by day and what is still open: a trades-only calendar grain (realized + commissions of the roots per booking day, rolled to ISO weeks, K-invariant stats on the daily series) plus a marks grain (Value on the last day the roots appear in Open Positions, converted at that file's rate and weighed against its NAV). The calendar level answers "how much settled that day", not P&L.
+The selection day by day and what is still open: a trades-only calendar series (realized + commissions of the roots per booking day, rolled to ISO weeks, K-invariant stats on the daily series) plus a marks snapshot (Value on the last day the roots appear in Open Positions, converted at that file's rate and weighed against its NAV). The calendar level answers "how much settled that day", not P&L.
 
-**Statements:** Daily; The calendar grain is the dailies template (no Dividends/Borrow sections), annualized x sqrt(252); fixtures subc_m1-m3 carry single-day Periods Oct 13-15, marks day_used 2026-10-15.
+**Statements:** Daily; The calendar series is the dailies template (no Dividends/Borrow sections), annualized x sqrt(252); fixtures subc_m1-m3 carry single-day Periods Oct 13-15, marks day_used 2026-10-15.
 
 Example output:
 
@@ -1429,7 +1437,7 @@ Example output:
 
 Reports which statement sections a ticker selection can see (Symbol column vs TICKER(USCUSIP...) description prefix, with per-section row and coverage counts) and which money sections (financing, withholding, deposits, all NAV/TWR) carry no ticker at all. Ships the Financial Instrument Information vocabulary size, since a typed selection matching zero entries is indistinguishable from a typo.
 
-**Statements:** Monthly; Single monthly fixture ticker_m1.csv; a dailies template carries no Dividends or Borrow Fee Details, so a daily-grain map is trades-only by construction.
+**Statements:** Monthly; Single monthly fixture ticker_m1.csv; a dailies template carries no Dividends or Borrow Fee Details, so a daily map is trades-only by construction.
 
 Example output:
 

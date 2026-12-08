@@ -26,7 +26,7 @@ fn report_files(names: &[String], rf: Option<&str>) -> String {
     s.report_text()
 }
 
-/// Number of the first record (day grain) after `key`.
+/// Number of the first record (daily) after `key`.
 fn num_of(report: &str, key: &str) -> f64 {
     let at = report.find(key).expect(key) + key.len();
     let tail = &report[at..];
@@ -52,7 +52,7 @@ fn dense_curve_matches_vector() {
 fn thin_samples_render_null_not_confident_numbers() {
     let thin: Vec<String> = (1..=4).map(|i| format!("risk_d{i}.csv")).collect();
     let report = report_files(&thin, None);
-    // day grain: 3 returns, one negative deviation -> sortino floor;
+    // daily: 3 returns, one negative deviation -> sortino floor;
     // cumulative return is negative -> calmar null.
     assert!(report.contains("\"sortino_annualized\":null"), "{report}");
     assert!(report.contains("\"calmar\":null"), "{report}");

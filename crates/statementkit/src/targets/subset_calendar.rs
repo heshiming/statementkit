@@ -1,11 +1,11 @@
 //! `subset-calendar`: the selection day by day, and what is still open.
 //!
-//! Two grains, neither interchangeable:
+//! Two frequencies, neither interchangeable:
 //!
 //! - *calendar* — trades realized + commissions of the roots per
 //!   booking day (the file's `Period` from, not the fill stamp),
 //!   rolled to ISO weeks, with the K-invariant set on the daily
-//!   series annualized ×√252. This grain is trades-only: the
+//!   series annualized ×√252. This frequency is trades-only: the
 //!   dailies template carries no dividend or borrow sections. It
 //!   reconciles with `subset-ledger` only inside one month, never
 //!   across one, and its level answers "how much settled that
@@ -217,7 +217,7 @@ impl Target for SubsetCalendar {
             ("metrics".to_string(), stats(&pnls)),
         ];
         let mut notes = vec![
-            Value::Str("trades-only grain: the dailies template carries no Dividends or Borrow Fee Details section".to_string()),
+            Value::Str("trades-only frequency: the dailies template carries no Dividends or Borrow Fee Details section".to_string()),
             Value::Str("reconciles with subset-ledger only inside one month; the level is settled dollars, not P&L".to_string()),
         ];
         if pnls.len() < 10 {

@@ -226,12 +226,10 @@ fn record_json(block: Block) -> (Value, bool, bool) {
         .and_then(|t| t.1.clone())
         .or_else(|| block.to.clone());
     let known = from.is_some() && to.is_some();
-    let grain = if !known {
-        "unknown"
-    } else if from != to {
-        "range"
+    let frequency = if known {
+        dates::frequency(from.as_deref().unwrap(), to.as_deref().unwrap())
     } else {
-        "day"
+        "unknown"
     };
     let nonzero = residual.map(|r| r != Dec::ZERO).unwrap_or(true);
     let record = Value::Obj(vec![
@@ -250,7 +248,7 @@ fn record_json(block: Block) -> (Value, bool, bool) {
                 None => Value::Null,
             },
         ),
-        ("grain".to_string(), Value::Str(grain.to_string())),
+        ("frequency".to_string(), Value::Str(frequency.to_string())),
         ("buckets".to_string(), Value::Obj(buckets)),
         (
             "residual".to_string(),

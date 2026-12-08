@@ -194,7 +194,7 @@ fn record_json(block: Block, bad_identity: &mut usize, bad_period: &mut usize) -
     if !known {
         *bad_period += 1;
     }
-    let is_range = known && from != to;
+    let frequency = dates::frequency_or_unknown(from.as_deref(), to.as_deref());
     let dw = || {
         block.components[COMPONENTS
             .iter()
@@ -244,19 +244,7 @@ fn record_json(block: Block, bad_identity: &mut usize, bad_period: &mut usize) -
                 None => Value::Null,
             },
         ),
-        (
-            "grain".to_string(),
-            Value::Str(
-                if !known {
-                    "unknown"
-                } else if is_range {
-                    "range"
-                } else {
-                    "day"
-                }
-                .to_string(),
-            ),
-        ),
+        ("frequency".to_string(), Value::Str(frequency.to_string())),
         (
             "opening_nav".to_string(),
             match block.starting {

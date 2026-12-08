@@ -1,7 +1,7 @@
 //! `income`: income statement by posting, account-year.
 //!
-//! Rows are IB's posted USD at posting grain; product buckets live in
-//! `Description`. The accrual grain (`Change in Dividend Accruals`,
+//! Rows are IB's posted USD at posting time; product buckets live in
+//! `Description`. The accrual records (`Change in Dividend Accruals`,
 //! `Interest Accruals`) is a separate record set, reported beside the
 //! postings and labeled, never merged into them.
 //!
@@ -218,7 +218,7 @@ impl Target for Income {
             (
                 "notes".to_string(),
                 Value::Arr(vec![
-                    Value::Str("rows are IB's posted USD at posting grain; accruals are a separate record set, never merged".to_string()),
+                    Value::Str("rows are IB's posted USD at posting time; accruals are a separate record set, never merged".to_string()),
                     Value::Str("Stock loan interest and fee captured wherever posted".to_string()),
                     Value::Str("yield-on-cost not computed: dividends flow over the period while Cost Basis is one snapshot date".to_string()),
                 ]),

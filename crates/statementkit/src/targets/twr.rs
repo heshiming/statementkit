@@ -85,8 +85,8 @@ impl Twr {
             .as_ref()
             .and_then(|t| t.1.clone())
             .or_else(|| f.to.clone());
-        let (from, to, grain) = match (&from, &to) {
-            (Some(a), Some(b)) => (a.clone(), b.clone(), if a == b { "day" } else { "range" }),
+        let (from, to, frequency) = match (&from, &to) {
+            (Some(a), Some(b)) => (a.clone(), b.clone(), dates::frequency(a, b)),
             _ => {
                 self.bad_period += 1;
                 (String::new(), String::new(), "unknown")
@@ -116,7 +116,7 @@ impl Twr {
                         Value::Str(to.clone())
                     },
                 ),
-                ("grain".to_string(), Value::Str(grain.to_string())),
+                ("frequency".to_string(), Value::Str(frequency.to_string())),
                 (
                     "opening_nav".to_string(),
                     match f.prior_total {

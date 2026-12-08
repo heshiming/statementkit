@@ -1,5 +1,5 @@
 //! Shared equity-curve ingest: one de-flowed point per statement file,
-//! grouped by grain (single day vs period range); grains never mix.
+//! grouped by frequency (derived from the file's Period); frequencies never mix.
 //! Equity = `Ending Value` minus `Deposits & Withdrawals`, so funded
 //! days are de-flowed before the walk. Moved verbatim from
 //! `risk_series` for reuse by the measure targets.
@@ -18,7 +18,7 @@ pub(crate) struct Point {
     pub equity: Dec,
 }
 
-/// Per-file accumulator feeding the grain point map.
+/// Per-file accumulator feeding the frequency point map.
 pub(crate) struct Curve {
     period: String,
     ending: Option<Dec>,
@@ -80,8 +80,8 @@ impl Curve {
             return;
         };
         let date = match dates::stated_period(&self.period) {
-            Some((Some(d), _, false)) => ("day", d),
-            Some((_, Some(t), true)) => ("range", t),
+            Some((Some(d), _, false)) => ("daily", d),
+            Some((Some(f), Some(t), true)) => (dates::frequency(&f, &t), t),
             _ => {
                 self.skipped += 1;
                 return;
@@ -92,9 +92,9 @@ impl Curve {
             self.skipped += 1;
             return;
         }
-        let (grain, date) = date;
+        let (frequency, date) = date;
         self.points
-            .entry(grain)
+            .entry(frequency)
             .or_default()
             .push(Point { date, equity });
     }
@@ -119,8 +119,8 @@ pub(crate) fn sorted_dedup(raw: &[Point]) -> Vec<Point> {
 
 /// Periods per year: 252 for daily points, else from the mean
 /// calendar gap between consecutive point dates.
-pub(crate) fn annual_freq(grain: &str, pts: &[Point]) -> f64 {
-    if grain == "day" {
+pub(crate) fn annual_freq(frequency: &str, pts: &[Point]) -> f64 {
+    if frequency == "daily" {
         return 252.0;
     }
     let gaps: Vec<i64> = pts

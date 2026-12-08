@@ -1,4 +1,4 @@
-"grain":"day"
+"frequency":"daily"
 "points":32
 "from":"2026-01-05"
 "to":"2026-02-05"
@@ -17,7 +17,7 @@
 "sharpe_std_error":2.902954
 "excess_return_cum":0.05
 "excess_return_annualized":0.486786
-"grain":"range"
+"frequency":"monthly"
 "points":2
 "return_annualized":null
 "volatility_annualized":null

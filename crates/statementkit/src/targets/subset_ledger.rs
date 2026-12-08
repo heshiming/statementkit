@@ -24,7 +24,7 @@
 //! return denominator — so nothing divides by capital: no
 //! %-return, no subset TWR, no %-drawdown.
 //!
-//! Dividends are postings, not accruals. At subset grain a
+//! Dividends are postings, not accruals. At subset level a
 //! printed 0-month is a fact (no row of that root in that
 //! file). A root that prints nothing was either never traded or
 //! is misspelled — the file's `Financial Instrument Information`

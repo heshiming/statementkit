@@ -1,4 +1,4 @@
-//! `tail-risk`: VaR/CVaR levels per grain on the shared curve.
+//! `tail-risk`: VaR/CVaR levels per frequency on the shared curve.
 //!
 //! Excess returns `x_i = r_i - rf/freq`; quantiles are type-7 linear
 //! interpolation; `z(a)` is the Acklam rational approximation plus two
@@ -172,10 +172,10 @@ impl Target for TailRisk {
         use crate::json::ratio;
         let mut series = Vec::new();
         let mut duplicates = 0usize;
-        for (grain, raw) in &self.curve.points {
+        for (frequency, raw) in &self.curve.points {
             let pts = sorted_dedup(raw);
             duplicates += raw.len() - pts.len();
-            let freq = curve::annual_freq(grain, &pts);
+            let freq = curve::annual_freq(frequency, &pts);
             let rf_pp = self.rf / freq;
             let x: Vec<f64> = pts
                 .windows(2)
@@ -242,7 +242,7 @@ impl Target for TailRisk {
                 ]));
             }
             let mut members = vec![
-                ("grain".to_string(), Value::Str(grain.to_string())),
+                ("frequency".to_string(), Value::Str(frequency.to_string())),
                 ("points".to_string(), Value::Num(pts.len().to_string())),
                 ("from".to_string(), Value::Str(pts[0].date.clone())),
                 (
@@ -282,7 +282,7 @@ impl Target for TailRisk {
         }
         if duplicates > 0 {
             notes.push(Value::Str(format!(
-                "same-date points within a grain, last kept: {duplicates}"
+                "same-date points within a frequency, last kept: {duplicates}"
             )));
         }
         let mut frag = Vec::new();

@@ -1,7 +1,7 @@
 //! `flow-timing`: did the owner's own flows help or hurt.
 //!
 //! Behavior gap = XIRR − chained TWR over the same window, on the
-//! period-grain curve built from each file's `Change in NAV` /
+//! period-level curve built from each file's `Change in NAV` /
 //! `Change in Combined NAV` block (Starting/Beginning, Ending,
 //! `Deposits & Withdrawals` USD key). Flows are priced at
 //! period-end (the EAV block gives one number per period — exact
@@ -229,7 +229,7 @@ impl Target for FlowTiming {
             Some(x) if twr_ann.is_finite() => Some(x - twr_ann),
             _ => None,
         };
-        // event study on the period-grain curve
+        // event study on the period-level curve
         let mut events: Vec<Value> = Vec::new();
         let idx: Vec<&Period> = periods.clone();
         for (i, p) in idx.iter().enumerate() {

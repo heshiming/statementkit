@@ -1,4 +1,4 @@
-//! `risk-ratios`: annualized risk-adjusted return ratios per grain.
+//! `risk-ratios`: annualized risk-adjusted return ratios per frequency.
 //!
 //! Points come from the shared [`curve`] ingest; returns are `r_i`.
 //! `n` counts returns, `freq` is [`curve::annual_freq`], and
@@ -57,11 +57,11 @@ impl Target for RiskRatios {
                 .to_string(),
         )];
         let mut duplicates = 0usize;
-        for (grain, raw) in &self.curve.points {
+        for (frequency, raw) in &self.curve.points {
             let pts = sorted_dedup(raw);
             duplicates += raw.len() - pts.len();
             let mut members = vec![
-                ("grain".to_string(), Value::Str(grain.to_string())),
+                ("frequency".to_string(), Value::Str(frequency.to_string())),
                 ("points".to_string(), Value::Num(pts.len().to_string())),
                 ("from".to_string(), Value::Str(pts[0].date.clone())),
                 (
@@ -69,7 +69,7 @@ impl Target for RiskRatios {
                     Value::Str(pts[pts.len() - 1].date.clone()),
                 ),
             ];
-            members.extend(self.ratios(grain, &pts));
+            members.extend(self.ratios(frequency, &pts));
             series.push(Value::Obj(members));
         }
         if self.curve.skipped > 0 {
@@ -80,7 +80,7 @@ impl Target for RiskRatios {
         }
         if duplicates > 0 {
             notes.push(Value::Str(format!(
-                "same-date points within a grain, last kept: {duplicates}"
+                "same-date points within a frequency, last kept: {duplicates}"
             )));
         }
         let mut frag = Vec::new();
@@ -125,9 +125,9 @@ fn episodes(pts: &[curve::Point]) -> Vec<f64> {
 }
 
 impl RiskRatios {
-    fn ratios(&self, grain: &str, pts: &[curve::Point]) -> Vec<(String, Value)> {
+    fn ratios(&self, frequency: &str, pts: &[curve::Point]) -> Vec<(String, Value)> {
         use crate::json::ratio;
-        let freq = curve::annual_freq(grain, pts);
+        let freq = curve::annual_freq(frequency, pts);
         let rets: Vec<f64> = pts
             .windows(2)
             .map(|w| w[1].equity.to_f64() / w[0].equity.to_f64() - 1.0)
