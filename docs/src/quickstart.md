@@ -54,8 +54,7 @@ pip install statementkit
 ```
 
 Zero-dependency ctypes shim. Wheels bundle the native library for
-Linux (x86_64, aarch64) and Windows (win_amd64); macOS builds from the
-sdist and needs a Rust toolchain and Xcode command line tools.
+Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows (win_amd64).
 
 ### Go
 

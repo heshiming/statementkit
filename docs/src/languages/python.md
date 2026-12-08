@@ -5,9 +5,8 @@ pip install statementkit
 ```
 
 Zero-dependency ctypes shim over the C ABI. Binary wheels bundle the
-native library for Linux (x86_64, aarch64) and Windows (win_amd64); on
-macOS the same install builds from the sdist and needs a Rust toolchain
-and Xcode command line tools on PATH.
+native library for Linux (x86_64, aarch64), macOS (arm64, x86_64) and
+Windows (win_amd64).
 
 Errors mirror the ABI status codes: `NullInputError`, `EmptyInputError`,
 `InvalidInputError`, `PanicError`, all `StatementKitError` subclasses
