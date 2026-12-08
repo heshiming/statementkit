@@ -131,6 +131,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [concentration](#concentration) | Analysis export |
 | [window-performance](#window-performance) | Analysis export |
 | [perf-attribution](#perf-attribution) | Analysis export |
+| [contribution](#contribution) | Analysis export |
 
 ## Portfolio analysis
 
@@ -521,6 +522,28 @@ Example output:
   "notes": [
     "attribution sections vs 2 benchmarks; every record carries its benchmark",
     "Total subtotal rows excluded: 2",
+    "rows with non-numeric cells: 1"
+  ]
+}
+```
+
+### contribution
+
+Per-security contribution roll-ups from the `Performance by Symbol` and `Performance by Long Short` sections — one record per security: `{symbol, description, instrument, sector, [side,] avg_weight_pct, return_pct, contribution_pct, unrealized_pnl, realized_pnl, still_open}`. The Long/Short table leads with a `Long/Short` column that becomes `side`; symbol rows carry no side key at all. `Open` prints `Yes`/`No` and maps to the boolean `still_open`; anything else the vendor prints there (blank, `-`) renders `null`. The vendor guard-cells the Return column — `< -1,234.56` / `> 100.0` markers that bound a value instead of stating it — and those render `null` and are counted, never truncated into a number. `Total` and `Total <group>` subtotal rows (which print group P&L sums that would double any sum of securities) are excluded and counted.
+
+**Exports:** Analysis CSV; the vector feeds `pa_contrib_m1.csv` (both tables, a `< -12.00` guard-cell, blank P&L cells, a `-` Open cell, `Total` and `Total <group>` rows).
+
+Example output:
+
+```json
+{
+  "records": [
+    { "symbol": "ACME", "description": "Acme Manufacturing Corp", "instrument": "Stocks", "sector": "Financials", "avg_weight_pct": 2.5, "return_pct": 4, "contribution_pct": 0.1, "unrealized_pnl": 1250, "realized_pnl": 300, "still_open": true },
+    { "symbol": "ACMF", "description": "Acme Futures Position", "instrument": "Futures", "sector": "Energy", "avg_weight_pct": 0.5, "return_pct": null, "contribution_pct": -0.06, "unrealized_pnl": null, "realized_pnl": null, "still_open": null },
+    { "symbol": "ACMS", "description": "Acme Short Basket", "instrument": "Futures", "sector": "Energy", "side": "Short", "avg_weight_pct": 0.4, "return_pct": -1, "contribution_pct": -0.004, "unrealized_pnl": -90, "realized_pnl": 0, "still_open": false }
+  ],
+  "notes": [
+    "Total subtotal rows excluded: 4",
     "rows with non-numeric cells: 1"
   ]
 }

@@ -9,6 +9,7 @@ pub mod borrow_fees;
 pub mod capital_base;
 pub mod cash_coverage;
 pub mod concentration;
+pub mod contribution;
 pub mod curve;
 pub mod dividends;
 pub mod economics;

@@ -392,6 +392,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &[],
         ),
         (
+            "contribution",
+            |p| plain(p, targets::contribution::Contribution::new()),
+            &[],
+        ),
+        (
             "perf-attribution",
             |p| plain(p, targets::perf_attribution::PerfAttribution::new()),
             &[],
