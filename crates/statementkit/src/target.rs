@@ -387,6 +387,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &[],
         ),
         (
+            "concentration",
+            |p| plain(p, targets::concentration::Concentration::new()),
+            &[],
+        ),
+        (
             "holdings",
             |p| plain(p, targets::holdings::Holdings::new()),
             &[],

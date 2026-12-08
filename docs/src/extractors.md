@@ -128,6 +128,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [risk-measures](#risk-measures) | Analysis export |
 | [allocation-series](#allocation-series) | Analysis export |
 | [holdings](#holdings) | Analysis export |
+| [concentration](#concentration) | Analysis export |
 
 ## Portfolio analysis
 
@@ -420,6 +421,52 @@ Example output:
     "market_value is derived: Value x FXRateToBase (the export prints Value in the position's own currency)",
     "cost_basis and unrealized_pnl echo the printed cells in the row currency; blanks render null",
     "Total subtotal rows excluded: 1",
+    "rows with non-numeric cells: 1"
+  ]
+}
+```
+
+### concentration
+
+Dimension exposure from the `Concentration` section, one record per row, every record stamped with the section's `As Of` date. The section prints an `Exposure` table (long/short/gross/net **amounts and percents**, split into `Parsed`/`Unparsed`) plus one weight table per dimension (`Asset Class`, `Sector`, `Region`, `Country`, `Financial Instrument` allocations — long and short weights, no amounts). All tables share one stable record shape: the eight `*_amount` / `*_pct` keys. The SubSection label maps through the frozen slug table (`Exposure`→`exposure`, `Asset Class Allocation`→`asset_class`, …); weight rows carry their two printed percents and **null** amounts — absent numbers are never rendered as zeros. `Total` subtotal rows (one per weight table) are excluded and counted; unknown future subsection labels slug through with a note, never dropped.
+
+**Exports:** Analysis CSV; the vector feeds `pa_conc_m1.csv` (Exposure table, asset-class and sector weight tables, one `Total` row, one `N/A` weight, one unmapped subsection).
+
+Example output:
+
+```json
+{
+  "records": [
+    {
+      "dimension": "exposure",
+      "name": "Parsed",
+      "as_of": "2026-03-31",
+      "long_amount": 900000,
+      "long_pct": 90,
+      "short_amount": -100000,
+      "short_pct": -10,
+      "gross_amount": 1000000,
+      "gross_pct": 100,
+      "net_amount": 800000,
+      "net_pct": 80
+    },
+    {
+      "dimension": "asset_class",
+      "name": "Equities",
+      "as_of": "2026-03-31",
+      "long_amount": null,
+      "long_pct": 55,
+      "short_amount": null,
+      "short_pct": 0,
+      "gross_amount": null,
+      "gross_pct": null,
+      "net_amount": null,
+      "net_pct": null
+    }
+  ],
+  "notes": [
+    "Total subtotal rows excluded: 1",
+    "unmapped subsections echoed under slugs: clean_energy_themes",
     "rows with non-numeric cells: 1"
   ]
 }

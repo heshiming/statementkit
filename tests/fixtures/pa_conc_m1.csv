@@ -1,0 +1,13 @@
+Concentration,MetaInfo,As Of,20260331
+Concentration,Header,SubSection,Type,LongAmount,LongPercent,ShortAmount,ShortPercent,GrossAmount,GrossPercent,NetAmount,NetPercent
+Concentration,Data,Exposure,Parsed,900000.00,90.0,-100000.00,-10.0,1000000.00,100.0,800000.00,80.0
+Concentration,Data,Exposure,Unparsed,40000.00,4.0,-6000.00,-0.6,46000.00,4.6,34000.00,3.4
+Concentration,Header,SubSection,AssetClass,LongWeight,LongParsedWeight,+/-,ShortWeight,ShortParsedWeight,+/-
+Concentration,Data,Asset Class Allocation,Equities,55.0,55.0,,0.0,0.0,
+Concentration,Data,Asset Class Allocation,Fixed Income,20.0,20.0,,5.0,5.0,
+Concentration,Data,Asset Class Allocation,Total,75.0,75.0,,5.0,5.0,
+Concentration,Header,SubSection,Sector,LongWeight,LongParsedWeight,+/-,ShortWeight,ShortParsedWeight,+/-
+Concentration,Data,Sector Allocation,Financials,40.0,40.0,,0.0,0.0,
+Concentration,Data,Sector Allocation,Energy,15.0,15.0,,N/A,N/A,
+Concentration,Header,SubSection,Thematic,LongWeight,LongParsedWeight,+/-,ShortWeight,ShortParsedWeight,+/-
+Concentration,Data,Clean Energy Themes,Clean Energy,10.0,10.0,,0.0,0.0,
