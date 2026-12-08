@@ -1,5 +1,6 @@
 //! Built targets; one extraction goal per module file.
 
+pub mod account_rollup;
 pub mod alloc;
 pub mod attribution;
 pub mod basis_recon;

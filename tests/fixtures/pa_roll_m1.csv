@@ -1,0 +1,8 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Capital LLC,AAA0000001,,USD,Individual,"January 1, 2025 to December 31, 2025 (Monthly)",TWR
+Breakdown of Accounts,MetaInfo,Analysis Period,"January 1, 2025 - December 31, 2025"
+Breakdown of Accounts,Header,Account,Name,Beginning NAV,Ending NAV,Return,Deposits,Withdrawals,Dividends,Interest,Fees
+Breakdown of Accounts,Data,AAA0000001,Acme One,500000,610000,22,60000,-10000,5000,1200,-800
+Breakdown of Accounts,Data,AAA0000002,Acme Two,0,150000,1234567.89,150000,0,0,0,0
+Breakdown of Accounts,Data,AAA0000003,Acme Three,250000,0,-100,0,-250000,-30000,-500,-200
+Breakdown of Accounts,Data,Total,,750000,760000,1.33,210000,-260000,-25000,700,-1000

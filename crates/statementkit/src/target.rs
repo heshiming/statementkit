@@ -366,6 +366,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             |p| plain(p, targets::perf_summary::PerfSummary::new()),
             &[],
         ),
+        (
+            "account-rollup",
+            |p| plain(p, targets::account_rollup::AccountRollup::new()),
+            &[],
+        ),
     ]
 }
 

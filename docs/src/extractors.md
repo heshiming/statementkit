@@ -122,6 +122,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [ticker-map](#ticker-map) | Monthly |
 | [quality](#quality) | Monthly |
 | [perf-summary](#perf-summary) | Analysis export |
+| [account-rollup](#account-rollup) | Analysis export |
 
 ## Portfolio analysis
 
@@ -178,6 +179,47 @@ Example output:
 ```
 
 The second record above is the poisoned file: its `Mark-to-Market` cell printed `N/A`, so it renders `"Mark-to-Market": null`, carries no `identity_exact` key, and the count appears in `notes`.
+
+### account-rollup
+
+The per-account rollup of the `Breakdown of Accounts` section, one record per account row. Dollar columns echo the export **verbatim** — the export prints withdrawals and fees negative, and signs are never flipped — and `flows_net = deposits + withdrawals` is derived beside them. The entity named by the `Introduction` (the family's statement subject) renders once per fragment as `entity`; these records are the account-scoped view itself, so they carry no session `account` stamp. The vendor prints per-account `Beginning NAV` as `0` when the analysis window predates the account, which makes that account's `Return` percent absurd: the absurd value is echoed and the zero-opening rows counted in a note, never repaired — repairing is arithmetic on a missing base. `Total` subtotal rows never enter `records`, and the label never enters the meta account set either. Non-numeric money cells render `null` and are counted.
+
+**Exports:** Analysis CSV; the vector feeds `pa_meta_m1.csv` and `pa_roll_m1.csv` (the second adds the zero-opening, closed-account and `Total`-row classes).
+
+Example output:
+
+```json
+{
+  "entity": "Acme Capital LLC",
+  "records": [
+    {
+      "account": "AAA0000001",
+      "opening_nav": 600000,
+      "closing_nav": 700000,
+      "return_pct": 12.5,
+      "deposits": 100000,
+      "withdrawals": 0,
+      "dividends": 9000,
+      "interest": 2000,
+      "fees": -1500,
+      "flows_net": 100000
+    },
+    {
+      "account": "AAA0000002",
+      "opening_nav": 0,
+      "closing_nav": 150000,
+      "return_pct": 1234567.89,
+      "...": "..."
+    }
+  ],
+  "notes": [
+    "dollar columns echo the export verbatim; withdrawals and fees print negative",
+    "absurd returns are echoed, not repaired: per-account Beginning NAV can print 0",
+    "records with zero Beginning NAV: 1",
+    "Total subtotal rows excluded: 1"
+  ]
+}
+```
 
 ## Income and financing
 

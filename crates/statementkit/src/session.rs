@@ -876,7 +876,14 @@ impl Session {
                 }
             }
         } else if let Some(a) = row.cell("Account") {
-            unit.account(a);
+            // subtotal labels are not account ids, in any family
+            let a = a.trim();
+            if !a.is_empty()
+                && !a.eq_ignore_ascii_case("total")
+                && !a.eq_ignore_ascii_case("totals")
+            {
+                unit.account(a);
+            }
         }
         if let Some(sel) = sel.as_mut() {
             let money = row_money(title, &file.sections[i].fields, &rec[2..], &sel.base_ccy);
