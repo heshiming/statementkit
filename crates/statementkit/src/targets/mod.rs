@@ -44,4 +44,5 @@ pub mod trades;
 pub mod twr;
 pub mod wash_sales;
 pub mod weights;
+pub mod window_performance;
 pub mod xirr;

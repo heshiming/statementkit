@@ -129,6 +129,7 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [allocation-series](#allocation-series) | Analysis export |
 | [holdings](#holdings) | Analysis export |
 | [concentration](#concentration) | Analysis export |
+| [window-performance](#window-performance) | Analysis export |
 
 ## Portfolio analysis
 
@@ -467,6 +468,31 @@ Example output:
   "notes": [
     "Total subtotal rows excluded: 1",
     "unmapped subsections echoed under slugs: clean_energy_themes",
+    "rows with non-numeric cells: 1"
+  ]
+}
+```
+
+### window-performance
+
+Region and sector window gains unfolded long from the `Allocation and Performance by Region` and `... by Sector` sections: one record per (dimension, name, window) with `{dimension, name, window, pnl, return_pct}`. The Performance table's header is a repeating `<window> MTM` / `<window> %` pair grammar — a dollar period gain and its percent — and the grammar is **parsed**, not hardcoded per window, so a vendor window the library has never seen still unfolds (`1Year` slugs to `1y`, `3Year` to `3y`, anything else lower-cases). Each section also prints an Allocation table whose pairs are `<window> NAV` / `<window> %` — allocation levels and shares, not period gains — so those rows are skipped with a counted note rather than being squeezed into `pnl`, which would misprint a level as a gain. `Total` rows are excluded and counted.
+
+**Exports:** Analysis CSV; the vector feeds `pa_window_m1.csv` (region section with both tables, sector section with the performance table only, one `Total` row, one `N/A` window pair).
+
+Example output:
+
+```json
+{
+  "records": [
+    { "dimension": "region", "name": "Europe", "window": "mtd", "pnl": 2000, "return_pct": 0.33 },
+    { "dimension": "region", "name": "Europe", "window": "qtd", "pnl": 5000, "return_pct": 0.84 },
+    { "dimension": "region", "name": "Europe", "window": "3y", "pnl": null, "return_pct": null },
+    { "dimension": "sector", "name": "Financials", "window": "mtd", "pnl": 1500, "return_pct": 0.5 },
+    { "dimension": "region", "name": "Asia", "window": "1y", "pnl": -8000, "return_pct": -2.5 }
+  ],
+  "notes": [
+    "Total subtotal rows excluded: 1",
+    "allocation-table rows skipped (NAV/share levels, not period gains): 4",
     "rows with non-numeric cells: 1"
   ]
 }

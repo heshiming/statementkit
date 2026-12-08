@@ -1,0 +1,15 @@
+Allocation and Performance by Region,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Allocation and Performance by Region,Header,Allocation by Region,Ending NAV,Ending %,MTD NAV,MTD %,QTD NAV,QTD %,YTD NAV,YTD %,1Year NAV,1Year %,3Year NAV,3Year %,Inception NAV,Inception %
+Allocation and Performance by Region,Data,Europe,600000.00,60.0,610000.00,60.5,600000.00,60.0,600000.00,60.0,580000.00,58.0,560000.00,56.0,540000.00,54.0
+Allocation and Performance by Region,Data,Asia,300000.00,30.0,295000.00,29.2,300000.00,30.0,300000.00,30.0,320000.00,32.0,330000.00,33.0,340000.00,34.0
+Allocation and Performance by Region,Data,Americas,100000.00,10.0,102000.00,10.2,100000.00,10.0,100000.00,10.0,100000.00,10.0,110000.00,11.0,120000.00,12.0
+Allocation and Performance by Region,Data,Total,1000000.00,100.0,1007000.00,100.0,1000000.00,100.0,1000000.00,100.0,1000000.00,100.0,1000000.00,100.0,1000000.00,100.0
+Allocation and Performance by Region,Header,Performance by Region,MTD MTM,MTD %,QTD MTM,QTD %,YTD MTM,YTD %,1Year MTM,1Year %,3Year MTM,3Year %,Inception MTM,Inception %
+Allocation and Performance by Region,Data,Europe,2000.00,0.33,5000.00,0.84,5000.00,0.84,18000.00,3.10,N/A,N/A,40000.00,7.41
+Allocation and Performance by Region,Data,Asia,-1000.00,-0.34,-2500.00,-0.83,-2500.00,-0.83,-8000.00,-2.50,-12000.00,-3.60,-20000.00,-5.56
+Allocation and Performance by Region,Data,Americas,400.00,0.40,900.00,0.90,900.00,0.90,1500.00,1.50,2200.00,2.20,3300.00,3.30
+Allocation and Performance by Region,Data,Total,1400.00,0.14,3400.00,0.34,3400.00,0.34,11500.00,1.15,-9800.00,-0.98,23300.00,2.33
+Allocation and Performance by Sector,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Allocation and Performance by Sector,Header,Performance by Sector,MTD MTM,MTD %,QTD MTM,QTD %,YTD MTM,YTD %,1Year MTM,1Year %,3Year MTM,3Year %,Inception MTM,Inception %
+Allocation and Performance by Sector,Data,Financials,1500.00,0.50,3000.00,1.00,3000.00,1.00,7000.00,2.30,9000.00,3.00,15000.00,5.00
+Allocation and Performance by Sector,Data,Energy,-100.00,-0.20,400.00,0.40,400.00,0.40,4500.00,1.50,-800.00,-0.40,8300.00,2.80
