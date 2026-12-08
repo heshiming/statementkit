@@ -1,0 +1,6 @@
+Trade Summary,MetaInfo,Analysis Period,"January 1, 2026 - March 31, 2026"
+Trade Summary,Header,Financial Instrument,Currency,Symbol,Description,Sector,Quantity Bought,Average Price Bought,Proceeds Bought,Proceeds Bought in Base,Quantity Sold,Average Price Sold,Proceeds Sold,Proceeds Sold in Base
+Trade Summary,Data,Stocks,USD,ACME,Acme Manufacturing Corp,Financials,1000,25.00,-25000.00,-25000.00,400,26.50,10600.00,10600.00
+Trade Summary,Data,ETFs,GBP,ACMX,Acme Index ETF,Technology,5000,12.00,-60000.00,-76200.00,0,0.00,0.00,0.00
+Trade Summary,Data,Futures,USD,ACMF,Acme Crude Futures,Energy,0,0.00,0.00,0.00,-3,N/A,56000.00,56000.00
+Trade Summary,Data,Stocks,JPY,ACMJ,Acme Tokyo Listings,Consumer Cyclical,3000000,2500.00,-7500000000.00,-48000000.00,1000000,2550.00,2550000000.00,16320000.00

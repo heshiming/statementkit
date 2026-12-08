@@ -132,10 +132,13 @@ Everything else keeps its raw title for the analysis-only targets (`perf-summary
 | [window-performance](#window-performance) | Analysis export |
 | [perf-attribution](#perf-attribution) | Analysis export |
 | [contribution](#contribution) | Analysis export |
+| [trade-summary](#trade-summary) | Analysis export |
 
 ## Portfolio analysis
 
 Targets that read the portfolio-analysis export family (`meta.files[*].format` = `"ibkr-portfolio-csv"`). Feeding an activity statement to these renders the empty shape; feeding an analysis export leaves the statement targets in their empty shapes except for the three projected sections listed under [Input families](#input-families-statements-and-analysis-exports).
+
+The export also prints sections that are deliberately **not parsed**: `Fee Summary` (a period fee roll-up whose per-account totals already arrive through [account-rollup](#account-rollup)'s fee columns — parsing the roll-up again would double-count), `Corporate Actions` (an event list with no period total of its own), `Notes` (disclosure prose, never machine-parsed), the ESG and theme score tables (vendor-proprietary scores with no standard vocabulary to map onto), and `Projected Income` (forward-looking estimates — this library reports printed, realized numbers only). None of these enter any fragment.
 
 ### perf-summary
 
@@ -544,6 +547,36 @@ Example output:
   ],
   "notes": [
     "Total subtotal rows excluded: 4",
+    "rows with non-numeric cells: 1"
+  ]
+}
+```
+
+### trade-summary
+
+The period buy/sell roll-up of the `Trade Summary` section: one record per (instrument, currency, symbol) — `{instrument, currency, symbol, description, sector, bought: {quantity, avg_price, proceeds, proceeds_base}, sold: {…}}`. This is **not** [trades](#trades): `trades` reads per-event rows with dates from activity statements, while this section prints one aggregated row per security for the whole analysis window — there are no dates to emit. The eight numeric columns split into the two nested sides by their `Bought` / `Sold` suffixes, and `… in Base` is the export's own base-currency proceeds column: it **echoes the printed cell, never a recomputed conversion** (the export's FX rate is not part of this section). Proceeds signs echo as printed (buys negative, sells positive); a zero side stays printed as zeros. Non-numeric cells (the export's `N/A` average price on a sold-only futures row) render null and are counted.
+
+**Exports:** Analysis CSV; the vector feeds `pa_tsum_m1.csv` (both-side stock row, GBP row with differing base proceeds, sold-only futures with `N/A` price, JPY row).
+
+Example output:
+
+```json
+{
+  "records": [
+    {
+      "instrument": "Stocks", "currency": "USD", "symbol": "ACME",
+      "description": "Acme Manufacturing Corp", "sector": "Financials",
+      "bought": { "quantity": 1000, "avg_price": 25, "proceeds": -25000, "proceeds_base": -25000 },
+      "sold": { "quantity": 400, "avg_price": 26.5, "proceeds": 10600, "proceeds_base": 10600 }
+    },
+    {
+      "instrument": "Futures", "currency": "USD", "symbol": "ACMF",
+      "description": "Acme Crude Futures", "sector": "Energy",
+      "bought": { "quantity": 0, "avg_price": 0, "proceeds": 0, "proceeds_base": 0 },
+      "sold": { "quantity": -3, "avg_price": null, "proceeds": 56000, "proceeds_base": 56000 }
+    }
+  ],
+  "notes": [
     "rows with non-numeric cells: 1"
   ]
 }

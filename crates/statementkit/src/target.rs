@@ -402,6 +402,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &[],
         ),
         (
+            "trade-summary",
+            |p| plain(p, targets::trade_summary::TradeSummary::new()),
+            &[],
+        ),
+        (
             "window-performance",
             |p| plain(p, targets::window_performance::WindowPerformance::new()),
             &[],

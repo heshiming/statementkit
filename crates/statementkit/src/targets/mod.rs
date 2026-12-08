@@ -42,6 +42,7 @@ pub mod subset_ledger;
 pub mod symbol_pnl;
 pub mod tail_risk;
 pub mod ticker_map;
+pub mod trade_summary;
 pub mod trades;
 pub mod twr;
 pub mod wash_sales;
