@@ -72,6 +72,8 @@ fn ratios_identical_across_bases() {
 #[test]
 fn never_compounded_and_no_margin_base() {
     let report = report_fixture_set(3);
+    assert!(!report.contains("compound"), "{report}");
+    assert!(!report.contains("margin"), "{report}");
 }
 
 #[test]
