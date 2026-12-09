@@ -6,7 +6,7 @@ Maven Central:
 <dependency>
   <groupId>io.github.heshiming</groupId>
   <artifactId>statementkit</artifactId>
-  <version>0.5.0</version>
+  <version>0.5.1</version>
 </dependency>
 ```
 

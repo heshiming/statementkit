@@ -8,10 +8,11 @@ All parsing and derivation logic lives in the Rust core and nowhere else.
 A binding that re-implements logic, or behaves differently from another
 binding, is a bug; every binding runs the same shared test vectors.
 
-- Version 0.5.0: streaming session over 47 named targets spanning
+- Version 0.5.1: streaming session over 47 named targets spanning
   statements and portfolio-analysis exports, with standardized output
-  fields, optional ticker selection, and caller-declared knobs
-  (`"risk-ratios?rf=0.03"`).
+  fields, optional ticker selection, caller-declared knobs
+  (`"risk-ratios?rf=0.03"`), and per-scope account attribution for
+  portfolio-analysis reports.
 - Supported inputs: **Interactive Brokers activity-statement CSV** exports,
   **Flex XML** exports, and **portfolio-analysis export CSVs**
   (performance and risk reports). The parsing entry point is the same for
