@@ -98,9 +98,47 @@ One export covers a whole analysis window. These extractors read the
 named sections; `xirr`, `interest` and `dividends` also read ordinary
 activity statements (the section projections above).
 
+Two cadences, one grammar. Each series record parses its own `Date`
+cell, so a file's records come out per month or per business day —
+never derived, always what the export printed:
+
+| cadence | `meta.files[*].frequency` | series rows | `Date` grammars |
+|---|---|---|---|
+| monthly | `"monthly"` | one per period | `202601`, `Jan 2026` |
+| daily | `"daily"` | one per business day | `01/26/26` (statistics and benchmark sections), `20260126` (allocation and performance sections) |
+
+A daily record has `period_from == period_to` and fragment
+`frequency: "daily"`; a section that mixes label grains renders
+`"irregular"`. `Key Statistics` columns differ by cadence: monthly
+exports print `1Month`/`3Month` return columns, daily exports print
+`5Day`/`10Day` ones — `perf-summary` keys each only when its section
+header prints the column.
+
+Where daily NAV lives: the `Allocation by Asset Class` / `Allocation
+by Financial Instrument` sections print a `NAV` column — the
+account's NAV on each business day — which `allocation-series` ships
+as per-day `nav`; `Key Statistics` prints the window's
+`BeginningNAV`/`EndingNAV` anchors (`perf-summary`'s
+`opening_nav`/`closing_nav`). `nav-series` stays empty on portfolio
+files by family contract (it is the activity-family EAV chain).
+Across families: activity-statement dailies give exact per-day NAV
+anchors, activity monthlies month-end only, and the portfolio-analysis
+export gives the full printed history. On the large majority of flow
+days the same-day `Deposits & Withdrawals` rows close the NAV chain
+identity; residuals are counted in notes, never adjusted.
+
+Benchmark levels in `growth-series` are the relative curve on base
+100 (`level = 100 + cumulative_percent`); anchoring to index points
+is consumer-side arithmetic: `SPX_t = SPX_anchor × Π(1 + r_i/100)`
+over the benchmark's printed per-period returns `r_i`. Worked example:
+benchmark daily returns `+0.8`, `-0.35`, `+0.25` give levels `100.8`,
+`100.4472`, `100.698318`; a verified benchmark close of 5000 at the
+curve's base point (level 100) anchors the days to `5040.0`, `5022.36`
+and `5034.92`.
+
 | extractor | source section(s) | available fields (fragment keys) |
 |---|---|---|
-| `perf-summary` | Key Statistics | `period_from, period_to, opening_nav, closing_nav, return_cumulative_pct, return_1m_pct, return_3m_pct, best_return_pct, worst_return_pct, return_1m_period, return_3m_period, best_return_period, worst_return_period, components.Mark-to-Market, components.Deposits & Withdrawals, components.Dividends, components.Interest, components.Commissions, components.Other, components.Change in NAV, identity_exact, frag: measure, frequency, notes` |
+| `perf-summary` | Key Statistics | `period_from, period_to, opening_nav, closing_nav, return_cumulative_pct, return_1m_pct, return_3m_pct, best_return_pct, worst_return_pct, return_1m_period, return_3m_period, best_return_period, worst_return_period, return_5day_pct, return_5day_period, return_10day_pct, return_10day_period (the four only when daily exports print them), components.Mark-to-Market, components.Deposits & Withdrawals, components.Dividends, components.Interest, components.Commissions, components.Other, components.Change in NAV, identity_exact, frag: measure, frequency, notes` |
 | `account-rollup` | Breakdown of Accounts; Introduction | `account, opening_nav, closing_nav, return_pct, deposits, withdrawals, dividends, interest, fees, flows_net, frag: entity, notes` |
 | `return-series` | Time Period Benchmark Comparison | `period_from, period_to, return_pct, benchmarks, frag: frequency, notes` |
 | `growth-series` | Cumulative Benchmark Comparison | `period_from, period_to, vami, benchmarks, frag: frequency, notes` |

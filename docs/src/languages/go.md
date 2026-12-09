@@ -125,6 +125,10 @@ an analysis file simply render their empty shapes. The binding suites
 run the shared `portfolio_stream.json` envelope over the full-section
 synthetic specimen, so a binding that reads the export differently
 from Rust fails CI.
+Portfolio exports print at two cadences, told apart by
+`meta.files[*].frequency`: monthly files carry one series row per
+period, daily files one per business day; the shared
+`portfolio_daily.json` envelope pins the daily record shapes.
 ## Distribution
 
 `go get github.com/heshiming/statementkit/bindings/go` fetches the
