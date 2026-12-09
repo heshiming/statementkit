@@ -132,7 +132,8 @@ the fragments are keyed by target name, with the detection surfaced as
 `meta.files[*].format = "ibkr-portfolio-csv"`. One file covers a whole
 analysis window, so these targets are as-of snapshots, stamped series
 and period roll-ups rather than per-event rows; statement targets fed
-an analysis file simply render their empty shapes. The binding suites
+an analysis file simply render their empty shapes, except
+`nav-series`, which carries the export's NAV point series. The binding suites
 run the shared `portfolio_stream.json` envelope over the full-section
 synthetic specimen, so a binding that reads the export differently
 from Rust fails CI.

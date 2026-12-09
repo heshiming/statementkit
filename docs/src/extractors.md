@@ -114,13 +114,15 @@ exports print `1Month`/`3Month` return columns, daily exports print
 `5Day`/`10Day` ones — `perf-summary` keys each only when its section
 header prints the column.
 
-Where daily NAV lives: the `Allocation by Asset Class` / `Allocation
-by Financial Instrument` sections print a `NAV` column — the
-account's NAV on each business day — which `allocation-series` ships
-as per-day `nav`; `Key Statistics` prints the window's
+Where daily NAV lives: `nav-series` carries the NAV curve for both
+families in one target — activity files as `Change in NAV` blocks,
+portfolio-analysis files as point records harvested from the
+`Allocation by Asset Class` / `Allocation by Financial Instrument`
+`NAV` column (one point per business day on daily exports).
+`allocation-series` keeps the buckets and weights and no longer
+echoes the row `NAV`; `Key Statistics` prints the window's
 `BeginningNAV`/`EndingNAV` anchors (`perf-summary`'s
-`opening_nav`/`closing_nav`). `nav-series` stays empty on portfolio
-files by family contract (it is the activity-family EAV chain).
+`opening_nav`/`closing_nav`).
 Across families: activity-statement dailies give exact per-day NAV
 anchors, activity monthlies month-end only, and the portfolio-analysis
 export gives the full printed history. On the large majority of flow
@@ -143,7 +145,7 @@ and `5034.92`.
 | `return-series` | Time Period Benchmark Comparison | `period_from, period_to, return_pct, benchmarks, frag: frequency, notes` |
 | `growth-series` | Cumulative Benchmark Comparison | `period_from, period_to, vami, benchmarks, frag: frequency, notes` |
 | `risk-measures` | Risk Measures Benchmark Comparison | `measure, vami_end, benchmarks, frag: notes` |
-| `allocation-series` | Allocation/Performance by Asset Class + Financial Instrument | `period_from, period_to, class, nav, weights_pct.Equities, weights_pct.Fixed Income, weights_pct.Cash, returns_pct.Equities, returns_pct.Fixed Income, returns_pct.Cash, frag: frequency, notes` |
+| `allocation-series` | Allocation/Performance by Asset Class + Financial Instrument | `period_from, period_to, class, weights_pct.Equities, weights_pct.Fixed Income, weights_pct.Cash, returns_pct.Equities, returns_pct.Fixed Income, returns_pct.Cash, frag: frequency, notes` |
 | `window-performance` | Allocation and Performance by Region / Sector | `dimension, name, window, pnl, return_pct, frag: notes` |
 | `holdings` | Open Position Summary | `as_of, symbol, description, instrument, sector, currency, quantity, close_price, market_value, cost_basis, unrealized_pnl, fx_rate_to_base, frag: notes` |
 | `concentration` | Concentration | `dimension, name, as_of, long_amount, long_pct, short_amount, short_pct, gross_amount, gross_pct, net_amount, net_pct, frag: notes` |
@@ -177,7 +179,7 @@ and its Flex XML twin produce field-identical fragments.
 | `idle-cash` | Cash Report | `sweep_posted_rate, latest_segments, months[]{month,credit_interest,avg_cash,annualized_yield,cash_basis}, accrual_view[]{month,accrued,annualized_yield,days}, notes` |
 | `income` | Dividends, Interest, Tax, Fees & Commissions, Trades, Cash Report, Change in NAV | `account_years[]{account,year,dividends,credit_interest,debit_interest,borrow_fees,stock_loan,insured_deposit,borrow_fee_rows,withholding_tax,commissions}, accruals, notes` |
 | `leverage` | Open Positions, Change in NAV | `snapshots[]{period_end,nav,position_rows,position_sum,position_abs,cash_total,cash_in_numerator,gross_over_nav,net_over_nav,check_pos_plus_cash_minus_nav}, notes` |
-| `nav-series` | Change in NAV | `period, period_from, period_to, frequency, opening_nav, closing_nav, period_pnl, components.Mark-to-Market, components.Interest, components.Dividends, components.Commissions, components.Withholding Tax, components.Change in Interest Accruals, components.Change in Dividend Accruals, components.Other FX Translations, components.Position Transfers, components.Deposits & Withdrawals, identity_exact, frag: notes` |
+| `nav-series` | Change in NAV; portfolio: Allocation by … `NAV` column | statement block: `period, period_from, period_to, frequency, opening_nav, closing_nav, period_pnl, components.Mark-to-Market, components.Interest, components.Dividends, components.Commissions, components.Withholding Tax, components.Change in Interest Accruals, components.Change in Dividend Accruals, components.Other FX Translations, components.Position Transfers, components.Deposits & Withdrawals, identity_exact`; portfolio point: `period_from, period_to, frequency, closing_nav, flows_net, identity_exact`, `frag: notes` |
 | `quality` | Trades, Open Positions, Cash Report | `checks[]{check,passed,failed}, shares, borrow_detail_rows_by_file[]{file_seq,rows}, notes` |
 | `realized-stlt` | Trades | `account_years[]{account,year,st_profit,st_loss,lt_profit,lt_loss,realized_total,unreal_st_profit,unreal_st_loss,unreal_lt_profit,unreal_lt_loss,symbol_rows}, notes` |
 | `risk-ratios` | Change in NAV | `burke, calmar, excess_return_annualized, excess_return_cum, frequency, from, k_ratio, notes, omega, points, return_annualized, sharpe_annualized, sharpe_std_error, sortino_annualized, sterling, time_under_water, to, ulcer_index, ulcer_performance_ratio, volatility_annualized` |
@@ -465,7 +467,7 @@ Example output:
 
 ### allocation-series
 
-Monthly bucket mix and bucket returns merged from the four `Allocation/Performance by Asset Class|Financial Instrument` sections: one record per class and month, `class` being `asset_class` or `instrument`. Bucket columns are data-driven from each section's header, and the two classes keep disjoint bucket sets. The Allocation sections print each bucket's **NAV amount** (the amounts sum to the row `NAV`, verified against real exports) and the row `NAV` is the portfolio's own NAV chain — so `nav` and the bucket returns echo the export, while `weights_pct` is derived: `bucket_amount / row_nav × 100`, exact decimal. A month printed only in one of the paired sections still renders one record with the other side's keys null, so readers always see the same shape.
+Monthly bucket mix and bucket returns merged from the four `Allocation/Performance by Asset Class|Financial Instrument` sections: one record per class and month, `class` being `asset_class` or `instrument`. Bucket columns are data-driven from each section's header, and the two classes keep disjoint bucket sets. The Allocation sections print each bucket's **NAV amount** (the amounts sum to the row `NAV`, verified against real exports); the row `NAV` is read internally to derive `weights_pct` = `bucket_amount / row_nav × 100`, exact decimal, but is not emitted: the NAV history the row carries belongs to `nav-series`. Bucket amounts and returns echo the export. A month printed only in one of the paired sections still renders one record with the other side's keys null, so readers always see the same shape.
 
 **Exports:** Analysis CSV; the vector feeds `pa_mix_m1.csv` (two classes, five months, disjoint buckets, one performance-only month, one `Total` footer row, one `N/A` cell).
 
@@ -1268,9 +1270,43 @@ Example output:
 
 ### nav-series
 
-The NAV chain, one record per statement block from the `Change in Combined NAV` EAV: starting/ending value, each change component, all-in P&L (Ending - Starting - Deposits & Withdrawals) and the block's self-reconciliation. An absent component is reported null and counted as 0 in the identity, so it is never mistaken for a printed zero.
+The NAV chain — one target, both families. From activity statements it is one record per statement block of the `Change in Combined NAV` EAV: starting/ending value, each change component, all-in P&L (Ending - Start - Deposits & Withdrawals) and the block's self-reconciliation. An absent component is reported null and counted as 0 in the identity, so it is never mistaken for a printed zero.
+
+From a portfolio-analysis export it is one POINT record per period (daily exports: one per business day), harvested from the `NAV` column the `Allocation by …` sections print — deduped across the paired sections. `flows_net` sums same-day `Deposits & Withdrawals` `Amount` rows; `identity_exact` checks the chain `closing_t = closing_{t-1} × (1 + r_t/100) + flows_t`, where `r_t` is the file's own printed portfolio return for that period (`return-series`' scope column) and the head is seeded by `Key Statistics BeginningNAV` — never by a derived value. It renders `null` when the chain is unevaluable (no printed return or anchor for the period); residuals are counted in a note, never adjusted. A file that prints no `NAV` column simply yields no points.
 
 **Statements:** Any cadence; one record per fed file, daily or period record: the vector holds a daily record (Sep 8) and a month-range record fed from daily_sample.csv + monthly_sample.csv. Flex XML files feed the same chain: the header arrives under the raw `ChangeInNAV` tag, and when the stated period text does not parse the record falls back to the statement's `Period From`/`Period To` dates (equal endpoints make a daily record, as in a daily Activity Flex).
+
+**Portfolio exports:** any cadence; points and blocks never mix inside one file — portfolio files yield only points. The vector `portfolio_daily.json` pins the daily point head (`identity_exact: true` at the seeded head); `portfolio_stream.json` pins the monthly rollup head. When a session spans accounts, points carry `account` like every stamped target.
+
+Example output (portfolio daily export; one point per business day):
+
+```json
+{
+  "records": [
+    {
+      "period_from": "2026-01-19",
+      "period_to": "2026-01-19",
+      "frequency": "daily",
+      "closing_nav": 1000200,
+      "flows_net": 0,
+      "identity_exact": true
+    },
+    {
+      "period_from": "2026-01-22",
+      "period_to": "2026-01-22",
+      "frequency": "daily",
+      "closing_nav": 1057203.360392,
+      "flows_net": 50000,
+      "identity_exact": true
+    },
+    { "…": "remaining 4 points, same shape" }
+  ],
+  "notes": [
+    "absent component keys are null and count as 0 in the identity",
+    "NAV chain residuals against printed returns: 0"
+  ]
+}
+```
 
 Example output:
 
