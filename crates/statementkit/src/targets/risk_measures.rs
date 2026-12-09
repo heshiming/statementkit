@@ -21,7 +21,7 @@
 use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 use super::perf_summary::{opt_num, pair};
 
@@ -160,6 +160,8 @@ fn render_plain(text: &str, key: &str, out: &mut Vec<(String, Value)>, bad: &mut
 #[derive(Default)]
 pub struct RiskMeasures {
     records: Vec<Value>,
+    stamp: AcctStamp,
+    accts: Vec<Option<String>>,
     unknown: Vec<String>,
     bad_values: usize,
 }
@@ -232,6 +234,21 @@ impl Target for RiskMeasures {
         self.records.push(Value::Obj(fields));
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
+    fn on_file_end(&mut self) {
+        let cur = self.stamp.current();
+        while self.accts.len() < self.records.len() {
+            self.accts.push(cur.clone());
+        }
+    }
+
     fn report(&self) -> Value {
         let mut notes: Vec<String> = vec![
             "Ending VAMI re-emerges on base 100 (export prints base 1000); \
@@ -255,7 +272,10 @@ impl Target for RiskMeasures {
             ));
         }
         Value::Obj(vec![
-            pair("records", Value::Arr(self.records.clone())),
+            pair(
+                "records",
+                Value::Arr(self.stamp.render(&self.records, &self.accts)),
+            ),
             pair(
                 "notes",
                 Value::Arr(notes.into_iter().map(Value::Str).collect()),

@@ -16,7 +16,7 @@
 
 use crate::dec::Dec;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 use super::perf_summary::{opt_num, pair};
 
@@ -55,6 +55,9 @@ struct Section {
 
 #[derive(Default)]
 pub struct PerfAttribution {
+    stamp: AcctStamp,
+    accts_c: Vec<Option<String>>,
+    accts_e: Vec<Option<String>>,
     sections: Vec<Section>,
     totals_excluded: usize,
     bad_cells: usize,
@@ -153,6 +156,26 @@ impl Target for PerfAttribution {
         self.bad_cells += usize::from(bad);
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
+    fn on_file_end(&mut self) {
+        let cur = self.stamp.current();
+        let cc: usize = self.sections.iter().map(|s| s.contributions.len()).sum();
+        let ee: usize = self.sections.iter().map(|s| s.effects.len()).sum();
+        while self.accts_c.len() < cc {
+            self.accts_c.push(cur.clone());
+        }
+        while self.accts_e.len() < ee {
+            self.accts_e.push(cur.clone());
+        }
+    }
+
     fn report(&self) -> Value {
         let first = self.sections.first().map(|s| s.benchmark.clone());
         let mut contributions = Vec::new();
@@ -179,8 +202,14 @@ impl Target for PerfAttribution {
         }
         Value::Obj(vec![
             pair("benchmark", first.map(Value::Str).unwrap_or(Value::Null)),
-            pair("contributions", Value::Arr(contributions)),
-            pair("effects", Value::Arr(effects)),
+            pair(
+                "contributions",
+                Value::Arr(self.stamp.render(&contributions, &self.accts_c)),
+            ),
+            pair(
+                "effects",
+                Value::Arr(self.stamp.render(&effects, &self.accts_e)),
+            ),
             pair(
                 "notes",
                 Value::Arr(notes.into_iter().map(Value::Str).collect()),

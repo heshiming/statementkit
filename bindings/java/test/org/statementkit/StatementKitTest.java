@@ -26,7 +26,8 @@ public final class StatementKitTest {
     private static int streamVectors(Path dir) {
         int failures = 0;
         for (String name : new String[] {"stream.json", "stream_filter.json", "flex_stream.json", "flex_full.json",
-                "report_meta.json", "record_account.json", "portfolio_stream.json"}) {
+                "report_meta.json", "record_account.json", "portfolio_stream.json",
+                "portfolio_multi.json"}) {
             try {
                 String text = Files.readString(dir.resolve(name));
                 String[] targets = jsonStrings(text, "targets").toArray(new String[0]);

@@ -13,7 +13,7 @@
 use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 use super::perf_summary::{opt_num, pair};
 
@@ -22,6 +22,8 @@ const SECTION: &str = "Time Period Benchmark Comparison";
 #[derive(Default)]
 pub struct ReturnSeries {
     records: Vec<Value>,
+    stamp: AcctStamp,
+    accts: Vec<Option<String>>,
     drifted_rows: usize,
     unparsed_labels: usize,
     // first name seen per benchmark slot, for the drift note
@@ -97,6 +99,21 @@ impl Target for ReturnSeries {
         ]));
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
+    fn on_file_end(&mut self) {
+        let cur = self.stamp.current();
+        while self.accts.len() < self.records.len() {
+            self.accts.push(cur.clone());
+        }
+    }
+
     fn report(&self) -> Value {
         let mut notes = vec!["returns echo the statement's own scale (percent)".to_string()];
         if self.drifted_rows > 0 {
@@ -118,7 +135,10 @@ impl Target for ReturnSeries {
         };
         Value::Obj(vec![
             pair("frequency", Value::Str(frequency.to_string())),
-            pair("records", Value::Arr(self.records.clone())),
+            pair(
+                "records",
+                Value::Arr(self.stamp.render(&self.records, &self.accts)),
+            ),
             pair(
                 "notes",
                 Value::Arr(notes.into_iter().map(Value::Str).collect()),

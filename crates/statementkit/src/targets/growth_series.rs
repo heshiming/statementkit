@@ -12,7 +12,7 @@
 use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 use super::perf_summary::{opt_num, pair};
 use super::return_series::ReturnSeries;
@@ -26,6 +26,8 @@ fn hundred() -> Dec {
 #[derive(Default)]
 pub struct GrowthSeries {
     records: Vec<Value>,
+    stamp: AcctStamp,
+    accts: Vec<Option<String>>,
     drifted_rows: usize,
     unparsed_labels: usize,
     first_names: Vec<Option<String>>,
@@ -83,6 +85,21 @@ impl Target for GrowthSeries {
         ]));
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
+    fn on_file_end(&mut self) {
+        let cur = self.stamp.current();
+        while self.accts.len() < self.records.len() {
+            self.accts.push(cur.clone());
+        }
+    }
+
     fn report(&self) -> Value {
         let mut notes =
             vec!["levels are VAMI on base 100: 100 + the stated cumulative percent".to_string()];
@@ -105,7 +122,10 @@ impl Target for GrowthSeries {
         };
         Value::Obj(vec![
             pair("frequency", Value::Str(frequency.to_string())),
-            pair("records", Value::Arr(self.records.clone())),
+            pair(
+                "records",
+                Value::Arr(self.stamp.render(&self.records, &self.accts)),
+            ),
             pair(
                 "notes",
                 Value::Arr(notes.into_iter().map(Value::Str).collect()),

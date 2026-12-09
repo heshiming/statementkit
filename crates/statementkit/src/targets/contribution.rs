@@ -14,7 +14,7 @@
 
 use crate::dec::Dec;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 use super::perf_summary::{opt_num, pair};
 
@@ -52,6 +52,8 @@ fn still_open(row: &RowRef) -> Value {
 #[derive(Default)]
 pub struct Contribution {
     records: Vec<Value>,
+    stamp: AcctStamp,
+    accts: Vec<Option<String>>,
     totals_excluded: usize,
     bad_cells: usize,
 }
@@ -124,6 +126,21 @@ impl Target for Contribution {
         self.records.push(Value::Obj(rec));
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
+    fn on_file_end(&mut self) {
+        let cur = self.stamp.current();
+        while self.accts.len() < self.records.len() {
+            self.accts.push(cur.clone());
+        }
+    }
+
     fn report(&self) -> Value {
         let mut notes = Vec::new();
         if self.totals_excluded > 0 {
@@ -136,7 +153,10 @@ impl Target for Contribution {
             notes.push(format!("rows with non-numeric cells: {}", self.bad_cells));
         }
         Value::Obj(vec![
-            pair("records", Value::Arr(self.records.clone())),
+            pair(
+                "records",
+                Value::Arr(self.stamp.render(&self.records, &self.accts)),
+            ),
             pair(
                 "notes",
                 Value::Arr(notes.into_iter().map(Value::Str).collect()),

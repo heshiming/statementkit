@@ -63,6 +63,7 @@ func TestReportMetaVector(t *testing.T)    { runStreamVector(t, "report_meta.jso
 func TestRecordAccountVector(t *testing.T) { runStreamVector(t, "record_account.json") }
 
 func TestPortfolioStreamVector(t *testing.T) { runStreamVector(t, "portfolio_stream.json") }
+func TestPortfolioMultiVector(t *testing.T)  { runStreamVector(t, "portfolio_multi.json") }
 
 func TestUnknownTargetMessage(t *testing.T) {
 	_, err := NewSession([]string{"nope"}, nil)

@@ -113,6 +113,15 @@ impl AcctStamp {
             })
             .collect()
     }
+
+    /// Plain records paired with a parallel stamp vector; the same
+    /// contract as [`AcctStamp::records`] for targets that keep
+    /// `records: Vec<Value>` and fill stamps at file end.
+    pub fn render(&self, records: &[Value], accts: &[Option<String>]) -> Vec<Value> {
+        let pairs: Vec<(Option<String>, Value)> =
+            accts.iter().cloned().zip(records.iter().cloned()).collect();
+        self.records(&pairs)
+    }
 }
 
 /// Caller-declared scalar knobs from a spec query (`name?k=v&k=v`).

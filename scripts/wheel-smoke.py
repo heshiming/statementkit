@@ -31,7 +31,7 @@ class WheelSmoke(unittest.TestCase):
     def test_stream_vectors(self):
         for name in ("stream.json", "stream_filter.json", "flex_stream.json", "flex_full.json",
                      "report_meta.json", "record_account.json",
-                     "portfolio_stream.json"):
+                     "portfolio_stream.json", "portfolio_multi.json"):
             vec = json.loads((VECTORS / name).read_text(encoding="utf-8"))
             with statementkit.Session(vec["targets"], vec.get("tickers") or []) as s:
                 for f in vec["files"]:

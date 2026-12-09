@@ -13,7 +13,7 @@
 use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 /// Key Statistics column -> generic Change-in-NAV component key.
 const COMPONENTS: [(&str, &str); 7] = [
@@ -66,6 +66,8 @@ pub struct PerfSummary {
     measure: Option<String>,
     period: Option<(Option<String>, Option<String>)>,
     records: Vec<Value>,
+    stamp: AcctStamp,
+    accts: Vec<Option<String>>,
     invalid_cells: usize,
     identities_failed: usize,
 }
@@ -193,6 +195,21 @@ impl Target for PerfSummary {
         }
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
+    fn on_file_end(&mut self) {
+        let cur = self.stamp.current();
+        while self.accts.len() < self.records.len() {
+            self.accts.push(cur.clone());
+        }
+    }
+
     fn report(&self) -> Value {
         let (from, to) = self.period.clone().unwrap_or((None, None));
         let mut notes = vec![
@@ -217,7 +234,10 @@ impl Target for PerfSummary {
                 "frequency",
                 Value::Str(dates::frequency_or_unknown(from.as_deref(), to.as_deref()).to_string()),
             ),
-            pair("records", Value::Arr(self.records.clone())),
+            pair(
+                "records",
+                Value::Arr(self.stamp.render(&self.records, &self.accts)),
+            ),
             pair(
                 "notes",
                 Value::Arr(notes.into_iter().map(Value::Str).collect()),
