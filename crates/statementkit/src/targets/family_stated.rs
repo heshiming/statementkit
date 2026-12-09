@@ -311,11 +311,7 @@ impl Target for FamilyStated {
         }
         let margin_sections: Vec<Value> =
             self.margin_like.keys().cloned().map(Value::Str).collect();
-        let mut notes = vec![
-            Value::Str("Time Weighted Rate of Return cells are the family's: Net Asset Value and Change in Combined NAV carry no Account column".to_string()),
-            Value::Str("member funding transfers are not posted in family statements: nothing here shows capital behind a member".to_string()),
-            Value::Str("row counts sum every fed file; overlapping periods double-count rows".to_string()),
-        ];
+        let mut notes = Vec::new();
         if self.families.values().all(|f| f.included.is_none()) {
             notes.push(Value::Str(
                 "no Accounts Included line in any fed file".to_string(),

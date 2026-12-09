@@ -256,11 +256,10 @@ impl Target for Interest {
                 .map(|(k, v)| (k.clone(), Value::num(v)))
                 .collect(),
         );
-        let mut notes = vec![
-            Value::Str("paid/received classified by amount sign; description only sub-categorises".to_string()),
-            Value::Str("rates come only from fed statements; no external FX is built in".to_string()),
-            Value::Str("residual against the USD net anchor is conversion-basis error, reported not absorbed".to_string()),
-        ];
+        let mut notes = vec![Value::Str(
+            "residual against the USD net anchor is conversion-basis error, reported not absorbed"
+                .to_string(),
+        )];
         if self.dupes > 0 {
             notes.push(Value::Str(format!(
                 "duplicate rows dropped (daily/monthly overlap): {}",

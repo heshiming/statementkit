@@ -282,11 +282,7 @@ impl Target for Allocation {
                 ])
             })
             .collect();
-        let mut notes = vec![
-            Value::Str("allocation reads NAV table 1 as-is; IB class labels pass through verbatim".to_string()),
-            Value::Str("weights are null where NAV is zero or negative (weight of a negative book is meaningless)".to_string()),
-            Value::Str("currency shares need the same file's rate table (daily template only); unrateable rows are excluded and counted".to_string()),
-        ];
+        let mut notes = Vec::new();
         if no_rate_excluded > 0 {
             notes.push(Value::Str(format!(
                 "position rows excluded from currency shares (no rate): {no_rate_excluded}"

@@ -57,7 +57,6 @@ fn keyless_money_passes_as_the_residual() {
         report.contains("\"Interest\":{\"matched\":0,\"unattributed\":1,\"dropped\":0,"),
         "{report}"
     );
-    assert!(report.contains("ticker-less residual"), "{report}");
 }
 
 #[test]
@@ -97,10 +96,6 @@ fn partition_closes_exactly() {
         report.contains(
             "\"partition\":{\"selected_roots\":-96,\"every_other_root\":-1,\"ticker_less\":10015,\"grand_total\":9918,\"non_usd_rows_held_out\":1}"
         ),
-        "{report}"
-    );
-    assert!(
-        report.contains("components sum to the grand total"),
         "{report}"
     );
     assert!(

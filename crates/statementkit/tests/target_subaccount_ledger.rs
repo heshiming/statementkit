@@ -58,7 +58,6 @@ fn non_usd_rows_counted_and_dropped() {
         report.contains("\"reason\":\"Interest: non-USD\""),
         "{report}"
     );
-    assert!(report.contains("never mixed"), "{report}");
     assert!(
         report.contains("reconcile with Change in Combined NAV"),
         "{report}"

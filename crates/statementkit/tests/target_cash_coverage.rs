@@ -36,7 +36,6 @@ fn non_base_cash_rows_do_not_become_coverage() {
 fn segment_and_other_summary_rows_do_not_overwrite_total_cash() {
     let report = report_csvs(&[&fixture("cash_m1.csv")], 9);
     assert!(report.contains("\"cash_total\":250000"), "{report}");
-    assert!(report.contains("segment columns"), "{report}");
 }
 
 #[test]

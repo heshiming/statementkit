@@ -119,8 +119,7 @@ impl Target for GrowthSeries {
     }
 
     fn report(&self) -> Value {
-        let mut notes =
-            vec!["levels are VAMI on base 100: 100 + the stated cumulative percent".to_string()];
+        let mut notes = Vec::new();
         if self.drifted_rows > 0 {
             notes.push(format!(
                 "rows whose benchmark names differ from the column's first name: {}",

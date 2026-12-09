@@ -59,7 +59,6 @@ fn gap_is_xirr_minus_twr() {
         .expect("xirr field");
     assert!(x.starts_with("\"mwr_xirr_annualized\":0."), "{report}");
     assert!(report.contains("\"behavior_gap_annualized\":"), "{report}");
-    assert!(report.contains("narrative, not statistics"), "{report}");
 }
 
 #[test]

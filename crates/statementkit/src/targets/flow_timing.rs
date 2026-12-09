@@ -288,8 +288,6 @@ impl Target for FlowTiming {
             })
             .collect();
         let mut notes = vec![
-            Value::Str("flows priced at period end: the EAV block is one number per period; dated rows are listed, not merged".to_string()),
-            Value::Str("with a handful of flows the gap and drift columns are narrative, not statistics; n is disclosed".to_string()),
             Value::Str("intra-household transfers show as flows in each account file — combined-account use double-counts them".to_string()),
         ];
         if self.unresolved_ccy > 0 {

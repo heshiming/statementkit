@@ -56,10 +56,6 @@ fn absurd_returns_are_echoed_not_repaired() {
         report.contains("records with zero Beginning NAV: 1"),
         "{report}"
     );
-    assert!(
-        report.contains("absurd returns are echoed, not repaired"),
-        "{report}"
-    );
 }
 
 #[test]

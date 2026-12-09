@@ -251,9 +251,6 @@ impl Target for RiskMeasures {
 
     fn report(&self) -> Value {
         let mut notes: Vec<String> = vec![
-            "Ending VAMI re-emerges on base 100 (export prints base 1000); \
-             Max Drawdown enters the ratio key (export prints percent)"
-                .into(),
             "sharpe_ratio and sortino_ratio are echoed verbatim: they are \
              not reproducible from the export's own return series at any \
              annualization, so no annualization is claimed"

@@ -90,10 +90,8 @@ fn non_base_fee_rows_excluded_and_named() {
 #[test]
 fn percent_rate_column_is_not_parsed() {
     let report = report_csvs(&[&fixture("borrow_m1.csv")], 8);
-    assert!(
-        report.contains("percent form and is not parsed"),
-        "{report}"
-    );
+    // the Fee Rate (%) percent column is never parsed: no rate key is emitted
+    assert!(!report.contains("\"rate\":"), "{report}");
 }
 
 #[test]

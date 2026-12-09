@@ -52,10 +52,7 @@ impl Target for RiskRatios {
 
     fn report(&self) -> Value {
         let mut series = Vec::new();
-        let mut notes = vec![Value::Str(
-            "ratios are f64 rounded to 6 decimals; a measure below its point-count floor is null"
-                .to_string(),
-        )];
+        let mut notes = Vec::new();
         let mut duplicates = 0usize;
         for (frequency, raw) in &self.curve.points {
             let pts = sorted_dedup(raw);

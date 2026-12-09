@@ -164,10 +164,6 @@ impl Target for SubaccountLedger {
                 "notes".to_string(),
                 Value::Arr(vec![
                     Value::Str("realized + carry only: Open Positions has no Account column, open marks are unattributable; reconcile with Change in Combined NAV before labelling it P&L".to_string()),
-                    Value::Str("Sharpe is the ratio itself, not a proxy: a constant capital base cancels; only %-level dies without one".to_string()),
-                    Value::Str("postings only: dividend accruals stay out; non-USD rows counted and dropped, never mixed".to_string()),
-                    Value::Str("Deposits & Withdrawals never name a member: cumulative ledger equals a sub's balance only if its master never funded it".to_string()),
-                    Value::Str("population sd; annualized by the median spacing of the period series".to_string()),
                 ]),
             ),
         ])

@@ -264,16 +264,7 @@ impl Target for TailRisk {
             ]);
             series.push(Value::Obj(members));
         }
-        let mut notes = vec![
-            Value::Str(
-                "amounts are ratios x final de-flowed equity, statement base currency".to_string(),
-            ),
-            Value::Str(
-                "sqrt(horizon) scaling assumes iid; tail_ratio, skew and excess_kurtosis are shape measures and unscaled"
-                    .to_string(),
-            ),
-            Value::Str("measures below the point-count floor are null".to_string()),
-        ];
+        let mut notes = Vec::new();
         if self.curve.skipped > 0 {
             notes.push(Value::Str(format!(
                 "files skipped (no Ending Value, bad Period, unparsable value, or non-positive equity): {}",

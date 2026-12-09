@@ -452,10 +452,6 @@ impl Selection {
             (
                 "notes".to_string(),
                 Value::Arr(vec![
-                    Value::Str("rows with no selection key pass through to every target as the ticker-less residual: financing, funding and NAV money is in it".to_string()),
-                    Value::Str("selection is by root, not product: letters shared by a stock and a futures root select both".to_string()),
-                    Value::Str("unmatched_selection lists typed roots that hit no row: a typo is indistinguishable from an untouched ticker otherwise".to_string()),
-                    Value::Str("the partition is exact by construction: components sum to the grand total; every_other_root is the column a typed selection hides".to_string()),
                     Value::Str("Option Cash Settlements is assignment/exercise cash, not P&L: the P&L of those closings already sits in the root columns".to_string()),
                 ]),
             ),

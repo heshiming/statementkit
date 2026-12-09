@@ -116,12 +116,7 @@ impl Target for AccountRollup {
     }
 
     fn report(&self) -> Value {
-        let mut notes = vec![
-            "dollar columns echo the export verbatim; withdrawals and fees print negative"
-                .to_string(),
-            "absurd returns are echoed, not repaired: per-account Beginning NAV can print 0"
-                .to_string(),
-        ];
+        let mut notes = Vec::new();
         if self.zero_opening > 0 {
             notes.push(format!(
                 "records with zero Beginning NAV: {}",

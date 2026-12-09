@@ -150,7 +150,6 @@ impl Target for RealizedStlt {
                 Value::Arr(vec![
                     Value::Str("IB's shipped S/T-L/T holding-period convention, symbol-aggregated; lot granularity is not in the file".to_string()),
                     Value::Str("not recomputed from Trades dates: FIFO holds are approximations".to_string()),
-                    Value::Str("annual templates also carry per-symbol Month & Year to Date Performance Summary for the same read at month level".to_string()),
                 ]),
             ),
         ])

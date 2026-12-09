@@ -67,17 +67,11 @@ fn ratios_identical_across_bases() {
         "{report}"
     );
     assert!(report.contains("\"profit_factor\":0.845771"), "{report}");
-    assert!(report.contains("level is the convention"), "{report}");
 }
 
 #[test]
 fn never_compounded_and_no_margin_base() {
     let report = report_fixture_set(3);
-    assert!(report.contains("never CAGR"), "{report}");
-    assert!(
-        report.contains("margin-consumed base not offered"),
-        "{report}"
-    );
 }
 
 #[test]

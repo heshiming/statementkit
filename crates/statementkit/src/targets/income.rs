@@ -219,8 +219,6 @@ impl Target for Income {
                 "notes".to_string(),
                 Value::Arr(vec![
                     Value::Str("rows are IB's posted USD at posting time; accruals are a separate record set, never merged".to_string()),
-                    Value::Str("Stock loan interest and fee captured wherever posted".to_string()),
-                    Value::Str("yield-on-cost not computed: dividends flow over the period while Cost Basis is one snapshot date".to_string()),
                 ]),
             ),
         ])

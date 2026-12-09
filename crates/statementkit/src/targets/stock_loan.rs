@@ -239,8 +239,6 @@ impl Target for StockLoan {
                 Value::Arr(vec![
                     Value::Str("interest and fee are different products; summed only as labeled total lending income".to_string()),
                     Value::Str("Interest-section stock-loan bucket is a control total: compared, never added to detail rows".to_string()),
-                    Value::Str("no annual file carries loan termination; closed loans appear only via their fee windows".to_string()),
-                    Value::Str("monthly lending series would need the Interest rows' text buckets, which carry no symbol".to_string()),
                 ]),
             ),
         ])

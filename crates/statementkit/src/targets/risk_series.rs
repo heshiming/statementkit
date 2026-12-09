@@ -48,9 +48,7 @@ impl Target for RiskSeries {
     fn report(&self) -> Value {
         let mut series = Vec::new();
         let mut duplicates = 0usize;
-        let mut notes = vec![Value::Str(
-            "volatility and drawdown are f64 ratios rounded to 6 decimals".to_string(),
-        )];
+        let mut notes = Vec::new();
         for (frequency, raw) in &self.curve.points {
             let pts = sorted_dedup(raw);
             duplicates += raw.len() - pts.len();

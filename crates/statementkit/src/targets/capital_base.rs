@@ -169,11 +169,7 @@ impl Target for CapitalBase {
                 ("bases".to_string(), Value::Arr(bases)),
             ]));
         }
-        let mut notes = vec![
-            Value::Str("K is constant and never compounded: levels annualize additively; the level label is cumulated % of notional capital, never CAGR".to_string()),
-            Value::Str("across every base Sharpe, Recovery and PF are identical: the level is the convention, the ratios are the fact".to_string()),
-            Value::Str("margin-consumed base not offered: no export in this statement family carries any margin field".to_string()),
-        ];
+        let mut notes = Vec::new();
         if self.excluded_non_usd > 0 {
             notes.push(Value::Str(format!(
                 "non-USD ledger rows counted and dropped, never mixed: {}",

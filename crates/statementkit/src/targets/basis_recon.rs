@@ -165,11 +165,7 @@ impl Target for BasisRecon {
             .collect();
         let no_position =
             self.buys.len() - rows.iter().filter(|r| self.ib.contains_key(&r.0)).count();
-        let mut notes = vec![
-            Value::Str("Statement cost price (WAC) is the ground truth; reconstructions report deltas vs the statement, never as truth".to_string()),
-            Value::Str("in-window avg fill is quantity-weighted over buy fills with Trade Price; sells excluded".to_string()),
-            Value::Str("left-censored by construction: opens before the window, Xfer Price transfers and corporate-action basis are invisible to fills".to_string()),
-        ];
+        let mut notes = Vec::new();
         if no_fill > 0 {
             notes.push(Value::Str(format!(
                 "positions with no in-window buy fills (pre-window or transfer opens): {no_fill}"

@@ -195,9 +195,7 @@ impl Target for FinancingLegs {
             (
                 "notes".to_string(),
                 Value::Arr(vec![
-                    Value::Str("description decides the bucket, not sign: debit-descript reversals stay on the debit side".to_string()),
                     Value::Str("a member with no interest rows books no funding cost: its raw dollar ledger is overstated by the collateral return booked elsewhere in the family".to_string()),
-                    Value::Str("the corrective charge (average negative balance x family debit rate) is not computed: interest rows carry amounts, not rates".to_string()),
                 ]),
             ),
         ])

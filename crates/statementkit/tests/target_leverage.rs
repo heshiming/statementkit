@@ -43,7 +43,6 @@ fn eur_position_converts_at_file_rate() {
 fn cash_leg_choice_is_labeled() {
     let report = report_csvs(&[&fixture("lev_m1.csv")], 9);
     assert!(report.contains("\"cash_in_numerator\":true"), "{report}");
-    assert!(report.contains("numerator choice labeled"), "{report}");
 }
 
 #[test]

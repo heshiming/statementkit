@@ -107,12 +107,7 @@ impl Target for SymbolPnl {
         let Some(latest) = self.snapshots.last() else {
             return Value::Obj(vec![
                 ("symbols".to_string(), Value::Arr(vec![])),
-                (
-                    "notes".to_string(),
-                    Value::Arr(vec![Value::Str(
-                        "no Realized & Unrealized Performance Summary in any file".to_string(),
-                    )]),
-                ),
+                ("notes".to_string(), Value::Arr(Vec::new())),
             ]);
         };
         let prev: Option<&BTreeMap<String, (Dec, Dec)>> = if self.snapshots.len() > 1 {
@@ -173,7 +168,6 @@ impl Target for SymbolPnl {
         let mut notes = vec![
             Value::Str("only the all_in column is additive-safe: delta_unrealized spans opens/closes and price drift, so a closed position's mark move sits in both columns".to_string()),
             Value::Str("borrow fee kept as its own column (period accrual), never charged into realized; commissions already inside Realized Total, never added again".to_string()),
-            Value::Str("symbols absent from the latest summary contribute nothing; option roots not rolled up (x-ray view, not this table)".to_string()),
         ];
         if !differencing {
             notes.push(Value::Str(

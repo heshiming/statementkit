@@ -55,7 +55,8 @@ fn non_usd_counted_not_summed() {
 #[test]
 fn charge_not_invented() {
     let report = report_fixture_set(4);
-    assert!(report.contains("amounts, not rates"), "{report}");
+    // interest rows carry amounts, not rates: no rate figure is invented
+    assert!(!report.contains("\"rate\":"), "{report}");
 }
 
 #[test]

@@ -68,7 +68,7 @@ fn single_day_record_exact_text() {
         \"Change in Dividend Accruals\":null,\"Other FX Translations\":null,\
         \"Position Transfers\":null,\"Deposits & Withdrawals\":-5},\
         \"identity_exact\":true}],\
-        \"notes\":[\"absent component keys are null and count as 0 in the identity\"]}},\
+        \"notes\":[]}},\
         \"meta\":{\"files\":[{\"index\":0,\"format\":\"ibkr-stmt-csv\",\"accounts\":[],\"from\":\"2026-05-05\",\"to\":\"2026-05-05\",\"period\":null,\"when_generated\":null}],\"accounts\":[],\"sources\":[{\"index\":0,\"format\":\"ibkr-stmt-csv\",\"bytes\":234,\"units\":1,\"sections\":1,\"rows\":4,\"bad_rows\":0}]}}";
     assert_eq!(report, want);
 }

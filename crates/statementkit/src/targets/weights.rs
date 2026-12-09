@@ -275,12 +275,10 @@ impl Target for Weights {
                 ("notes".to_string(), Value::Arr(notes)),
             ]));
         }
-        let mut notes = vec![
-            Value::Str("class stack reads NAV table 1 directly; indented sub-rows are components and are skipped".to_string()),
-            Value::Str("futures are an overlay line, never a slice: NAV table 1 has no futures class".to_string()),
-            Value::Str("option unit weights are premium notional (net and gross); capped risk is a separate ledger".to_string()),
-            Value::Str("snapshots show overnight positions only; intraday round trips appear nowhere".to_string()),
-        ];
+        let mut notes = vec![Value::Str(
+            "futures are an overlay line, never a slice: NAV table 1 has no futures class"
+                .to_string(),
+        )];
         if skipped > 0 {
             notes.push(Value::Str(format!(
                 "files with positions but no NAV total or no date, skipped: {skipped}"

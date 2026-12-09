@@ -283,13 +283,6 @@ impl Target for Trades {
                 "censored closes keep their Realized P/L; their hold is unknown, not zero"
                     .to_string(),
             ),
-            Value::Str(
-                "stamps keep the file's zone (undeclared; IB convention US Eastern)".to_string(),
-            ),
-            Value::Str(
-                "session class is option vs other only; futures vs stocks need instrument metadata"
-                    .to_string(),
-            ),
         ];
         if censored > 0 {
             notes.push(Value::Str(format!(

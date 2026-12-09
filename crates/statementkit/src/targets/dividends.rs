@@ -220,8 +220,6 @@ impl Target for Dividends {
             Value::Arr(vec![
                 Value::Str("accruals and postings are never summed: the same dividend appears once as each".to_string()),
                 Value::Str("Gross Rate is IB's quoted figure, never recomputed".to_string()),
-                Value::Str("postings are counted, never rendered: Description is free text with account-token risk".to_string()),
-                Value::Str("special one-off dividends distort the 12-month mean; forward uses same-quarter-last-year seasonality, not the mean".to_string()),
             ]),
         ));
         Value::Obj(obj)

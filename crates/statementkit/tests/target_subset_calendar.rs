@@ -57,7 +57,6 @@ fn marks_are_signed_and_converted_at_the_files_own_rate() {
         report.contains("{\"root\":\"ABC\",\"legs\":1,\"mark_usd\":-550,\"weight\":-0.000579}"),
         "{report}"
     );
-    assert!(report.contains("premium notional"), "{report}");
 }
 
 #[test]

@@ -310,8 +310,6 @@ impl Target for RollYield {
         }
         let mut notes = vec![
             Value::Str("rolls are inferred: root + next-month symbol + quantity match; no roll label exists in any file".to_string()),
-            Value::Str("unmatched closes stay out of the roll series; resize remainders are regular opens/closes".to_string()),
-            Value::Str("multiplier from |Notional / (Price x Quantity)| exact-integer identity, Open Positions Mult by root as fallback".to_string()),
         ];
         if self.no_mult > 0 {
             notes.push(Value::Str(format!(

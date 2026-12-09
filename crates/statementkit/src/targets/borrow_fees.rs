@@ -245,7 +245,6 @@ impl Target for BorrowFees {
         let total_days: usize = self.syms.values().map(|s| s.days.len()).sum();
         let mut notes = vec![
             Value::Str("statement P&L is gross of borrow fees (identity checks verified); fee stays its own line, never subtracted from realized here".to_string()),
-            Value::Str("fee/share-day and fee/%-of-value-day are blended ratios; the Fee Rate (%) column is a percent form and is not parsed".to_string()),
             Value::Str("annual Borrow Fee Details is a partial extract: the Interest postings are the annual control".to_string()),
             Value::Str("detail and Interest postings are the same fee; they are never added together".to_string()),
         ];

@@ -197,12 +197,7 @@ impl Target for Leverage {
                 ),
             ]));
         }
-        let mut notes = vec![
-            Value::Str("numerator choice labeled: gross = |positions| + cash, net = positions + cash".to_string()),
-            Value::Str("futures Value is full notional, option Value is premium notional; no capped-risk here".to_string()),
-            Value::Str("overnight snapshots only; same-day round trips appear nowhere".to_string()),
-            Value::Str("no margin requirement exists in statements; no buying power is produced".to_string()),
-        ];
+        let mut notes = Vec::new();
         if no_cash > 0 {
             notes.push(Value::Str(format!(
                 "files with positions or NAV but no cash blocks (cash leg = 0): {no_cash}"

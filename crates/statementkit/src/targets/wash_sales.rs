@@ -182,7 +182,6 @@ impl Target for WashSales {
         let mut notes = vec![
             Value::Str("upper bound on probable disallowed loss, not 'your wash sales': authoritative amounts are on the 1099/1042-S".to_string()),
             Value::Str("same-symbol matching only: same-underlying other-strike repurchases are substantially-identical and invisible here".to_string()),
-            Value::Str("buys are O codes only; assignment/expiry markers are bookkeeping rows; retirement and cross-account legs are out of scope".to_string()),
             Value::Str("a 100% share means continuous trading saturates the ±30d test — that is the upper bound, not a bug".to_string()),
         ];
         if self.dupes > 0 {

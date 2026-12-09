@@ -10,6 +10,8 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 `target_names()` lists the registry. With a ticker selection the report also carries a `filter` fragment; the money with no ticker to be selected by is visible in `ticker-map`.
 
+**Ticker selection:** a selection matches the contract **root**, not the product — letters shared by a stock root and a futures root select both. Money with no root to select by (financing, funding transfers, every NAV/TWR number) carries no ticker and passes through to every target as the ticker-less residual; `ticker-map` reports which sections are selectable at all. The `filter` fragment carries the accounting: `selected_roots`, `every_other_root`, `ticker_less` and `grand_total` close exactly as a partition, `non_usd_rows_held_out` counts the dropped rows, and `unmatched_selection` names every selected root that matched no row — a typo guard, because a misspelled root and an untraded root otherwise print the same zeros.
+
 **Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key — the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, and the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution` and `trade-summary`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical.
 
 **Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
@@ -91,6 +93,15 @@ shows its keys inline beside `records` (where the note keys are listed
 as `frag:`). `notes` never changes the value keys. The lists are pinned
 from the shipped vectors in `tests/vectors/` — exactly what the
 library prints today, nothing more.
+
+`notes` is an alarms channel, not documentation. A note prints only
+what a consumer cannot re-derive from the payload: a cross-record
+hazard (record sets that must never be summed or merged), a
+double-count warning, a corpus-conditional gap, or a run-counted
+anomaly. What a key name or the target's mechanics already imply —
+that a level is derived rather than parsed, what scale a `_pct` prints
+on, how a null is produced — is stated once in the target's section
+below, never repeated in every report.
 
 ### Portfolio-analysis export CSV (`ibkr-portfolio-csv`)
 
@@ -299,7 +310,6 @@ Example output:
     }
   ],
   "notes": [
-    "returns echo the statement's own scale (percent); date columns normalized to YYYY-MM",
     "non-numeric money cells rendered null: 1"
   ]
 }
@@ -340,8 +350,6 @@ Example output:
     }
   ],
   "notes": [
-    "dollar columns echo the export verbatim; withdrawals and fees print negative",
-    "absurd returns are echoed, not repaired: per-account Beginning NAV can print 0",
     "records with zero Beginning NAV: 1",
     "Total subtotal rows excluded: 1"
   ]
@@ -377,7 +385,6 @@ Example output:
     }
   ],
   "notes": [
-    "returns echo the statement's own scale (percent)",
     "rows whose benchmark names differ from the column's first name: 3"
   ]
 }
@@ -413,7 +420,6 @@ Example output:
     }
   ],
   "notes": [
-    "levels are VAMI on base 100: 100 + the stated cumulative percent",
     "rows whose benchmark names differ from the column's first name: 3"
   ]
 }
@@ -457,7 +463,6 @@ Example output:
     }
   ],
   "notes": [
-    "Ending VAMI re-emerges on base 100 (export prints base 1000); Max Drawdown enters the ratio key (export prints percent)",
     "sharpe_ratio and sortino_ratio are echoed verbatim: they are not reproducible from the export's own return series at any annualization, so no annualization is claimed",
     "unmapped risk labels echoed under slugs: skewness",
     "rows with unparseable value cells: 1"
@@ -540,7 +545,6 @@ Example output:
   ],
   "notes": [
     "market_value is derived: Value x FXRateToBase (the export prints Value in the position's own currency)",
-    "cost_basis and unrealized_pnl echo the printed cells in the row currency; blanks render null",
     "Total subtotal rows excluded: 1",
     "rows with non-numeric cells: 1"
   ]
@@ -701,7 +705,7 @@ Example output:
 
 ### income
 
-Builds an income statement by posting, per account-year, from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, stock loan, insured deposit), trade commissions, and borrow-fee row counts. The accrual records (Change in Dividend Accruals, Interest Accruals) are reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed.
+Builds an income statement by posting, per account-year, from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, stock loan, insured deposit), trade commissions, and borrow-fee row counts. The accrual records (Change in Dividend Accruals, Interest Accruals) are reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed. Stock-loan interest and fee are collected wherever they post — by description, not by section — and yield-on-cost is absent because dividends flow over the period while Cost Basis is one snapshot date.
 
 **Statements:** Monthly; Vector feeds the single monthly file income_m1.csv; postings roll up to account-year books.
 
@@ -817,7 +821,7 @@ Example output:
 
 ### idle-cash
 
-Answers what uninvested cash actually earns, kept in three honest views never averaged together: the sweep program's own posted rate per bank, the realized view (monthly Credit Interest postings divided by average Cash Report balance, annualized), and the accrual view (Interest Accruals accrued over cash). Cash segments (securities / futures / Paxos) are reported separately because they earn different rates.
+Answers what uninvested cash actually earns, kept in three honest views never averaged together: the sweep program's own posted rate per bank, the realized view (monthly Credit Interest postings divided by average Cash Report balance, annualized), and the accrual view (Interest Accruals accrued over cash — the accrual block's balance is a running ledger sum, and the cash balance is its denominator). Cash segments (securities / futures / Paxos) are reported separately because they earn different rates.
 
 **Statements:** Monthly; Vector feeds monthly idle_cash_m1.csv + idle_cash_m2.csv; realized view is monthly postings over month-average cash.
 
@@ -863,7 +867,7 @@ Example output:
 
 ### borrow-fees
 
-Fee economics for a short book from Borrow Fee Details: per-symbol fee/share-day and fee/%-of-value-day, kept as its own line because the statement's per-symbol P&L is gross of borrow cost. Block totals are tied against their detail sums and annual Interest postings as control totals; the two sources are never added together.
+Fee economics for a short book from Borrow Fee Details: per-symbol fee/share-day and fee/%-of-value-day, kept as its own line because the statement's per-symbol P&L is gross of borrow cost. Block totals are tied against their detail sums and annual Interest postings as control totals; the two sources are never added together. `fee_per_share_day` and `fee_pct_of_value_day` are blended ratios over the window (total fee over share-days / value-days), not per-day rates; the export's printed `Fee Rate (%)` column is a percent form and is never parsed.
 
 **Statements:** Monthly; Vector = borrow_m1/borrow_m2 monthlies + borrow_a1 annual (partial extract controlled by Interest postings); fee detail lives at monthly and annual frequencies.
 
@@ -899,7 +903,7 @@ Example output:
 
 ### financing-legs
 
-Buckets `Interest` rows by attributed account and description keyword (stock loan, credit, debit, other) over base-currency rows, showing that financing is stated on the funded leg: description decides the bucket, not sign. Members carrying no interest rows at all are flagged: a zero-funded sub trading on family margin books no funding cost, overstating its raw dollar ledger.
+Buckets `Interest` rows by attributed account and description keyword (stock loan, credit, debit, other) over base-currency rows, showing that financing is stated on the funded leg: description decides the bucket, not sign. Members carrying no interest rows at all are flagged: a zero-funded sub trading on family margin books no funding cost, overstating its raw dollar ledger. The corrective charge a family debit rate would imply (average negative balance x family rate) is not computed: interest rows carry amounts, not rates.
 
 **Statements:** Monthly; Vector feeds the two monthly files fin_m1.csv + fin_m2.csv.
 
@@ -943,7 +947,7 @@ Example output:
 
 ### stock-loan
 
-Extracts the stock-lending ledger: per symbol and currency, Interest Paid to Customer + SYEP Fee Earned summed only under the labeled total_lending_income, plus loan collateral windows and a held-day-weighted annualized yield on collateral. The annual Interest section's stock-loan bucket is compared as a control total only, never added to the detail rows.
+Extracts the stock-lending ledger: per symbol and currency, Interest Paid to Customer + SYEP Fee Earned summed only under the labeled total_lending_income, plus loan collateral windows and a held-day-weighted annualized yield on collateral. The annual Interest section's stock-loan bucket is compared as a control total only, never added to the detail rows. No annual file in this corpus carries a loan termination record — a closed loan shows only through its fee windows — and no monthly lending series is built, because the Interest rows' text buckets carry no symbol.
 
 **Statements:** Annual; Module doc: annual files only; the fixture's Period is January 1 - December 31, 2026 (annual content).
 
@@ -986,7 +990,7 @@ Example output:
 
 ### economics
 
-Extracts the decision-table activity keys per account-year: one record per (leg, year), the leg keyed as in [capital-base](#capital-base). `avg_nav` is the mean of the file `Ending Value` NAVs in the group (month-average; min/max disclosed). `turnover_pct` = min(gross buys, gross sells) / avg_nav x 100 on PERCENT scale (the SEC-prospectus convention; gross is |Quantity x Trade Price| on base-ccy Trades rows). `cost_ratio` = (|commissions| + |borrow fees|) / avg_nav. `income_yield` = gross_div / avg_nav with gross_div = Dividends − Withholding Tax, so `tax_efficiency` = 1 − |wwt| / gross_div reads on the gross basis. `effective_borrow_rate` = |debit interest| / mean negative Cash Report balance, null without a negative day. `win_rate`/`payoff_ratio`/`expectancy` run on the file-level ledger series (realized + carry). Sign classification, never description wording; foreign-currency rows are counted in `non_usd_rows` and dropped, never mixed.
+Extracts the decision-table activity keys per account-year: one record per (leg, year), the leg keyed as in [capital-base](#capital-base). `avg_nav` is the mean of the file `Ending Value` NAVs in the group (month-average; min/max disclosed). `turnover_pct` = min(gross buys, gross sells) / avg_nav x 100 on PERCENT scale (the SEC-prospectus convention; gross is |Quantity x Trade Price| on base-ccy Trades rows). `cost_ratio` = (|commissions| + |borrow fees|) / avg_nav. `income_yield` = gross_div / avg_nav with gross_div = Dividends − Withholding Tax, so `tax_efficiency` = 1 − |wwt| / gross_div reads on the gross basis. `effective_borrow_rate` = |debit interest| / mean negative Cash Report balance, null without a negative day; it reads over the statement year because the Cash Report carries month-average balances, not daily ones. `win_rate`/`payoff_ratio`/`expectancy` run on the file-level ledger series (realized + carry). Sign classification, never description wording; foreign-currency rows are counted in `non_usd_rows` and dropped, never mixed.
 
 **Statements:** Monthly; one record per account-year rolled across the monthlies.
 
@@ -1021,7 +1025,7 @@ Example output:
 
 ### allocation
 
-Reads the Net Asset Value table 1 as the allocation itself: Asset Class rows with Current Long/Short/Total and the Total row as denominator: zero derivation. Adds currency shares converted at the same file's Base Currency Exchange Rate and reports the latest snapshot per account ranked.
+Reads the Net Asset Value table 1 as the allocation itself: Asset Class rows with Current Long/Short/Total and the Total row as denominator: zero derivation. Adds currency shares converted at the same file's Base Currency Exchange Rate and reports the latest snapshot per account ranked. `weight` renders `null` where NAV is zero or negative: a weight against a non-positive book is meaningless and is never clamped to a number.
 
 **Statements:** Daily+Monthly; Vector built from alloc_m1.csv (monthly) + weight_d1/weight_d2 (dailies); the rate table for currency shares ships in the daily template, gaps noted outside dailies.
 
@@ -1081,7 +1085,7 @@ Example output:
 
 ### weights
 
-Position weights on a calendar built from one Open Positions snapshot per file end date: a class stack read from NAV table 1 and a symbol stack converted at each file's Base Currency Exchange Rate as signed percent of NAV, option legs grouped into (root, expiry) units reporting net/gross premium weight. Futures stay an overlay sum, never a slice, with a per-file NAV closure check.
+Position weights on a calendar built from one Open Positions snapshot per file end date: a class stack read from NAV table 1 and a symbol stack converted at each file's Base Currency Exchange Rate as signed percent of NAV, option legs grouped into (root, expiry) units reporting net/gross premium weight. Futures stay an overlay sum, never a slice, with a per-file NAV closure check. The class stack reads NAV table 1 directly and skips indented sub-rows — they are components of their parent, and keeping them would double the stack. Option unit weights are premium notional on both net and gross; capped risk is a separate ledger. Snapshots show overnight positions only — an intraday round trip appears nowhere.
 
 **Statements:** Daily; Built as a calendar from daily snapshots; fixtures weight_d1/weight_d2 are single-day files (Sep 8 / Sep 9, 2026).
 
@@ -1135,7 +1139,7 @@ Example output:
 
 ### leverage
 
-Computes gross (sum of absolute Value) and net exposure over NAV per snapshot file, converting positions at the same file's Base Currency Exchange Rate and including cash legs in both numerators as a labeled choice. Verifies Value == Close Price x Mult x Quantity per row; snapshots see overnight positions only and no margin data exists in statements.
+Computes gross (sum of absolute Value) and net exposure over NAV per snapshot file, converting positions at the same file's Base Currency Exchange Rate and including cash legs in both numerators as a labeled choice (gross = |positions| + cash, net = positions + cash). Futures `Value` is full notional and option `Value` is premium notional, as the export prints them; capped-risk sizing is a separate idea and never mixed in. Verifies Value == Close Price x Mult x Quantity per row; snapshots see overnight positions only and no margin data exists in statements.
 
 **Statements:** Any cadence (one point per file); Per snapshot file with the same file's NAV as denominator; the vector pins a monthly (lev_m1.csv) and a daily (weight_d1.csv) side by side.
 
@@ -1235,7 +1239,7 @@ Example output:
 
 ### symbol-pnl
 
-Per-symbol all-in P&L on the latest snapshot view: Realized Total from the newest Realized & Unrealized Performance Summary plus the change in Unrealized Total against the prior period-end snapshot, plus dividends, minus borrow fee. Only the all_in column is additive-safe, since delta_unrealized spans opens/closes and price drift.
+Per-symbol all-in P&L on the latest snapshot view: Realized Total from the newest Realized & Unrealized Performance Summary plus the change in Unrealized Total against the prior period-end snapshot, plus dividends, minus borrow fee. Only the all_in column is additive-safe, since delta_unrealized spans opens/closes and price drift. A symbol absent from the latest summary contributes nothing, and option roots are not rolled up into their underlying — there is no x-ray view.
 
 **Statements:** Monthly; Vector runs on two month-end snapshots (symbol_pnl_m1a/m1b, Sep and Oct); the delta needs consecutive period-end summaries.
 
@@ -1302,7 +1306,6 @@ Example output (portfolio daily export; one point per business day):
     { "…": "remaining 4 points, same shape" }
   ],
   "notes": [
-    "absent component keys are null and count as 0 in the identity",
     "NAV chain residuals against printed returns: 0"
   ]
 }
@@ -1409,7 +1412,7 @@ Example output:
 
 ### flow-timing
 
-Measures whether the owner's own deposits and withdrawals helped or hurt: the behavior gap XIRR − chained TWR over the period-level NAV curve built from each file's Change in NAV block, plus an event study classifying every non-zero-flow period as bought/sold strength or weakness against surrounding NAV drift.
+Measures whether the owner's own deposits and withdrawals helped or hurt: the behavior gap XIRR − chained TWR over the period-level NAV curve built from each file's Change in NAV block, plus an event study classifying every non-zero-flow period as bought/sold strength or weakness against surrounding NAV drift. NAV is priced at period end — the Change in NAV block is one number per period — and the dated rows ship in `dated_flows` as listed events, never re-priced within the period.
 
 **Statements:** Monthly; Vector feeds four monthly files flow_m1.csv–flow_m4.csv; the EAV NAV block gives one number per period (month).
 
@@ -1482,9 +1485,6 @@ Example output:
       "recovery_date": null
     },
     "..."
-  ],
-  "notes": [
-    "volatility and drawdown are f64 ratios rounded to 6 decimals"
   ]
 }
 ```
@@ -1522,9 +1522,6 @@ Example output (daily record, 32 points, no rf):
       "excess_return_annualized": 0.486786
     },
     "..."
-  ],
-  "notes": [
-    "ratios are f64 rounded to 6 decimals; a measure below its point-count floor is null"
   ]
 }
 ```
@@ -1563,7 +1560,7 @@ Example output (daily record, defaults):
 
 ### attribution
 
-Maps the Change in Combined NAV EAV keys of each statement block into buckets (income, fees, tax, fx, flows, mtm) and reports the residual of IB's own ledger identity (Ending minus Starting minus bucketed keys), structurally 0 in well-formed blocks.
+Maps the Change in Combined NAV EAV keys of each statement block into buckets (income, fees, tax, fx, flows, mtm) and reports the residual of IB's own ledger identity (Ending minus Starting minus bucketed keys), structurally 0 in well-formed blocks. A bucket renders `null` when none of its EAV keys appears in the block — an absent block, not a zero.
 
 **Statements:** Any cadence; one record per fed file, daily or period record: vector feeds daily_sample (frequency "daily") + monthly_sample (frequency "monthly"). Flex XML files resolve the same way as nav-series (raw `ChangeInNAV` header, `Period From`/`Period To` fallback).
 
@@ -1605,7 +1602,7 @@ Example output:
 
 ### capital-base
 
-Expresses the per-leg dollar ledger (trades realized + commission, dividends, interest, borrow fees) as percent levels against declared capital K: notional (100k/500k/2M), family-nav (time-average of file Ending Values), or vol-target. K is constant, never compounded; Sharpe, Recovery and PF are identical across bases: the level is the convention, the ratios are the fact.
+Expresses the per-leg dollar ledger (trades realized + commission, dividends, interest, borrow fees) as percent levels against declared capital K: notional (100k/500k/2M), family-nav (time-average of file Ending Values), or vol-target. K is constant, never compounded; Sharpe, Recovery and PF are identical across bases: the level is the convention, the ratios are the fact. Levels annualize additively (cum x periods per year), never CAGR — compounding a constant-K level would invent reinvestment the dollar ledger never did. A margin-consumed base is not offered: no export in this statement family carries any margin field.
 
 **Statements:** Monthly; Vector uses cap_m1..cap_m3 monthlies; the family-nav base K needs multiple monthly Ending Values (min/max disclosed).
 
@@ -1680,7 +1677,7 @@ Example output:
 
 ### subaccount-ledger
 
-Dollars per attributed account, before any convention: per leg per file period, sums Account-tagged USD rows (Trades Realized P/L + Comm/Fee, Dividends, Interest, Borrow Fee), dropping non-USD rows; files sharing a (leg, period) key overwrite. Adds the capital-free metrics (dollar MaxDD, Sharpe, Recovery, PF): realized + carry only, since open marks carry no Account.
+Dollars per attributed account, before any convention: per leg per file period, sums Account-tagged USD rows (Trades Realized P/L + Comm/Fee, Dividends, Interest, Borrow Fee), dropping non-USD rows; files sharing a (leg, period) key overwrite. Adds the capital-free metrics (dollar MaxDD, Sharpe, Recovery, PF): realized + carry only, since open marks carry no Account, and dividend accruals stay out. Sharpe uses the population sd of the period series, annualized by the median spacing between periods. Deposits & Withdrawals never name a member, so a cumulative ledger equals a sub's balance only if its master never funded it.
 
 **Statements:** Any cadence (one point per file); Keys the ledger on the file's own Period: each fixture (ledger_m1-m3, single-day Periods Sep 1/2/3) contributes one point per leg.
 
@@ -1748,7 +1745,7 @@ Example output:
 
 ### subset-ledger
 
-The dollar ledger with the root taking the account's place: per selected root, USD rows for Trades Realized P/L + Comm/Fee, Dividends postings and Borrow Fees, booked by the file's Period, with the K-invariant metric set. No subset NAV exists, so nothing divides by capital: no percent-return, no subset TWR, no percent-drawdown, only levels against a declared K.
+The dollar ledger with the root taking the account's place: per selected root, USD rows for Trades Realized P/L + Comm/Fee, Dividends postings and Borrow Fees, booked by the file's Period, with the K-invariant metric set. No subset NAV exists, so nothing divides by capital: no percent-return, no subset TWR, no percent-drawdown, only levels against a declared K. Dividends enter as postings matched by the ticker in their description; accruals stay out. A root that prints no record was never traded — or is misspelled; check the `ticker-map` vocabulary.
 
 **Statements:** Monthly; Fixtures sel_m1/sel_m2 are monthly Periods (Jan and Feb 2026); the vector's subset_periods are month ranges.
 
@@ -1809,7 +1806,7 @@ Example output:
 
 ### subset-calendar
 
-The selection day by day and what is still open: a trades-only calendar series (realized + commissions of the roots per booking day, rolled to ISO weeks, K-invariant stats on the daily series) plus a marks snapshot (Value on the last day the roots appear in Open Positions, converted at that file's rate and weighed against its NAV). The calendar level answers "how much settled that day", not P&L.
+The selection day by day and what is still open: a trades-only calendar series (realized + commissions of the roots per booking day, rolled to ISO weeks, K-invariant stats on the daily series) plus a marks snapshot (Value on the last day the roots appear in Open Positions, converted at that file's rate and weighed against its NAV). The calendar level answers "how much settled that day", not P&L. Marks are signed (short legs negative), and option legs carry premium notional, so a `weight` is a weight, not risk.
 
 **Statements:** Daily; The calendar series is the dailies template (no Dividends/Borrow sections), annualized x sqrt(252); fixtures subc_m1-m3 carry single-day Periods Oct 13-15, marks day_used 2026-10-15.
 
@@ -1857,7 +1854,7 @@ Example output:
 
 ### trades
 
-Execution structure from the repeating Trades blocks (read via column aliases so no asset-category variant is dropped): fills deduplicated across overlapping files, FIFO-matched into trades for hold-duration percentiles and hour histograms, with Realized P/L summed over close rows only. A close with no open lot is left-censored: hold unknown, P&L still counted.
+Execution structure from the repeating Trades blocks (read via column aliases so no asset-category variant is dropped): fills deduplicated across overlapping files, FIFO-matched into trades for hold-duration percentiles and hour histograms, with Realized P/L summed over close rows only. A close with no open lot is left-censored: hold unknown, P&L still counted. Fill stamps keep the file's printed zone (undeclared; IB convention US Eastern) and are never re-stamped; the session split is option vs other only — futures-vs-stocks would need instrument metadata the Trades section does not carry.
 
 **Statements:** Monthly; Fixture trades_m1.csv (September monthly); dedups rows across overlapping files and reads daily and annual block variants (annuals drop the Account column).
 
@@ -1889,7 +1886,7 @@ Example output:
 
 ### wash-sales
 
-Probable wash-sale disallowed-loss flags: close rows with negative Realized P/L are matched against same-symbol buys within plus/minus 30 calendar days (greedy in date order), flagged as |loss| x matched / closed per symbol. The total is an upper bound on probable disallowed loss, never "your wash sales"; authoritative amounts live on the 1099/1042-S.
+Probable wash-sale disallowed-loss flags: close rows with negative Realized P/L are matched against same-symbol buys within plus/minus 30 calendar days (greedy in date order), flagged as |loss| x matched / closed per symbol. The total is an upper bound on probable disallowed loss, never "your wash sales"; authoritative amounts live on the 1099/1042-S. Buys counted are open-code fills only — assignment and expiry markers are bookkeeping rows — and retirement-account and cross-account legs are out of scope.
 
 **Statements:** Monthly; Fixture wash_m1.csv (Period Jan 1 - Jun 30 2026); matching needs dated Trades rows within a 30-day window of each loss close.
 
@@ -1917,7 +1914,7 @@ Example output:
 
 ### roll-yield
 
-What staying in futures costs: rolls are inferred (no roll label exists) by pairing a close in contract M with the earliest opposite open in the next month of the same root within 5 days at equal-or-greater quantity. Reports roll cost = plus/minus delta-price x multiplier x matched quantity, the basis gap annualized by contract separation, and cost as a share of that file's NAV.
+What staying in futures costs: rolls are inferred (no roll label exists) by pairing a close in contract M with the earliest opposite open in the next month of the same root within 5 days at equal-or-greater quantity. Reports roll cost = plus/minus delta-price x multiplier x matched quantity, the basis gap annualized by contract separation, and cost as a share of that file's NAV. A close with no qualifying next-month open stays out of the roll series (counted in `unmatched_closes`); resize remainders stay regular opens/closes, not rolls.
 
 **Statements:** Monthly; Single fixture roll_m1.csv (Period June 1-30, 2026); roll pairing happens within the file's fills (Jun 10 and Jun 15 flat dates).
 
@@ -1990,7 +1987,7 @@ Example output:
 
 ### family-stated
 
-Reports the family exactly as the statements state it: the stated Account, Account Type, Account Capabilities and Accounts Included members, plus row counts of `Account`-tagged activity sections per named account and where family-only blocks (Net Asset Value, Change in Combined NAV, the TWR cell) appear. No derivation; it is the ground map of which numbers carry an Account column and which exist only at family level.
+Reports the family exactly as the statements state it: the stated Account, Account Type, Account Capabilities and Accounts Included members, plus row counts of `Account`-tagged activity sections per named account and where family-only blocks (Net Asset Value, Change in Combined NAV, the TWR cell) appear. No derivation; it is the ground map of which numbers carry an Account column and which exist only at family level. Row counts sum every fed file — overlapping dailies/monthly periods double-count rows by design, because this target reports what the statements printed, not a dedup.
 
 **Statements:** Monthly; Vector feeds the two consolidated monthlies family_m1.csv + family_m2.csv; row counts sum every fed file.
 
@@ -2029,7 +2026,7 @@ Example output:
 
 ### family-detected
 
-Answers "is this a family statement" with five string-level signals per file, no interpretation: combined marker, Accounts Included leg count, Master Name/Account Type hierarchy, the raw Header-row Change in Combined NAV vs Change in NAV twin, and an Account column on activity sections, plus member_rows and a classified combine_reason.
+Answers "is this a family statement" with five string-level signals per file, no interpretation: combined marker, Accounts Included leg count, Master Name/Account Type hierarchy, the raw Header-row Change in Combined NAV vs Change in NAV twin, and an Account column on activity sections, plus member_rows and a classified combine_reason. The parser aliases NAV data rows into the combined block, so only the raw Header-row tag distinguishes a true twin from nav-only.
 
 **Statements:** Any cadence; Signals are per fed file and cadence-free; vector uses family_m1..family_m3, one detection each.
 

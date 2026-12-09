@@ -217,7 +217,6 @@ impl Target for SubsetCalendar {
             ("metrics".to_string(), stats(&pnls)),
         ];
         let mut notes = vec![
-            Value::Str("trades-only frequency: the dailies template carries no Dividends or Borrow Fee Details section".to_string()),
             Value::Str("reconciles with subset-ledger only inside one month; the level is settled dollars, not P&L".to_string()),
         ];
         if pnls.len() < 10 {
@@ -262,13 +261,10 @@ impl Target for SubsetCalendar {
         }
         marks_obj.push((
             "notes".to_string(),
-            Value::Arr(vec![
-                Value::Str("marks are signed (short legs negative); option legs carry premium notional, so %-of-NAV is a weight, not a risk statement".to_string()),
-                Value::Str(format!(
-                    "legs with no same-file exchange rate are counted, never interpolated: {}",
-                    self.unconverted_legs
-                )),
-            ]),
+            Value::Arr(vec![Value::Str(format!(
+                "legs with no same-file exchange rate are counted, never interpolated: {}",
+                self.unconverted_legs
+            ))]),
         ));
 
         Value::Obj(vec![

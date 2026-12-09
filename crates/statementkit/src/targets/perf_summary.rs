@@ -258,10 +258,7 @@ impl Target for PerfSummary {
 
     fn report(&self) -> Value {
         let (from, to) = self.period.clone().unwrap_or((None, None));
-        let mut notes = vec![
-            "returns echo the statement's own scale (percent); date columns normalized to YYYY-MM"
-                .to_string(),
-        ];
+        let mut notes = Vec::new();
         if self.invalid_cells > 0 {
             notes.push(format!(
                 "non-numeric money cells rendered null: {}",

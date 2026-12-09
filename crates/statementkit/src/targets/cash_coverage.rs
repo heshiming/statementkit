@@ -148,11 +148,7 @@ impl Target for CashCoverage {
             }
             out.push(Value::Obj(snap));
         }
-        let mut notes = vec![
-            Value::Str("cash is IB's cash book (base-currency Total Cash row), not a deposits-minus-buys residual".to_string()),
-            Value::Str("segment columns (Securities/Futures/Paxos) have per-template layouts and are deferred".to_string()),
-            Value::Str("no margin requirement is disclosed in statements: no buying-power number is produced".to_string()),
-        ];
+        let mut notes = Vec::new();
         if no_cash_rows > 0 {
             notes.push(Value::Str(format!(
                 "files with NAV or FX balances but no base-currency Total Cash row: {no_cash_rows}"

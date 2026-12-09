@@ -131,9 +131,6 @@ impl Target for Holdings {
             "market_value is derived: Value x FXRateToBase (the export \
              prints Value in the position's own currency)"
                 .to_string(),
-            "cost_basis and unrealized_pnl echo the printed cells in the \
-             row currency; blanks render null"
-                .to_string(),
         ];
         if self.totals_excluded > 0 {
             notes.push(format!(

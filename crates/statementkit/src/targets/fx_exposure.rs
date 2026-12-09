@@ -224,11 +224,10 @@ impl Target for FxExposure {
                 ])
             })
             .collect();
-        let mut notes = vec![
-            Value::Str("net shows the signed offset, gross the size; a short non-USD position is a short of that currency".to_string()),
-            Value::Str("Forex Balances USD columns are already converted and never converted again".to_string()),
-            Value::Str("no rate in the same file = counted out, never interpolated; outside the daily window the statement ships no rate table".to_string()),
-        ];
+        let mut notes = vec![Value::Str(
+            "Forex Balances USD columns are already converted and never converted again"
+                .to_string(),
+        )];
         if self.unconverted > 0 {
             notes.push(Value::Str(format!(
                 "rows excluded for missing same-file rate: {}",

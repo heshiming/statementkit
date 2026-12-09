@@ -252,7 +252,6 @@ impl Target for FamilyDetected {
                 Value::Arr(vec![
                     Value::Str("detection sees the group, never the arrangement: legs counted are not legs trading".to_string()),
                     Value::Str("the word family appears in no file; combine_reason is the Disclaimer's own framing, classified not quoted".to_string()),
-                    Value::Str("NAV data rows are aliased into the combined block by the parser; only the raw Header-row tag shows twin vs nav-only".to_string()),
                 ]),
             ),
         ])

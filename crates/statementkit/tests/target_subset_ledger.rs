@@ -54,7 +54,6 @@ fn capital_free_metrics_only() {
     assert!(report.contains("\"max_drawdown_usd\":-202"), "{report}");
     assert!(report.contains("\"profit_factor\":0.707921"), "{report}");
     assert!(report.contains("\"recovery\":-0.292079"), "{report}");
-    assert!(report.contains("no %-return, no subset TWR"), "{report}");
 }
 
 #[test]
@@ -82,7 +81,6 @@ fn declared_bases_move_ratios_do_not() {
         report.contains("\"nav_min\":1000000,\"nav_max\":1020000"),
         "{report}"
     );
-    assert!(report.contains("never CAGR"), "{report}");
 }
 
 #[test]

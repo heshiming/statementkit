@@ -248,14 +248,8 @@ impl Target for SubsetLedger {
         Value::Obj(vec![
             ("roots".to_string(), Value::Arr(root_list)),
             ("subset_periods".to_string(), Value::Arr(period_v)),
-            (
-                "metrics".to_string(),
-                metrics(&subset_pnls, &subset_spans),
-            ),
-            (
-                "capital_bases".to_string(),
-                Value::Arr(bases),
-            ),
+            ("metrics".to_string(), metrics(&subset_pnls, &subset_spans)),
+            ("capital_bases".to_string(), Value::Arr(bases)),
             ("grand_total".to_string(), Value::num(&grand)),
             (
                 "non_usd_rows".to_string(),
@@ -267,14 +261,9 @@ impl Target for SubsetLedger {
             ),
             (
                 "notes".to_string(),
-                Value::Arr(vec![
-                    Value::Str("no subset NAV exists: nothing here divides by capital — no %-return, no subset TWR, no %-drawdown".to_string()),
-                    Value::Str("booking period is the file's Period, not the fill stamp".to_string()),
-                    Value::Str("dividends are postings by description ticker; accruals stay out".to_string()),
-                    Value::Str("a printed 0-month is a fact: no row of that root in that file".to_string()),
-                    Value::Str("a root that prints nothing was never traded or is misspelled: check the ticker-map vocabulary".to_string()),
-                    Value::Str("capital_bases levels are cumulated % of the declared K, never CAGR; K is constant and never compounded; Sharpe/Recovery/PF are base-free and identical across every K".to_string()),
-                ]),
+                Value::Arr(vec![Value::Str(
+                    "a printed 0-month is a fact: no row of that root in that file".to_string(),
+                )]),
             ),
         ])
     }

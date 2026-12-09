@@ -293,9 +293,6 @@ impl Target for NavSeries {
 
     fn report(&self) -> Value {
         let mut notes = Vec::new();
-        notes.push(Value::Str(
-            "absent component keys are null and count as 0 in the identity".to_string(),
-        ));
         if self.unparsed > 0 {
             notes.push(Value::Str(format!(
                 "EAV values that failed to parse: {}",

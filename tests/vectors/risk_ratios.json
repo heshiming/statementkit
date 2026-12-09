@@ -25,4 +25,4 @@
 "time_under_water":null
 "excess_return_cum":-0.225
 "excess_return_annualized":-0.964027
-"notes":["ratios are f64 rounded to 6 decimals; a measure below its point-count floor is null"]
+"notes":[]

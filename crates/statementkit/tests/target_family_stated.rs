@@ -70,7 +70,6 @@ fn family_blocks_and_twr_rate_rows_recorded() {
     assert!(report.contains("\"nav_files\":1"), "{report}");
     assert!(report.contains("\"combined_nav_files\":1"), "{report}");
     assert!(report.contains("\"twr_rate_rows\":1"), "{report}");
-    assert!(report.contains("cells are the family's"), "{report}");
 }
 
 #[test]

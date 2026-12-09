@@ -151,9 +151,7 @@ impl Target for Attribution {
     }
 
     fn report(&self) -> Value {
-        let mut notes = vec![Value::Str(
-            "buckets are null when none of their keys appear in the block".to_string(),
-        )];
+        let mut notes = Vec::new();
         if self.unparsed > 0 {
             notes.push(Value::Str(format!(
                 "EAV values that failed to parse: {}",

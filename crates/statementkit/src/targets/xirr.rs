@@ -51,6 +51,7 @@ pub struct Xirr {
     net_mismatch: usize,
     outside: usize,
     skipped_ccy: usize,
+    key_fallback: usize,
 }
 
 impl Xirr {
@@ -64,6 +65,7 @@ impl Xirr {
             net_mismatch: 0,
             outside: 0,
             skipped_ccy: 0,
+            key_fallback: 0,
         })
     }
 
@@ -119,6 +121,9 @@ impl Xirr {
         } else {
             "none"
         };
+        if used_key {
+            self.key_fallback += 1;
+        }
         if used_dated && f.has_key {
             let sum = flows.iter().fold(Dec::ZERO, |a, b| a + b.amount);
             if sum != f.key_flows {
@@ -318,10 +323,12 @@ impl Target for Xirr {
             "income (dividends, interest) stays inside the portfolio value; only deposits and withdrawals are flows"
                 .to_string(),
         )];
-        notes.push(Value::Str(
-            "without dated flow rows the period's net USD D&W key is one flow at the period midpoint"
-                .to_string(),
-        ));
+        if self.key_fallback > 0 {
+            notes.push(Value::Str(
+                "without dated flow rows the period's net USD D&W key is one flow at the period midpoint"
+                    .to_string(),
+            ));
+        }
         if self.no_solve > 0 {
             notes.push(Value::Str(format!(
                 "periods whose bracket [−0.999999, 1e6] found no sign change: {}",
