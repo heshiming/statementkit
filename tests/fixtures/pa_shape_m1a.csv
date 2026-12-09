@@ -1,0 +1,12 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Member One,U10000001,,USD,Individual,"January 5, 2026 to March 31, 2026 (Daily)",TWR
+Allocation by Asset Class,MetaInfo,Analysis Period,"January 5, 2026 - March 31, 2026"
+Allocation by Asset Class,Header,Date,Commodities,Equities,Cash,NAV
+Allocation by Asset Class,Data,20260105,100000,400000,500000,1000000
+Allocation by Asset Class,Data,20260106,102000,405000,503000,1010000
+Allocation by Asset Class,Data,20260107,99000,398000,498000,995000
+Time Period Performance Statistics,MetaInfo,Analysis Period,"January 5, 2026 - March 31, 2026"
+Time Period Performance Statistics,Header,Date,Account,Return
+Time Period Performance Statistics,Data,1/5/26,U10000001,0
+Time Period Performance Statistics,Data,1/6/26,U10000001,1.0
+Time Period Performance Statistics,Data,1/7/26,U10000001,-1.4851

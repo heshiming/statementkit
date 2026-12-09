@@ -36,7 +36,7 @@ fn detection_and_meta_harvest() {
             "{\"index\":0,\"format\":\"ibkr-portfolio-csv\",\"accounts\":\
              [\"AAA0000001\"],\
              \"from\":\"2026-01-01\",\"to\":\"2026-12-15\",\"period\":null,\
-             \"when_generated\":null,\"currency\":\"USD\"}"
+             \"when_generated\":null,\"currency\":\"USD\",\"consolidated\":true}"
         ),
         "{got}"
     );

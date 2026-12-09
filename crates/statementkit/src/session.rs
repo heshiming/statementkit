@@ -115,7 +115,35 @@ struct UnitMeta {
     /// Base currency (ISO 4217) stated by portfolio-analysis exports;
     /// keyed only when known, so other families' meta is untouched.
     currency: Option<String>,
+    /// Cadence evidence: series Date cells carrying a day vs cells
+    /// naming a bare month (portfolio exports only).
+    n_day: usize,
+    n_month: usize,
+    /// Consolidated entity report vs member account report, judged
+    /// from the `Introduction` Account cell; None without one.
+    consolidated: Option<bool>,
 }
+
+/// IB member account ids are `U` followed by digits; a consolidated
+/// report prints the entity name where a member report prints its own
+/// id (the same scope vocabulary as `Introduction.Account` records).
+fn member_id(text: &str) -> bool {
+    let t = text.trim();
+    t.len() > 1 && t.starts_with('U') && t[1..].bytes().all(|b| b.is_ascii_digit())
+}
+
+/// Sections printing the account's own time series; their Date
+/// column carries the file's cadence (portfolio exports).
+const CADENCE_SECTIONS: [&str; 8] = [
+    "Allocation by Asset Class",
+    "Allocation by Financial Instrument",
+    "Performance by Asset Class",
+    "Performance by Financial Instrument",
+    "Time Period Performance Statistics",
+    "Time Period Benchmark Comparison",
+    "Cumulative Performance Statistics",
+    "Cumulative Benchmark Comparison",
+];
 
 /// What the session saw in one fed file (one `end_file`), in feed
 /// order. File names are never known to the session — these are the
@@ -202,6 +230,21 @@ impl UnitMeta {
         ];
         if let Some(c) = &self.currency {
             members.push(("currency".to_string(), Value::Str(c.clone())));
+        }
+        if self.format == Some("ibkr-portfolio-csv") {
+            let freq = if self.n_day > 0 {
+                Some("daily")
+            } else if self.n_month > 0 {
+                Some("monthly")
+            } else {
+                None
+            };
+            if let Some(f) = freq {
+                members.push(("frequency".to_string(), Value::Str(f.to_string())));
+            }
+            if let Some(c) = self.consolidated {
+                members.push(("consolidated".to_string(), Value::Bool(c)));
+            }
         }
         Value::Obj(members)
     }
@@ -860,6 +903,17 @@ impl Session {
             fields: &file.sections[i].fields,
             cells: &rec[2..],
         };
+        // Cadence evidence: the series sections print one row per
+        // period; a day-carrying Date cell means a daily file.
+        if portfolio && CADENCE_SECTIONS.contains(&title) {
+            if let Some(d) = row.cell("Date") {
+                match dates::grain(d) {
+                    Some("daily") => unit.n_day += 1,
+                    Some("monthly") => unit.n_month += 1,
+                    _ => {}
+                }
+            }
+        }
         // Unit account harvest: member lists and account columns name
         // accounts the Statement meta may not carry.
         if title == "Account Information" {
@@ -882,6 +936,10 @@ impl Session {
             // rows (e.g. Profile) ride the open section without a Header.
             if let Some(a) = row.cell("Account") {
                 unit.set_entity(a);
+                let t = a.trim();
+                if unit.consolidated.is_none() && !t.is_empty() {
+                    unit.consolidated = Some(!member_id(t));
+                }
             }
             if unit.currency.is_none() {
                 if let Some(c) = row.cell("BaseCurrency") {

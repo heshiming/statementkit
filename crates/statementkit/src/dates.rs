@@ -173,6 +173,36 @@ pub fn frequency_or_unknown(from: Option<&str>, to: Option<&str>) -> &'static st
     }
 }
 
+/// Grain of one printed date cell, as the SDMX `CL_FREQ` adjective:
+/// `daily` when the cell carries a day (`20240105`, `1/5/24`,
+/// `January 5, 2024`), `monthly` when it names a bare month
+/// (`202401`, `Jan 2024`), `None` when unrecognized.
+pub fn grain(text: &str) -> Option<&'static str> {
+    let t = text.trim();
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    if digits(t) {
+        if t.len() == 6 {
+            let mm: u32 = t[4..].parse().ok()?;
+            return (1..=12).contains(&mm).then_some("monthly");
+        }
+        return compact_to_iso(t).map(|_| "daily");
+    }
+    if slash_to_iso(t).is_some() || stated_to_iso(t).is_some() || compact_to_iso(t).is_some() {
+        return Some("daily");
+    }
+    if let Some((word, year)) = t.rsplit_once(' ') {
+        let w = word.to_ascii_lowercase();
+        if w.len() >= 3
+            && year.len() == 4
+            && digits(year)
+            && MONTHS.iter().any(|(n, _)| n.starts_with(&w))
+        {
+            return Some("monthly");
+        }
+    }
+    None
+}
+
 /// `YYYY-MM` for any IB-printed date form (see [`year`]).
 pub fn month_key(text: &str) -> Option<String> {
     let t = text.trim();
@@ -303,9 +333,29 @@ pub fn stated_period(text: &str) -> Option<(Option<String>, Option<String>, bool
 #[cfg(test)]
 mod tests {
     use super::{
-        date_to_days, days_to_iso, frequency, frequency_or_unknown, iso_to_days, month_bounds,
-        month_key, slash_to_iso, stated_period, stated_to_iso,
+        date_to_days, days_to_iso, frequency, frequency_or_unknown, grain, iso_to_days,
+        month_bounds, month_key, slash_to_iso, stated_period, stated_to_iso,
     };
+
+    #[test]
+    fn grain_reads_the_printed_form() {
+        // month-key cells name a bare month
+        assert_eq!(grain("202401"), Some("monthly"));
+        assert_eq!(grain("Jan 2024"), Some("monthly"));
+        assert_eq!(grain("January 2024"), Some("monthly"));
+        assert_eq!(grain("sept 2024"), Some("monthly"));
+        // day cells carry a day in every printed form
+        assert_eq!(grain("20240105"), Some("daily"));
+        assert_eq!(grain("2024-01-05"), Some("daily"));
+        assert_eq!(grain("1/5/24"), Some("daily"));
+        assert_eq!(grain("January 5, 2024"), Some("daily"));
+        // unrecognized: no evidence either way
+        assert_eq!(grain("202413"), None);
+        assert_eq!(grain("20241301"), None);
+        assert_eq!(grain("Total"), None);
+        assert_eq!(grain("Foo 2024"), None);
+        assert_eq!(grain("2024, January"), None);
+    }
 
     #[test]
     fn parses_stated_dates() {

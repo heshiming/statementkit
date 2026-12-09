@@ -1,0 +1,13 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Capital Partners LLC,Acme Capital Partners LLC,,USD,Individual,"January 5, 2026 to March 31, 2026 (Daily)",TWR
+Breakdown of Accounts,MetaInfo,Analysis Period,"January 5, 2026 - March 31, 2026"
+Breakdown of Accounts,Header,Account,Name,Beginning NAV,Ending NAV,Return,Deposits,Withdrawals,Dividends,Interest,Fees
+Breakdown of Accounts,Data,U10000001,Member One,1000000,1005000,0.5,10000,0,5000,1000,-1000
+Breakdown of Accounts,Data,U10000002,Member Two,2000000,2010000,0.5,20000,0,10000,2000,-2000
+Allocation by Asset Class,MetaInfo,Analysis Period,"January 5, 2026 - March 31, 2026"
+Allocation by Asset Class,Header,Date,Commodities,Equities,Cash,NAV
+Allocation by Asset Class,Data,20260105,300000,1200000,1500000,3000000
+Allocation by Asset Class,Data,20260106,306000,1215000,1509000,3030000
+Time Period Performance Statistics,Header,Date,Account,Return
+Time Period Performance Statistics,Data,1/5/26,Acme Capital Partners LLC,0
+Time Period Performance Statistics,Data,1/6/26,Acme Capital Partners LLC,1.0
