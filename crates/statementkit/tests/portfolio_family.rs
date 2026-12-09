@@ -34,7 +34,7 @@ fn detection_and_meta_harvest() {
     assert!(
         got.contains(
             "{\"index\":0,\"format\":\"ibkr-portfolio-csv\",\"accounts\":\
-             [\"AAA0000001\",\"AAA0000002\",\"AAA0000003\"],\
+             [\"AAA0000001\"],\
              \"from\":\"2026-01-01\",\"to\":\"2026-12-15\",\"period\":null,\
              \"when_generated\":null,\"currency\":\"USD\"}"
         ),

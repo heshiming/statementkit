@@ -150,6 +150,20 @@ impl UnitMeta {
         }
     }
 
+    /// A portfolio report's entity: the stated scope is the report, so
+    /// the spelling is kept whole (entity names hold spaces) and the
+    /// unit's account list is exactly this one entry.
+    fn set_entity(&mut self, raw: &str) {
+        let name = raw.trim();
+        if name.is_empty() {
+            return;
+        }
+        if self.primary.is_none() {
+            self.primary = Some(name.to_string());
+        }
+        self.accounts.insert(name.to_string());
+    }
+
     fn fragment(&self, index: usize, all: &mut BTreeSet<String>) -> Value {
         all.extend(self.accounts.iter().cloned());
         let text = self.period_text.as_deref().and_then(dates::stated_period);
@@ -827,6 +841,9 @@ impl Session {
         };
         self.file.sections[i].rows += 1;
         self.file.data_rows += 1;
+        // A refined portfolio unit's scope is its Introduction entity;
+        // Account columns inside its sections are member/benchmark rows.
+        let portfolio = matches!(self.format, Some("ibkr-portfolio-csv"));
         let Session {
             file,
             targets,
@@ -859,10 +876,12 @@ impl Session {
                 }
                 _ => {}
             }
-        } else if title == "Introduction" {
-            // The report entity IS this family's statement account.
+        } else if title == "Introduction" && rec[0] == "Introduction" {
+            // The report entity IS this family's scope, recorded whole.
+            // Only rows LABELED Introduction count: stray MetaInfo-style
+            // rows (e.g. Profile) ride the open section without a Header.
             if let Some(a) = row.cell("Account") {
-                unit.set_primary(a);
+                unit.set_entity(a);
             }
             if unit.currency.is_none() {
                 if let Some(c) = row.cell("BaseCurrency") {
@@ -875,7 +894,7 @@ impl Session {
                     }
                 }
             }
-        } else if let Some(a) = row.cell("Account") {
+        } else if let Some(a) = row.cell("Account").filter(|_| !portfolio) {
             // subtotal labels are not account ids, in any family
             let a = a.trim();
             if !a.is_empty()
