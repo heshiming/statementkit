@@ -52,6 +52,24 @@ Allocation by Financial Instrument,Data,20260121,702233.4186,200638.1196,100319.
 Allocation by Financial Instrument,Data,20260122,740042.3523,211440.6721,105720.335992,1057203.360392
 Allocation by Financial Instrument,Data,20260123,737822.2252,210806.3501,105403.175010824,1054031.750310824
 Allocation by Financial Instrument,Data,20260126,0,0,0,0
+Performance by Asset Class,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Performance by Asset Class,Header,Date,Equities,Fixed Income,Cash
+Performance by Asset Class,Data,20260119,0.02,0.02,0.02
+Performance by Asset Class,Data,20260120,0.5,0.5,0.5
+Performance by Asset Class,Data,20260121,-0.2,-0.2,-0.2
+Performance by Asset Class,Data,20260122,0.4,0.4,0.4
+Performance by Asset Class,Data,20260123,-0.3,-0.3,-0.3
+Performance by Asset Class,Data,20260126,0,0,0
+Performance by Asset Class,Data,Total,0.418175,0.418175,0.418175
+Performance by Financial Instrument,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Performance by Financial Instrument,Header,Date,Stocks,ETFs,Cash
+Performance by Financial Instrument,Data,20260119,0.02,0.02,0.02
+Performance by Financial Instrument,Data,20260120,0.5,0.5,0.5
+Performance by Financial Instrument,Data,20260121,-0.2,-0.2,-0.2
+Performance by Financial Instrument,Data,20260122,0.4,0.4,0.4
+Performance by Financial Instrument,Data,20260123,-0.3,-0.3,-0.3
+Performance by Financial Instrument,Data,20260126,0,0,0
+Performance by Financial Instrument,Data,Total,0.418175,0.418175,0.418175
 Key Statistics,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
 Key Statistics,Header,BeginningNAV,EndingNAV,CumulativeReturn,5DayReturn,5DayReturnDateRange,10DayReturn,10DayReturnDateRange,BestReturn,BestReturnDate,WorstReturn,WorstReturnDate,MTM,Deposits & Withdrawals,Dividends,Interest,Fees & Commissions,Other,ChangeInNAV
 Key Statistics,Data,1000000,0,,0.418175,1/20/26 - 1/26/26,0.418175,1/19/26 - 1/26/26,0.5,1/20/26,-0.3,1/23/26,4031.750310824,-1004031.750310824,,,,,-1000000

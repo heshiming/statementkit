@@ -115,3 +115,28 @@ fn buckets_sum_to_nav_and_ks_components_close() {
         .fold(Dec::ZERO, |a, b| a + b);
     assert_eq!(dw, flow_sum, "KS flows must equal the D&W ledger");
 }
+
+#[test]
+fn perf_bucket_rows_echo_the_account_daily_returns() {
+    // each bucket column repeats the account daily return; the Total
+    // footer equals the window's cumulative account percent
+    let per: Vec<Dec> = rows("Time Period Performance Statistics")
+        .into_iter()
+        .map(|r| d(&r[4]))
+        .collect();
+    for section in [
+        "Performance by Asset Class",
+        "Performance by Financial Instrument",
+    ] {
+        let data = rows(section);
+        assert_eq!(data.len(), per.len() + 1, "{section} row count");
+        for (i, r) in data[..per.len()].iter().enumerate() {
+            for cell in &r[3..] {
+                assert_eq!(d(cell), per[i], "{section} bucket drifts on row {i}");
+            }
+        }
+        let total = data.last().expect("Total footer");
+        assert_eq!(total[2], "Total");
+        assert_eq!(d(&total[3]), d("0.418175"));
+    }
+}

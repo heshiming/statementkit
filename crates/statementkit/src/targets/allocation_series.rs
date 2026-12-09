@@ -1,6 +1,7 @@
-//! `allocation-series`: monthly bucket mix and bucket returns from the
-//! four `Allocation/Performance by Asset Class|Financial Instrument`
-//! sections, merged per class and month.
+//! `allocation-series`: per-period bucket mix and bucket returns from
+//! the four `Allocation/Performance by Asset Class|Financial Instrument`
+//! sections, merged per class and period (month or business day, per
+//! the file's cadence).
 //!
 //! The Allocation sections print each bucket's NAV **amount** (the
 //! bucket amounts sum to the row `NAV`, verified against real exports)
@@ -45,7 +46,7 @@ fn pct_of(part: Dec, whole: Dec) -> Option<Dec> {
 }
 
 #[derive(Default)]
-struct Month {
+struct Period {
     from: String,
     to: String,
     nav: Option<Dec>,
@@ -57,20 +58,20 @@ struct Month {
 struct ClassState {
     alloc_buckets: Vec<String>,
     perf_buckets: Vec<String>,
-    months: Vec<Month>,
+    periods: Vec<Period>,
 }
 
 impl ClassState {
-    fn month(&mut self, from: &str, to: &str) -> &mut Month {
-        if let Some(i) = self.months.iter().position(|m| m.from == from) {
-            return &mut self.months[i];
+    fn period(&mut self, from: &str, to: &str) -> &mut Period {
+        if let Some(i) = self.periods.iter().position(|m| m.from == from) {
+            return &mut self.periods[i];
         }
-        self.months.push(Month {
+        self.periods.push(Period {
             from: from.to_string(),
             to: to.to_string(),
             ..Default::default()
         });
-        self.months.last_mut().unwrap()
+        self.periods.last_mut().unwrap()
     }
 }
 
@@ -80,6 +81,8 @@ pub struct AllocationSeries {
     totals_skipped: usize,
     other_skipped: usize,
     bad_cells: usize,
+    saw_monthly: bool,
+    saw_daily: bool,
 }
 
 impl AllocationSeries {
@@ -98,7 +101,7 @@ impl Target for AllocationSeries {
             return;
         };
         let label = row.cell("Date").unwrap_or("").trim().to_string();
-        let Some((from, to)) = dates::month_bounds(&label) else {
+        let Some((from, to, grain)) = dates::series_date(&label) else {
             if label.eq_ignore_ascii_case("total") || label.eq_ignore_ascii_case("totals") {
                 self.totals_skipped += 1;
             } else if !label.is_empty() {
@@ -106,6 +109,10 @@ impl Target for AllocationSeries {
             }
             return;
         };
+        match grain {
+            "monthly" => self.saw_monthly = true,
+            _ => self.saw_daily = true,
+        }
         let buckets: Vec<String> = row
             .fields
             .iter()
@@ -121,7 +128,7 @@ impl Target for AllocationSeries {
                 .cell("NAV")
                 .filter(|s| !s.trim().is_empty())
                 .and_then(|s| Dec::parse(s).ok());
-            let m = st.month(&from, &to);
+            let m = st.period(&from, &to);
             m.nav = nav;
             m.weights = buckets
                 .iter()
@@ -140,7 +147,7 @@ impl Target for AllocationSeries {
                 .collect();
         } else {
             st.perf_buckets = buckets.clone();
-            let m = st.month(&from, &to);
+            let m = st.period(&from, &to);
             m.returns = buckets
                 .iter()
                 .map(|b| {
@@ -159,7 +166,7 @@ impl Target for AllocationSeries {
     fn report(&self) -> Value {
         let mut records: Vec<Value> = Vec::new();
         for (ci, st) in self.classes.iter().enumerate() {
-            for m in &st.months {
+            for m in &st.periods {
                 let mut weights = m.weights.clone();
                 for b in &st.alloc_buckets {
                     if !weights.iter().any(|(k, _)| k == b) {
@@ -211,7 +218,7 @@ impl Target for AllocationSeries {
         }
         if self.other_skipped > 0 {
             notes.push(format!(
-                "rows with unparsable month labels skipped: {}",
+                "rows with unparsable period labels skipped: {}",
                 self.other_skipped
             ));
         }
@@ -221,10 +228,11 @@ impl Target for AllocationSeries {
                 self.bad_cells
             ));
         }
-        let frequency = if records.is_empty() {
-            "unknown"
-        } else {
-            "monthly"
+        let frequency = match (self.saw_monthly, self.saw_daily) {
+            (true, true) => "irregular",
+            (true, false) => "monthly",
+            (false, true) => "daily",
+            (false, false) => "unknown",
         };
         Value::Obj(vec![
             pair("frequency", Value::Str(frequency.to_string())),
