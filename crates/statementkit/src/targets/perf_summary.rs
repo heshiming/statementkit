@@ -5,7 +5,9 @@
 //! `nav-series` ships, so one reader consumes both families (D11).
 //! Return columns print at the statement's own scale and echo as
 //! `_pct`; their date columns (`YYYYMM`, `YYYYMM - YYYYMM`) normalize
-//! to `YYYY-MM` / `YYYY-MM - YYYY-MM`. The file-wide measure word
+//! to `YYYY-MM` / `YYYY-MM - YYYY-MM`; daily exports additionally
+//! print `5Day`/`10Day` columns whose ranges normalize to
+//! `YYYY-MM-DD - YYYY-MM-DD`. The file-wide measure word
 //! (`Introduction.PerformanceMeasure`, a TWR-class word) echoes once
 //! per fragment. Non-numeric money cells render `null` and are
 //! counted in a note — they never enter arithmetic.
@@ -41,6 +43,18 @@ const RETURN_PERIODS: [(&str, &str); 4] = [
     ("3MonthReturnDateRange", "return_3m_period"),
     ("BestReturnDate", "best_return_period"),
     ("WorstReturnDate", "worst_return_period"),
+];
+
+/// Columns only daily exports print; the keys render only when the
+/// section header carries the column, so monthly records stay put.
+const DAILY_RETURNS: [(&str, &str); 2] = [
+    ("5DayReturn", "return_5day_pct"),
+    ("10DayReturn", "return_10day_pct"),
+];
+
+const DAILY_RETURN_PERIODS: [(&str, &str); 2] = [
+    ("5DayReturnDateRange", "return_5day_period"),
+    ("10DayReturnDateRange", "return_10day_period"),
 ];
 
 pub(crate) fn pair(k: &str, v: Value) -> (String, Value) {
@@ -86,6 +100,17 @@ impl PerfSummary {
                 dates::month_key(b.trim())?
             )),
             _ => dates::month_key(t),
+        }
+    }
+
+    /// `M/D/YY` -> `YYYY-MM-DD`; `M/D/YY - M/D/YY` normalizes both
+    /// ends: the daily KS date-range grammar.
+    fn day_range(t: &str) -> Option<String> {
+        let day =
+            |s: &str| dates::slash_to_iso(s.trim()).or_else(|| dates::compact_to_iso(s.trim()));
+        match t.split_once(['-', '–']) {
+            Some((a, b)) => Some(format!("{} - {}", day(a)?, day(b)?)),
+            None => day(t.trim()),
         }
     }
 
@@ -140,6 +165,12 @@ impl Target for PerfSummary {
                 for (col, key) in RETURNS {
                     rets.push((key, Self::money(row, col, &mut bad)));
                 }
+                let has = |col: &str| row.fields.iter().any(|f| f == col);
+                let drets: Vec<(&str, Option<Dec>)> = DAILY_RETURNS
+                    .iter()
+                    .filter(|(col, _)| has(col))
+                    .map(|(col, key)| (*key, Self::money(row, col, &mut bad)))
+                    .collect();
                 self.invalid_cells += bad;
 
                 // Change in NAV is the stated total; the rest must
@@ -173,11 +204,26 @@ impl Target for PerfSummary {
                 for (key, v) in rets {
                     rec.push(pair(key, opt_num(v)));
                 }
+                for (key, v) in drets {
+                    rec.push(pair(key, opt_num(v)));
+                }
                 for (date_col, key) in RETURN_PERIODS {
                     let v = row
                         .cell(date_col)
                         .filter(|s| !s.is_empty())
                         .and_then(Self::month_range)
+                        .map(Value::Str)
+                        .unwrap_or(Value::Null);
+                    rec.push(pair(key, v));
+                }
+                for (date_col, key) in DAILY_RETURN_PERIODS {
+                    if !has(date_col) {
+                        continue;
+                    }
+                    let v = row
+                        .cell(date_col)
+                        .filter(|s| !s.is_empty())
+                        .and_then(Self::day_range)
                         .map(Value::Str)
                         .unwrap_or(Value::Null);
                     rec.push(pair(key, v));

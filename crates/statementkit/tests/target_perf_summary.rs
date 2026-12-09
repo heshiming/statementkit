@@ -20,6 +20,26 @@ fn fixture(name: &str) -> String {
 const BOTH: [&str; 2] = ["pa_meta_m1.csv", "pa_stats_m1.csv"];
 
 #[test]
+fn daily_ks_columns_get_their_own_keys() {
+    let report = report_files(&["pa_daily_m1.csv"], 7);
+    assert!(report.contains("\"frequency\":\"daily\""), "{report}");
+    let pcts = "\"return_5day_pct\":0.418175,\"return_10day_pct\":0.418175";
+    assert!(report.contains(pcts), "{report}");
+    let ranges = "\"return_5day_period\":\"2026-01-20 - 2026-01-26\",\"return_10day_period\":\"2026-01-19 - 2026-01-26\"";
+    assert!(report.contains(ranges), "{report}");
+    // CumulativeReturn prints blank: null, not a poison count
+    assert!(
+        report.contains("\"return_cumulative_pct\":null"),
+        "{report}"
+    );
+    assert_eq!(report, report_files(&["pa_daily_m1.csv"], 4096));
+    // monthly files never see the keys
+    let monthly = report_files(&BOTH, 7);
+    assert!(!monthly.contains("return_5day"), "{monthly}");
+    assert!(!monthly.contains("return_10day"), "{monthly}");
+}
+
+#[test]
 fn measure_and_window_rollup() {
     let report = report_files(&BOTH, 7);
     // file-wide measure word echoed once, lowercased
