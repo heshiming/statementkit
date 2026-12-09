@@ -27,7 +27,7 @@ public final class StatementKitTest {
         int failures = 0;
         for (String name : new String[] {"stream.json", "stream_filter.json", "flex_stream.json", "flex_full.json",
                 "report_meta.json", "record_account.json", "portfolio_stream.json",
-                "portfolio_multi.json"}) {
+                "portfolio_multi.json", "portfolio_daily.json"}) {
             try {
                 String text = Files.readString(dir.resolve(name));
                 String[] targets = jsonStrings(text, "targets").toArray(new String[0]);
