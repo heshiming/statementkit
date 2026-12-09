@@ -1,0 +1,61 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Member One,U1000001,,USD,Individual,"January 19, 2026 to January 26, 2026 (Daily)",TWR
+Profile,Data,Name,Acme Member One
+Profile,Data,Account,U9999998
+Profile,Data,Alias,
+Profile,Data,BaseCurrency,USD
+Time Period Performance Statistics,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Time Period Performance Statistics,Header,Date,Account,Return
+Time Period Performance Statistics,Data,01/19/26,U1000001,0.02
+Time Period Performance Statistics,Data,01/20/26,U1000001,0.5
+Time Period Performance Statistics,Data,01/21/26,U1000001,-0.2
+Time Period Performance Statistics,Data,01/22/26,U1000001,0.4
+Time Period Performance Statistics,Data,01/23/26,U1000001,-0.3
+Time Period Performance Statistics,Data,01/26/26,U1000001,0
+Cumulative Performance Statistics,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Cumulative Performance Statistics,Header,Date,Account,Return
+Cumulative Performance Statistics,Data,01/19/26,U1000001,0.02
+Cumulative Performance Statistics,Data,01/20/26,U1000001,0.5201
+Cumulative Performance Statistics,Data,01/21/26,U1000001,0.31906
+Cumulative Performance Statistics,Data,01/22/26,U1000001,0.720336
+Cumulative Performance Statistics,Data,01/23/26,U1000001,0.418175
+Cumulative Performance Statistics,Data,01/26/26,U1000001,0.418175
+Time Period Benchmark Comparison,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Time Period Benchmark Comparison,Header,Date,BM1,BM1Return,U1000001,U1000001Return
+Time Period Benchmark Comparison,Data,01/19/26,SPX,0,U1000001,0.02
+Time Period Benchmark Comparison,Data,01/20/26,SPX,0.8,U1000001,0.5
+Time Period Benchmark Comparison,Data,01/21/26,SPX,-0.35,U1000001,-0.2
+Time Period Benchmark Comparison,Data,01/22/26,SPX,0.25,U1000001,0.4
+Time Period Benchmark Comparison,Data,01/23/26,SPX,0.1,U1000001,-0.3
+Time Period Benchmark Comparison,Data,01/26/26,SPX,-0.05,U1000001,0
+Cumulative Benchmark Comparison,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Cumulative Benchmark Comparison,Header,Date,BM1,BM1Return,U1000001,U1000001Return
+Cumulative Benchmark Comparison,Data,01/19/26,SPX,0,U1000001,0.02
+Cumulative Benchmark Comparison,Data,01/20/26,SPX,0.8,U1000001,0.5201
+Cumulative Benchmark Comparison,Data,01/21/26,SPX,0.4472,U1000001,0.31906
+Cumulative Benchmark Comparison,Data,01/22/26,SPX,0.698318,U1000001,0.720336
+Cumulative Benchmark Comparison,Data,01/23/26,SPX,0.799016,U1000001,0.418175
+Cumulative Benchmark Comparison,Data,01/26/26,SPX,0.748617,U1000001,0.418175
+Allocation by Asset Class,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Allocation by Asset Class,Header,Date,Equities,Fixed Income,Cash,NAV
+Allocation by Asset Class,Data,20260119,600120,300060,100020,1000200
+Allocation by Asset Class,Data,20260120,603120.6,301560.3,100520.1,1005201
+Allocation by Asset Class,Data,20260121,601914.3588,300957.1794,100319.0598,1003190.598
+Allocation by Asset Class,Data,20260122,634322.0162,317161.0081,105720.336092,1057203.360392
+Allocation by Asset Class,Data,20260123,632419.0502,316209.5251,105403.175010824,1054031.750310824
+Allocation by Asset Class,Data,20260126,0,0,0,0
+Allocation by Financial Instrument,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Allocation by Financial Instrument,Header,Date,Stocks,ETFs,Cash,NAV
+Allocation by Financial Instrument,Data,20260119,700140,200040,100020,1000200
+Allocation by Financial Instrument,Data,20260120,703640.7,201040.2,100520.1,1005201
+Allocation by Financial Instrument,Data,20260121,702233.4186,200638.1196,100319.0598,1003190.598
+Allocation by Financial Instrument,Data,20260122,740042.3523,211440.6721,105720.335992,1057203.360392
+Allocation by Financial Instrument,Data,20260123,737822.2252,210806.3501,105403.175010824,1054031.750310824
+Allocation by Financial Instrument,Data,20260126,0,0,0,0
+Key Statistics,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Key Statistics,Header,BeginningNAV,EndingNAV,CumulativeReturn,5DayReturn,5DayReturnDateRange,10DayReturn,10DayReturnDateRange,BestReturn,BestReturnDate,WorstReturn,WorstReturnDate,MTM,Deposits & Withdrawals,Dividends,Interest,Fees & Commissions,Other,ChangeInNAV
+Key Statistics,Data,1000000,0,,0.418175,1/20/26 - 1/26/26,0.418175,1/19/26 - 1/26/26,0.5,1/20/26,-0.3,1/23/26,4031.750310824,-1004031.750310824,,,,,-1000000
+Deposits And Withdrawals,MetaInfo,Analysis Period,"January 19, 2026 - January 26, 2026"
+Deposits And Withdrawals,Header,Date,Type,Description,Amount
+Deposits And Withdrawals,Data,01/22/26,Deposit,Contribution,50000
+Deposits And Withdrawals,Data,01/26/26,Withdrawal,Full redemption,-1054031.750310824

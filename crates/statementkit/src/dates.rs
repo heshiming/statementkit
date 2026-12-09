@@ -89,6 +89,25 @@ pub fn month_bounds(text: &str) -> Option<(String, String)> {
     Some((first, last))
 }
 
+/// Date cell of a portfolio-analysis series section: month forms
+/// (`Jan 2026`, `202601`) first, then daily forms — slash (`01/26/26`)
+/// and an 8-digit compact (`20260126`). Returns (first ISO day, last
+/// ISO day, printed grain); a daily label yields one equal pair.
+pub fn series_date(text: &str) -> Option<(String, String, &'static str)> {
+    if let Some((first, last)) = month_bounds(text) {
+        return Some((first, last, "monthly"));
+    }
+    if let Some(day) = slash_to_iso(text) {
+        return Some((day.clone(), day, "daily"));
+    }
+    if text.trim().len() == 8 {
+        if let Some(day) = compact_to_iso(text) {
+            return Some((day.clone(), day, "daily"));
+        }
+    }
+    None
+}
+
 /// `12/04/26` or `12/04/2026` (US slash form) ->
 /// `Some("2026-12-04")`. Two-digit years pivot at 70: `26` reads 2026,
 /// `99` reads 1999. Strict: exact parts, month/day in range.
@@ -334,7 +353,7 @@ pub fn stated_period(text: &str) -> Option<(Option<String>, Option<String>, bool
 mod tests {
     use super::{
         date_to_days, days_to_iso, frequency, frequency_or_unknown, grain, iso_to_days,
-        month_bounds, month_key, slash_to_iso, stated_period, stated_to_iso,
+        month_bounds, month_key, series_date, slash_to_iso, stated_period, stated_to_iso,
     };
 
     #[test]
@@ -465,6 +484,40 @@ mod tests {
         assert_eq!(mb("Jan 2024x"), None);
         assert_eq!(mb("20241"), None);
         assert_eq!(mb("202413"), None);
+    }
+
+    #[test]
+    fn series_date_grain_per_label() {
+        // month forms keep their month bounds (monthly exports unchanged)
+        assert_eq!(
+            series_date("Jan 2026"),
+            Some((
+                "2026-01-01".to_string(),
+                "2026-01-31".to_string(),
+                "monthly"
+            ))
+        );
+        assert_eq!(
+            series_date("202601"),
+            Some((
+                "2026-01-01".to_string(),
+                "2026-01-31".to_string(),
+                "monthly"
+            ))
+        );
+        // daily exports: slash in perf sections, compact in allocation ones
+        assert_eq!(
+            series_date("01/26/26"),
+            Some(("2026-01-26".to_string(), "2026-01-26".to_string(), "daily"))
+        );
+        assert_eq!(
+            series_date("20260126"),
+            Some(("2026-01-26".to_string(), "2026-01-26".to_string(), "daily"))
+        );
+        // rejects: footers, bad digits, non-D1 forms (10-char ISO)
+        assert_eq!(series_date("Total"), None);
+        assert_eq!(series_date("20261326"), None);
+        assert_eq!(series_date("2026-01-26"), None);
     }
 
     #[test]

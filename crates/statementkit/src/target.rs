@@ -8,6 +8,9 @@ use crate::targets;
 /// One data row plus its section title and header fields.
 pub struct RowRef<'a> {
     pub title: &'a str,
+    /// The row's own label column. Headerless rows ride the open
+    /// section under a different label; cells shift one field left.
+    pub label: &'a str,
     pub fields: &'a [String],
     pub cells: &'a [String],
 }

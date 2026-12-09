@@ -74,6 +74,30 @@ fn chunk_invariance() {
 }
 
 #[test]
+fn daily_rows_become_day_levels() {
+    let report = report_files(&["pa_daily_m1.csv"], 7);
+    assert!(report.contains("\"frequency\":\"daily\""), "{report}");
+    assert!(
+        report.contains(
+            "\"period_from\":\"2026-01-20\",\"period_to\":\"2026-01-20\",\
+             \"vami\":100.5201,\"benchmarks\":[{\"name\":\"SPX\",\"level\":100.8}]"
+        ),
+        "{report}"
+    );
+    // the curve's last day keeps the account VAMI and the BM level
+    assert!(
+        report.contains(
+            "\"period_from\":\"2026-01-26\",\"period_to\":\"2026-01-26\",\
+             \"vami\":100.418175,\"benchmarks\":[{\"name\":\"SPX\",\"level\":100.748617}]"
+        ),
+        "{report}"
+    );
+    assert!(!report.contains("\"name\":\"U1000001\""), "{report}");
+    assert!(!report.contains("unparsed"), "{report}");
+    assert_eq!(report, report_files(&["pa_daily_m1.csv"], 4096));
+}
+
+#[test]
 fn fixtures_match_vector() {
     let report = report_files(&SERIES, 7);
     let want = std::fs::read_to_string(format!(

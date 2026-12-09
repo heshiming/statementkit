@@ -85,6 +85,55 @@ fn chunk_invariance() {
     assert_eq!(a, b);
 }
 
+const DAILY: [&str; 1] = ["pa_daily_m1.csv"];
+
+#[test]
+fn daily_rows_become_day_records() {
+    let report = report_files(&DAILY, 7);
+    assert!(report.contains("\"frequency\":\"daily\""), "{report}");
+    assert!(
+        report.contains(
+            "\"period_from\":\"2026-01-19\",\"period_to\":\"2026-01-19\",\
+             \"return_pct\":0.02,\"benchmarks\":[{\"name\":\"SPX\",\"return_pct\":0}]"
+        ),
+        "{report}"
+    );
+    // the account column is the record's own return, never a benchmark
+    assert!(!report.contains("\"name\":\"U1000001\""), "{report}");
+    // a daily file must leave no label rejects and no name drift
+    assert!(!report.contains("unparsed"), "{report}");
+    assert!(
+        !report.contains("differ from the column's first name"),
+        "{report}"
+    );
+    assert_eq!(report, report_files(&DAILY, 4096));
+}
+
+#[test]
+fn mixed_labels_are_irregular() {
+    let unit = [
+        "Introduction,Header,Name,Account",
+        "Introduction,Data,Acme Member One,U1000001",
+        "Time Period Benchmark Comparison,Header,Date,BM1,BM1Return,U1000001,U1000001Return",
+        "Time Period Benchmark Comparison,Data,Jan 2026,SPX,0.8,U1000001,0.5",
+        "Time Period Benchmark Comparison,Data,01/20/26,SPX,0.25,U1000001,0.4",
+    ]
+    .join("\n");
+    let mut s = Session::open(&["return-series"]).expect("target exists");
+    s.feed(unit.as_bytes());
+    s.end_file();
+    let report = s.report_text();
+    assert!(report.contains("\"frequency\":\"irregular\""), "{report}");
+    assert!(
+        report.contains("\"period_from\":\"2026-01-01\",\"period_to\":\"2026-01-31\""),
+        "{report}"
+    );
+    assert!(
+        report.contains("\"period_from\":\"2026-01-20\",\"period_to\":\"2026-01-20\""),
+        "{report}"
+    );
+}
+
 #[test]
 fn fixtures_match_vector() {
     let report = report_files(&SERIES, 7);

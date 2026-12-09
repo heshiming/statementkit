@@ -900,6 +900,7 @@ impl Session {
         let title: &str = &file.sections[i].title;
         let row = RowRef {
             title,
+            label: &rec[0],
             fields: &file.sections[i].fields,
             cells: &rec[2..],
         };
