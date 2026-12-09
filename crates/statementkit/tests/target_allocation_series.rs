@@ -26,16 +26,21 @@ fn daily_rows_become_day_records() {
     let report = report_files(&["pa_daily_m1.csv"], 7);
     assert!(report.contains("\"frequency\":\"daily\""), "{report}");
     // day 1: 600120/1000200 -> 60, merged with the performance row
-    let day1 = "\"period_from\":\"2026-01-19\",\"period_to\":\"2026-01-19\",\"class\":\"asset_class\",\"nav\":1000200,\"weights_pct\":{\"Equities\":60,\"Fixed Income\":30,\"Cash\":10},\"returns_pct\":{\"Equities\":0.02,\"Fixed Income\":0.02,\"Cash\":0.02}";
+    let day1 = "\"period_from\":\"2026-01-19\",\"period_to\":\"2026-01-19\",\"class\":\"asset_class\",\"weights_pct\":{\"Equities\":60,\"Fixed Income\":30,\"Cash\":10},\"returns_pct\":{\"Equities\":0.02,\"Fixed Income\":0.02,\"Cash\":0.02}";
     assert!(report.contains(day1), "{report}");
     // zero-NAV day: ratios render null, echoed returns stay
-    let last = "\"period_from\":\"2026-01-26\",\"period_to\":\"2026-01-26\",\"class\":\"asset_class\",\"nav\":0,\"weights_pct\":{\"Equities\":null,\"Fixed Income\":null,\"Cash\":null},\"returns_pct\":{\"Equities\":0,\"Fixed Income\":0,\"Cash\":0}";
+    let last = "\"period_from\":\"2026-01-26\",\"period_to\":\"2026-01-26\",\"class\":\"asset_class\",\"weights_pct\":{\"Equities\":null,\"Fixed Income\":null,\"Cash\":null},\"returns_pct\":{\"Equities\":0,\"Fixed Income\":0,\"Cash\":0}";
     assert!(report.contains(last), "{report}");
     // the instrument class merges the same days
     assert!(
-        report.contains("\"class\":\"instrument\",\"nav\":1005201"),
+        report.contains(
+            "\"class\":\"instrument\",\"weights_pct\":{\"Stocks\":70,\"ETFs\":20,\"Cash\":10},\"\
+             returns_pct\":{\"Stocks\":0.02"
+        ),
         "{report}"
     );
+    // the NAV curve is nav-series' carrier, never this target's
+    assert!(!report.contains("\"nav\":"), "{report}");
     // both Total footers counted, nothing label-rejected
     assert!(
         report.contains("Total subtotal rows skipped: 2"),
@@ -51,9 +56,8 @@ fn weights_derive_exactly_and_returns_echo() {
     // Jan: 600000/1000000 -> 60, merged with the performance row
     assert!(
         report.contains(
-            "\"class\":\"asset_class\",\"nav\":1000000,\
-             \"weights_pct\":{\"Equities\":60,\"Fixed Income\":30,\"Cash\":10},\
-             \"returns_pct\":{\"Equities\":1.2,\"Fixed Income\":-0.4,\"Cash\":0.1}"
+            "\"class\":\"asset_class\",\"weights_pct\":{\"Equities\":60,\"Fixed Income\":30,\"Cash\":10},\"\
+             returns_pct\":{\"Equities\":1.2,\"Fixed Income\":-0.4,\"Cash\":0.1}"
         ),
         "{report}"
     );
@@ -66,10 +70,9 @@ fn perf_only_month_keeps_stable_shape() {
     let report = report_files(&MIX, 7);
     assert!(
         report.contains(
-            "{\"period_from\":\"2025-12-01\",\"period_to\":\"2025-12-31\",\
-             \"class\":\"instrument\",\"nav\":null,\
-             \"weights_pct\":{\"Stocks\":null,\"ETFs\":null,\"Treasury Bills\":null},\
-             \"returns_pct\":{\"Stocks\":0.5,\"ETFs\":0.3,\"Treasury Bills\":0.01}}"
+            "{\"period_from\":\"2025-12-01\",\"period_to\":\"2025-12-31\",\"\
+             class\":\"instrument\",\"weights_pct\":{\"Stocks\":null,\"ETFs\":null,\"Treasury Bills\":null},\"\
+             returns_pct\":{\"Stocks\":0.5,\"ETFs\":0.3,\"Treasury Bills\":0.01}}"
         ),
         "{report}"
     );

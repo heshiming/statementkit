@@ -132,3 +132,74 @@ fn unknown_target_names_are_rejected_with_the_list() {
         }
     }
 }
+
+#[test]
+fn pa_allocation_rows_become_points_with_chain_identity() {
+    let report = report_csv(&[&fixture("pa_daily_m1.csv")]);
+    let first = "{\"records\":[{\"period_from\":\"2026-01-19\",\"period_to\":\"2026-01-19\",\"\
+                 frequency\":\"daily\",\"closing_nav\":1000200,\"flows_net\":0,\"\
+                 identity_exact\":true}";
+    assert!(report.contains(first), "{report}");
+    assert!(
+        report
+            .contains("\"closing_nav\":1057203.360392,\"flows_net\":50000,\"identity_exact\":true"),
+        "{report}"
+    );
+    // redemption day: printed zero closes the chain against the flow
+    assert!(
+        report.contains(
+            "\"closing_nav\":0,\"flows_net\":-1054031.750310824,\"identity_exact\":true}],\"notes\""
+        ),
+        "{report}"
+    );
+    // deduped across the two allocation sections: six days, six points
+    assert_eq!(
+        report.match_indices("\"closing_nav\"").count(),
+        6,
+        "{report}"
+    );
+    assert!(
+        report.contains("NAV chain residuals against printed returns: 0"),
+        "{report}"
+    );
+    assert!(!report.contains("\"components\":{"), "{report}");
+    assert!(!report.contains("\"opening_nav\""), "{report}");
+    let mut big = Session::open(&["nav-series"]).expect("target exists");
+    big.feed(&fixture("pa_daily_m1.csv"));
+    big.end_file();
+    assert_eq!(big.report_text(), report);
+}
+
+#[test]
+fn pa_points_without_printed_returns_render_null_identity() {
+    let report = report_csv(&[&fixture("pa_mix_m1.csv")]);
+    assert!(report.contains("\"frequency\":\"monthly\""), "{report}");
+    assert!(
+        report.contains("\"closing_nav\":1000000,\"flows_net\":0,\"identity_exact\":null"),
+        "{report}"
+    );
+    assert!(
+        report.contains("NAV chain residuals against printed returns: 0"),
+        "{report}"
+    );
+}
+
+#[test]
+fn pa_points_are_stamped_when_the_session_spans_accounts() {
+    let report = report_csv(&[&fixture("pa_full_m1.csv"), &fixture("pa_second_m1.csv")]);
+    assert!(
+        report.contains("{\"account\":\"AAA0000001\",\"period_from\":"),
+        "{report}"
+    );
+    assert!(
+        report.contains("{\"account\":\"BBB0000001\",\"period_from\":"),
+        "{report}"
+    );
+}
+
+#[test]
+fn activity_files_never_render_point_keys() {
+    let report = report_csv(&[&fixture("daily_sample.csv"), &fixture("monthly_sample.csv")]);
+    assert!(!report.contains("flows_net"), "{report}");
+    assert!(!report.contains("NAV chain residuals"), "{report}");
+}

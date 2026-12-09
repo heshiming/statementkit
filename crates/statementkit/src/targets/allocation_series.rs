@@ -5,10 +5,11 @@
 //!
 //! The Allocation sections print each bucket's NAV **amount** (the
 //! bucket amounts sum to the row `NAV`, verified against real exports)
-//! and the row `NAV` is the portfolio's own NAV chain. So `nav` and
-//! the bucket returns echo the export, while `weights_pct` is derived:
+//! and the row `NAV` derives `weights_pct`:
 //! `bucket_amount / row_nav * 100`, exact decimal, null when the row
-//! NAV is zero or a cell is unparseable. Bucket columns are
+//! NAV is zero or a cell is unparseable. The row `NAV` itself is not
+//! printed here — it is the account's own curve and `nav-series`
+//! carries it (one carrier per concept). Bucket columns are
 //! data-driven from each section's header; the two classes keep
 //! disjoint bucket sets. A month printed only in one of the paired
 //! sections still renders one record with the other side's keys null.
@@ -183,7 +184,6 @@ impl Target for AllocationSeries {
                     pair("period_from", Value::Str(m.from.clone())),
                     pair("period_to", Value::Str(m.to.clone())),
                     pair("class", Value::Str(CLASS_NAMES[ci].to_string())),
-                    pair("nav", opt_num(m.nav)),
                     pair(
                         "weights_pct",
                         Value::Obj(
