@@ -76,7 +76,10 @@ impl Target for CashCoverage {
                 let Some(summary) = row.cell("Currency Summary") else {
                     return;
                 };
-                if !summary.contains("Total Cash") {
+                // CSV twins print "Total Cash"; the Flex projection
+                // prints the per-currency row's "Ending Cash" — the
+                // owner ruling names it the primary cash figure.
+                if !(summary.contains("Total Cash") || summary == "Ending Cash") {
                     return; // segment/other summary rows carry other books
                 }
                 let Some(total) = dec(row.cell("Total")) else {

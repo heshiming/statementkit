@@ -1,1 +1,26 @@
-{"targets":["trades","nav-series","attribution","weights","leverage","symbol-pnl"],"tickers":[],"files":["../fixtures/flex_full.xml"],"expect":["\"trades\":{","\"blocks\":1","\"fills\":2","{\"period\":\"2024-01-03 - 2024-01-03\",\"period_from\":\"2024-01-03\",\"period_to\":\"2024-01-03\",\"frequency\":\"daily\",\"opening_nav\":1,\"closing_nav\":1,\"period_pnl\":0,\"components\":{\"Mark-to-Market\":null,\"Interest\":1,\"Dividends\":1,\"Commissions\":1,\"Withholding Tax\":1,\"Change in Interest Accruals\":1,\"Change in Dividend Accruals\":1,\"Other FX Translations\":null,\"Position Transfers\":null,\"Deposits & Withdrawals\":null},\"identity_exact\":false}","{\"period\":\"2024-01-03 - 2024-01-03\",\"period_from\":\"2024-01-03\",\"period_to\":\"2024-01-03\",\"frequency\":\"daily\",\"buckets\":{\"income\":4,\"fees\":1,\"tax\":1,\"fx\":null,\"flows\":null,\"mtm\":null},\"residual\":-6}","\"weights\":{\"snapshots\":[{\"date\":\"2024-01-03\",\"nav\":1,\"classes\":[{\"class\":\"Commodity\",\"current\":1,\"weight\":1},{\"class\":\"Cash\",\"current\":1,\"weight\":1}],\"symbols\":[{\"symbol\":\"AAA\",\"category\":\"AAA\",\"value_usd\":1,\"weight\":1}],\"plain_rows\":1,\"option_units\":[],\"futures_overlay\":{\"value_usd\":0,\"weight\":0},\"closure\":{\"pass\":false,\"gap\":-1},\"notes\":[\"closure gap -1: Cash+accruals+non-futures != NAV (suspect parse miss)\"]}],\"dated_snapshots\":1,\"notes\":[\"futures are an overlay line, never a slice: NAV table 1 has no futures class\",\"files failing closure: 1\"]}","\"leverage\":{\"snapshots\":[{\"period_end\":\"2024-01-03\",\"nav\":1,\"position_rows\":1,\"position_sum\":1,\"position_abs\":1,\"cash_total\":0,\"cash_in_numerator\":true,\"gross_over_nav\":1,\"net_over_nav\":1,\"check_pos_plus_cash_minus_nav\":0}],\"notes\":[]}","\"symbol-pnl\":{\"snapshots\":1,\"symbols\":[{\"symbol\":\"AAA\",\"realized\":1,\"delta_unrealized\":0,\"dividends\":1,\"borrow_fee\":-1,\"all_in\":1}],\"total\":{\"symbol\":\"TOTAL\",\"realized\":1,\"delta_unrealized\":0,\"dividends\":1,\"borrow_fee\":-1,\"all_in\":1},\"notes\":[\"only the all_in column is additive-safe: delta_unrealized spans opens/closes and price drift, so a closed position's mark move sits in both columns\",\"borrow fee kept as its own column (period accrual), never charged into realized; commissions already inside Realized Total, never added again\",\"one snapshot only: delta_unrealized is 0; Δ needs two period-end statements\"]}"]}
+{
+ "targets": [
+  "trades",
+  "nav-series",
+  "attribution",
+  "weights",
+  "leverage",
+  "symbol-pnl",
+  "cash-coverage"
+ ],
+ "tickers": [],
+ "files": [
+  "../fixtures/flex_full.xml"
+ ],
+ "expect": [
+  "\"trades\":{",
+  "\"blocks\":1",
+  "\"fills\":2",
+  "{\"period\":\"2024-01-03 - 2024-01-03\",\"period_from\":\"2024-01-03\",\"period_to\":\"2024-01-03\",\"frequency\":\"daily\",\"opening_nav\":1,\"closing_nav\":1,\"period_pnl\":0,\"components\":{\"Mark-to-Market\":null,\"Interest\":1,\"Dividends\":1,\"Commissions\":1,\"Withholding Tax\":1,\"Change in Interest Accruals\":1,\"Change in Dividend Accruals\":1,\"Other FX Translations\":null,\"Position Transfers\":null,\"Deposits & Withdrawals\":null},\"identity_exact\":false}",
+  "{\"period\":\"2024-01-03 - 2024-01-03\",\"period_from\":\"2024-01-03\",\"period_to\":\"2024-01-03\",\"frequency\":\"daily\",\"buckets\":{\"income\":4,\"fees\":1,\"tax\":1,\"fx\":null,\"flows\":null,\"mtm\":null},\"residual\":-6}",
+  "\"weights\":{\"snapshots\":[{\"date\":\"2024-01-03\",\"nav\":1,\"classes\":[{\"class\":\"Commodity\",\"current\":1,\"weight\":1},{\"class\":\"Cash\",\"current\":1,\"weight\":1}],\"symbols\":[{\"symbol\":\"AAA\",\"category\":\"AAA\",\"value_usd\":1,\"weight\":1}],\"plain_rows\":1,\"option_units\":[],\"futures_overlay\":{\"value_usd\":0,\"weight\":0},\"closure\":{\"pass\":false,\"gap\":-1},\"notes\":[\"closure gap -1: Cash+accruals+non-futures != NAV (suspect parse miss)\"]}],\"dated_snapshots\":1,\"notes\":[\"futures are an overlay line, never a slice: NAV table 1 has no futures class\",\"files failing closure: 1\"]}",
+  "\"symbol-pnl\":{\"snapshots\":1,\"symbols\":[{\"symbol\":\"AAA\",\"realized\":1,\"delta_unrealized\":0,\"dividends\":1,\"borrow_fee\":-1,\"all_in\":1}],\"total\":{\"symbol\":\"TOTAL\",\"realized\":1,\"delta_unrealized\":0,\"dividends\":1,\"borrow_fee\":-1,\"all_in\":1},\"notes\":[\"only the all_in column is additive-safe: delta_unrealized spans opens/closes and price drift, so a closed position's mark move sits in both columns\",\"borrow fee kept as its own column (period accrual), never charged into realized; commissions already inside Realized Total, never added again\",\"one snapshot only: delta_unrealized is 0; Δ needs two period-end statements\"]}",
+  "\"leverage\":{\"snapshots\":[{\"period_end\":\"2024-01-03\",\"nav\":1,\"position_rows\":1,\"position_sum\":1,\"position_abs\":1,\"cash_total\":1,\"cash_in_numerator\":true,\"gross_over_nav\":2,\"net_over_nav\":2,\"check_pos_plus_cash_minus_nav\":1}],\"notes\":[]}",
+  "\"cash-coverage\":{\"periods\":[{\"period_end\":\"2024-01-03\",\"cash_total\":1,\"nav\":1,\"coverage\":1}],\"notes\":[]}"
+ ]
+}

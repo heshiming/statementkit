@@ -14,6 +14,10 @@
 <EquitySummaryByReportDateInBase accountId="AAA0000007" reportDate="20240229"
   stock="80.00" cash="20.00" total="100.00"/>
 </EquitySummaryInBase>
+<CashReport>
+<CashReportCurrency accountId="AAA0000007" currency="USD" reportDate="20240229"
+  endingCash="20.00"/>
+</CashReport>
 </FlexStatement>
 <FlexStatement accountId="AAA0000008" fromDate="20240301" toDate="20240315"
   period="CUSTOM" whenGenerated="2024-03-16, 08:00:00">
@@ -26,5 +30,9 @@
 <EquitySummaryByReportDateInBase accountId="AAA0000008" reportDate="20240315"
   stock="60.00" cash="15.00" total="75.00"/>
 </EquitySummaryInBase>
+<CashReport>
+<CashReportCurrency accountId="AAA0000008" currency="USD" reportDate="20240315"
+  endingCash="15.00"/>
+</CashReport>
 </FlexStatement>
 </FlexQueryResponse>

@@ -59,6 +59,10 @@ fn flex_span_stamps_every_snapshot_and_period() {
     // two units x three targets, the account key first in every record
     assert_eq!(count(&got, "{\"account\":\"AAA0000007\""), 3, "{got}");
     assert_eq!(count(&got, "{\"account\":\"AAA0000008\""), 3, "{got}");
+    // per-currency endingCash is the primary cash figure (owner ruling):
+    // coverage 20/100 and 15/75, leverage cash 20 and 15
+    assert_eq!(count(&got, "\"coverage\":0.2"), 2, "{got}");
+    assert!(!got.contains("\"cash_total\":null"), "{got}");
 }
 
 #[test]

@@ -103,12 +103,12 @@ fn wide_sections_unfold_sparse_rows_and_empty_templates_are_dropped() {
         cash.fields,
         [
             "Currency",
-            "Category",
+            "Currency Summary",
             "Total",
             "Month to Date",
             "Year to Date",
             "Securities",
-            "Currency Summary"
+            "Commodities"
         ]
     );
     assert_eq!(cash.rows, 1);

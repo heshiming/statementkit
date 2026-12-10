@@ -12,5 +12,9 @@
 <EquitySummaryByReportDateInBase accountId="AAA0000007" reportDate="20240229"
   stock="80.00" cash="20.00" total="100.00"/>
 </EquitySummaryInBase>
+<CashReport>
+<CashReportCurrency accountId="AAA0000007" currency="USD" reportDate="20240229"
+  endingCash="20.00"/>
+</CashReport>
 </FlexStatement>
 </FlexQueryResponse>

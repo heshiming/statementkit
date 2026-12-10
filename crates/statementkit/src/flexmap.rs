@@ -1100,12 +1100,12 @@ pub fn prefix(section: &str) -> &'static [&'static str] {
         "Interest Accruals" => &["Currency", "Field", "Value"],
         "Cash Report" => &[
             "Currency",
-            "Category",
+            "Currency Summary",
             "Total",
             "Month to Date",
             "Year to Date",
             "Securities",
-            "Currency Summary",
+            "Commodities",
         ],
         "Financial Instrument Information" => &["Symbol", "Description", "Asset Category"],
         _ => &[],
@@ -1333,7 +1333,7 @@ const CASH_BUCKETS: [(&str, &str); 4] = [
     ("MTD", "Month to Date"),
     ("YTD", "Year to Date"),
     ("Sec", "Securities"),
-    ("Com", "Currency Summary"),
+    ("Com", "Commodities"),
 ];
 
 fn unfold_cash(attrs: &[(String, String)]) -> Vec<Vec<(String, String)>> {
@@ -1373,7 +1373,9 @@ fn unfold_cash(attrs: &[(String, String)]) -> Vec<Vec<(String, String)>> {
         let label = field_name(base);
         if rows[i].is_empty() {
             rows[i].push(("Currency".to_string(), ccy.clone()));
-            rows[i].push(("Category".to_string(), label));
+            // The owner ruling (2026-12-10): "Currency Summary" is the
+            // per-currency row-label column of the CSV cash twin.
+            rows[i].push(("Currency Summary".to_string(), label));
         }
         let col = bucket.unwrap_or("Total");
         rows[i].push((col.to_string(), value_form(base, v)));
@@ -1552,11 +1554,11 @@ mod tests {
         assert_eq!(rows.len(), 1);
         let want: Vec<(String, String)> = vec![
             ("Currency".into(), "USD".into()),
-            ("Category".into(), "Commissions".into()),
+            ("Currency Summary".into(), "Commissions".into()),
             ("Total".into(), "1".into()),
             ("Month to Date".into(), "2".into()),
             ("Securities".into(), "3".into()),
-            ("Currency Summary".into(), "4".into()),
+            ("Commodities".into(), "4".into()),
             ("Year to Date".into(), "5".into()),
         ];
         assert_eq!(rows[0], want);

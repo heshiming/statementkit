@@ -104,7 +104,7 @@ impl Target for Leverage {
             "Cash Report" => {
                 self.cur.has_cash_block = true;
                 let summary = row.cell("Currency Summary").unwrap_or("");
-                if summary.contains("Total Cash")
+                if (summary.contains("Total Cash") || summary == "Ending Cash")
                     && row.cell("Currency").unwrap_or(&self.cur.base) == self.cur.base
                 {
                     self.cur.cash = dec(row.cell("Total"));
