@@ -1,6 +1,7 @@
-//! Per-record `account` stamping on nav-series/twr/attribution: the
-//! key appears (first in each record) only when the session spans
-//! accounts, and carries the unit's primary account id.
+//! Per-record `account` stamping (the merge keys): the key appears
+//! (first in each record) only when the session spans accounts, and
+//! carries the unit's primary account id. CSV series targets and the
+//! flex weights/leverage/cash-coverage records both follow the rule.
 
 use statementkit::Session;
 
@@ -39,4 +40,33 @@ fn spanning_session_stamps_every_record() {
 fn consolidated_single_file_spans_its_members() {
     let got = report(&["act_m1.csv"]);
     assert_eq!(count(&got, "\"account\":\"U90000001\""), 3, "{got}");
+}
+
+fn flex_report(targets: &[&str], name: &str) -> String {
+    let mut s = Session::open(targets).expect("targets exist");
+    let path = format!("{}/../../tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+    s.feed(&std::fs::read(path).expect("fixture missing"));
+    s.end_file();
+    s.report_text()
+}
+
+#[test]
+fn flex_span_stamps_every_snapshot_and_period() {
+    let got = flex_report(
+        &["weights", "leverage", "cash-coverage"],
+        "flex_accounts.xml",
+    );
+    // two units x three targets, the account key first in every record
+    assert_eq!(count(&got, "{\"account\":\"AAA0000007\""), 3, "{got}");
+    assert_eq!(count(&got, "{\"account\":\"AAA0000008\""), 3, "{got}");
+}
+
+#[test]
+fn flex_single_unit_stays_unstamped() {
+    let got = flex_report(
+        &["weights", "leverage", "cash-coverage"],
+        "flex_account_single.xml",
+    );
+    assert!(!got.contains("\"account\":"), "{got}");
+    assert!(got.contains("\"snapshots\":["), "{got}");
 }

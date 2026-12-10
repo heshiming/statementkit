@@ -25,10 +25,11 @@ use crate::dates;
 use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 struct Snap {
     date: Option<String>,
+    acct: Option<String>,
     base: String,
     total: Option<Dec>,
     classes: Vec<(String, Dec)>,
@@ -40,6 +41,7 @@ pub struct Weights {
     snaps: Vec<(usize, Snap)>,
     seq: usize,
     cur: Snap,
+    stamp: AcctStamp,
 }
 
 impl Weights {
@@ -48,6 +50,7 @@ impl Weights {
             snaps: Vec::new(),
             seq: 0,
             cur: blank_snap(),
+            stamp: AcctStamp::default(),
         }
     }
 }
@@ -55,6 +58,7 @@ impl Weights {
 fn blank_snap() -> Snap {
     Snap {
         date: None,
+        acct: None,
         base: String::new(),
         total: None,
         classes: Vec::new(),
@@ -143,7 +147,16 @@ impl Target for Weights {
         }
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
     fn on_file_end(&mut self) {
+        self.cur.acct = self.stamp.current();
         self.snaps
             .push((self.seq, std::mem::replace(&mut self.cur, blank_snap())));
         self.seq += 1;
@@ -152,7 +165,7 @@ impl Target for Weights {
     fn report(&self) -> Value {
         let mut snaps: Vec<&(usize, Snap)> = self.snaps.iter().collect();
         snaps.sort_by_key(|(seq, _)| *seq);
-        let mut out: Vec<Value> = Vec::new();
+        let mut out: Vec<(Option<String>, Value)> = Vec::new();
         let mut note_dated: usize = 0;
         let mut closure_fail = 0usize;
         let mut skipped: usize = 0;
@@ -253,29 +266,32 @@ impl Target for Weights {
                     "closure gap {gap}: Cash+accruals+non-futures != NAV (suspect parse miss)"
                 )));
             }
-            out.push(Value::Obj(vec![
-                ("date".to_string(), Value::Str(date)),
-                ("nav".to_string(), Value::num(&total)),
-                ("classes".to_string(), Value::Arr(classes)),
-                ("symbols".to_string(), Value::Arr(sym_list)),
-                ("plain_rows".to_string(), Value::Num(plain.to_string())),
-                ("option_units".to_string(), Value::Arr(unit_list)),
-                (
-                    "futures_overlay".to_string(),
-                    Value::Obj(vec![
-                        ("value_usd".to_string(), Value::num(&overlay)),
-                        ("weight".to_string(), weight(overlay, total)),
-                    ]),
-                ),
-                (
-                    "closure".to_string(),
-                    Value::Obj(vec![
-                        ("pass".to_string(), Value::Bool(gap == Dec::ZERO)),
-                        ("gap".to_string(), Value::num(&gap)),
-                    ]),
-                ),
-                ("notes".to_string(), Value::Arr(notes)),
-            ]));
+            out.push((
+                s.acct.clone(),
+                Value::Obj(vec![
+                    ("date".to_string(), Value::Str(date)),
+                    ("nav".to_string(), Value::num(&total)),
+                    ("classes".to_string(), Value::Arr(classes)),
+                    ("symbols".to_string(), Value::Arr(sym_list)),
+                    ("plain_rows".to_string(), Value::Num(plain.to_string())),
+                    ("option_units".to_string(), Value::Arr(unit_list)),
+                    (
+                        "futures_overlay".to_string(),
+                        Value::Obj(vec![
+                            ("value_usd".to_string(), Value::num(&overlay)),
+                            ("weight".to_string(), weight(overlay, total)),
+                        ]),
+                    ),
+                    (
+                        "closure".to_string(),
+                        Value::Obj(vec![
+                            ("pass".to_string(), Value::Bool(gap == Dec::ZERO)),
+                            ("gap".to_string(), Value::num(&gap)),
+                        ]),
+                    ),
+                    ("notes".to_string(), Value::Arr(notes)),
+                ]),
+            ));
         }
         let mut notes = vec![Value::Str(
             "futures are an overlay line, never a slice: NAV table 1 has no futures class"
@@ -290,7 +306,10 @@ impl Target for Weights {
             notes.push(Value::Str(format!("files failing closure: {closure_fail}")));
         }
         Value::Obj(vec![
-            ("snapshots".to_string(), Value::Arr(out)),
+            (
+                "snapshots".to_string(),
+                Value::Arr(self.stamp.records(&out)),
+            ),
             (
                 "dated_snapshots".to_string(),
                 Value::Num(note_dated.to_string()),

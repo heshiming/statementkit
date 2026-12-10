@@ -12,7 +12,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 **Ticker selection:** a selection matches the contract **root**, not the product — letters shared by a stock root and a futures root select both. Money with no root to select by (financing, funding transfers, every NAV/TWR number) carries no ticker and passes through to every target as the ticker-less residual; `ticker-map` reports which sections are selectable at all. The `filter` fragment carries the accounting: `selected_roots`, `every_other_root`, `ticker_less` and `grand_total` close exactly as a partition, `non_usd_rows_held_out` counts the dropped rows, and `unmatched_selection` names every selected root that matched no row — a typo guard, because a misspelled root and an untraded root otherwise print the same zeros.
 
-**Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key — the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, and the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution` and `trade-summary`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical.
+**Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key — the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution` and `trade-summary`, and the statement-side `weights`, `leverage` and `cash-coverage`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical. The per-record key sets are tabulated under [Merge keys](#merge-keys).
 
 **Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
 
@@ -259,6 +259,23 @@ and its Flex XML twin produce field-identical fragments.
 | [perf-attribution](#perf-attribution) | Analysis export |
 | [contribution](#contribution) | Analysis export |
 | [trade-summary](#trade-summary) | Analysis export |
+
+## Merge keys
+
+Every record that can differ per account or period carries its merge key **in-record**, so consumers can overlay sessions (or later uploads of the same scope) deterministically. The date key always ships; `account` is prepended only when the session spans accounts.
+
+| target | record list | in-record keys |
+|---|---|---|
+| weights | `snapshots[]` | `date`, + `account` when spanning |
+| leverage | `snapshots[]` | `period_end`, + `account` when spanning |
+| cash-coverage | `periods[]` | `period_end`, + `account` when spanning |
+| nav-series, twr, attribution | `records[]` | `period_from`/`period_to`, + `account` when spanning |
+| perf-summary, return-series, growth-series, window-performance | `records[]` | `period_from`/`period_to`, + `account` when spanning |
+| holdings, concentration | `records[]` | `as_of`, + `account` when spanning |
+| perf-attribution | `contributions[]`, `effects[]` | period keys as printed per entry, + `account` when spanning |
+| contribution, trade-summary, risk-measures | `records[]` | + `account` when spanning (period named once at fragment level) |
+| account-rollup | rows | member account already first key |
+| allocation-series | months merged session-wide | no single-account key; not stamped |
 
 ## Portfolio analysis
 

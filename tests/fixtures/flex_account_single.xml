@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic single-account twin of flex_accounts.xml: unstamped. -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="AAA0000007" fromDate="20240201" toDate="20240229"
+  period="MONTH" whenGenerated="2024-03-01, 08:00:00">
+<AccountInformation accountId="AAA0000007" currency="USD"/>
+<OpenPositions>
+<OpenPosition symbol="ZZZ" currency="USD" assetCategory="Stock"
+  qty="10" markPrice="8.00" positionValue="80.00" fxRateToBase="1"/>
+</OpenPositions>
+<EquitySummaryInBase>
+<EquitySummaryByReportDateInBase accountId="AAA0000007" reportDate="20240229"
+  stock="80.00" cash="20.00" total="100.00"/>
+</EquitySummaryInBase>
+</FlexStatement>
+</FlexQueryResponse>

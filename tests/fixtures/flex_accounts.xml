@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic two-account FLEX export for the merge-contract shape
+     test: every snapshot/period record must carry its unit's account
+     when one session spans accounts (parity plan S4). -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="AAA0000007" fromDate="20240201" toDate="20240229"
+  period="MONTH" whenGenerated="2024-03-01, 08:00:00">
+<AccountInformation accountId="AAA0000007" currency="USD"/>
+<OpenPositions>
+<OpenPosition symbol="ZZZ" currency="USD" assetCategory="Stock"
+  qty="10" markPrice="8.00" positionValue="80.00" fxRateToBase="1"/>
+</OpenPositions>
+<EquitySummaryInBase>
+<EquitySummaryByReportDateInBase accountId="AAA0000007" reportDate="20240229"
+  stock="80.00" cash="20.00" total="100.00"/>
+</EquitySummaryInBase>
+</FlexStatement>
+<FlexStatement accountId="AAA0000008" fromDate="20240301" toDate="20240315"
+  period="CUSTOM" whenGenerated="2024-03-16, 08:00:00">
+<AccountInformation accountId="AAA0000008" currency="USD"/>
+<OpenPositions>
+<OpenPosition symbol="YYY" currency="USD" assetCategory="Stock"
+  qty="6" markPrice="10.00" positionValue="60.00" fxRateToBase="1"/>
+</OpenPositions>
+<EquitySummaryInBase>
+<EquitySummaryByReportDateInBase accountId="AAA0000008" reportDate="20240315"
+  stock="60.00" cash="15.00" total="75.00"/>
+</EquitySummaryInBase>
+</FlexStatement>
+</FlexQueryResponse>

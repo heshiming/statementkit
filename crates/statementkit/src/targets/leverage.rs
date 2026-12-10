@@ -19,12 +19,13 @@ use crate::dates;
 use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 #[derive(Default)]
 struct FileState {
     base: String,
     end: Option<String>,
+    acct: Option<String>,
     seq: usize,
     rows: Vec<(Dec, String, Option<Dec>)>, // value, currency, row rate
     cash: Option<Dec>,
@@ -39,6 +40,7 @@ pub struct Leverage {
     files: Vec<FileState>,
     cur: FileState,
     seq: usize,
+    stamp: AcctStamp,
 }
 
 impl Leverage {
@@ -47,6 +49,7 @@ impl Leverage {
             files: Vec::new(),
             cur: FileState::default(),
             seq: 0,
+            stamp: AcctStamp::default(),
         }
     }
 }
@@ -120,8 +123,17 @@ impl Target for Leverage {
         }
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
     fn on_file_end(&mut self) {
         self.cur.seq = self.seq;
+        self.cur.acct = self.stamp.current();
         self.seq += 1;
         let done = std::mem::take(&mut self.cur);
         if !done.rows.is_empty() || done.nav.is_some() {
@@ -132,7 +144,7 @@ impl Target for Leverage {
     fn report(&self) -> Value {
         let mut files: Vec<&FileState> = self.files.iter().collect();
         files.sort_by_key(|f| f.seq);
-        let mut out: Vec<Value> = Vec::new();
+        let mut out: Vec<(Option<String>, Value)> = Vec::new();
         let mut no_cash = 0usize;
         let mut unrateable = 0usize;
         for f in files {
@@ -165,39 +177,42 @@ impl Target for Leverage {
                 Some(n) => net - n,
                 None => Dec::ZERO,
             };
-            out.push(Value::Obj(vec![
-                (
-                    "period_end".to_string(),
-                    match &f.end {
-                        Some(d) => Value::Str(d.clone()),
-                        None => Value::Null,
-                    },
-                ),
-                (
-                    "nav".to_string(),
-                    f.nav.map(|v| Value::num(&v)).unwrap_or(Value::Null),
-                ),
-                (
-                    "position_rows".to_string(),
-                    Value::Num(f.rows.len().to_string()),
-                ),
-                ("position_sum".to_string(), Value::num(&sum)),
-                ("position_abs".to_string(), Value::num(&abs)),
-                ("cash_total".to_string(), Value::num(&cash)),
-                ("cash_in_numerator".to_string(), Value::Bool(true)),
-                (
-                    "gross_over_nav".to_string(),
-                    f.nav.map(|n| ratio(gross, n)).unwrap_or(Value::Null),
-                ),
-                (
-                    "net_over_nav".to_string(),
-                    f.nav.map(|n| ratio(net, n)).unwrap_or(Value::Null),
-                ),
-                (
-                    "check_pos_plus_cash_minus_nav".to_string(),
-                    f.nav.map(|n| ratio(check, n)).unwrap_or(Value::Null),
-                ),
-            ]));
+            out.push((
+                f.acct.clone(),
+                Value::Obj(vec![
+                    (
+                        "period_end".to_string(),
+                        match &f.end {
+                            Some(d) => Value::Str(d.clone()),
+                            None => Value::Null,
+                        },
+                    ),
+                    (
+                        "nav".to_string(),
+                        f.nav.map(|v| Value::num(&v)).unwrap_or(Value::Null),
+                    ),
+                    (
+                        "position_rows".to_string(),
+                        Value::Num(f.rows.len().to_string()),
+                    ),
+                    ("position_sum".to_string(), Value::num(&sum)),
+                    ("position_abs".to_string(), Value::num(&abs)),
+                    ("cash_total".to_string(), Value::num(&cash)),
+                    ("cash_in_numerator".to_string(), Value::Bool(true)),
+                    (
+                        "gross_over_nav".to_string(),
+                        f.nav.map(|n| ratio(gross, n)).unwrap_or(Value::Null),
+                    ),
+                    (
+                        "net_over_nav".to_string(),
+                        f.nav.map(|n| ratio(net, n)).unwrap_or(Value::Null),
+                    ),
+                    (
+                        "check_pos_plus_cash_minus_nav".to_string(),
+                        f.nav.map(|n| ratio(check, n)).unwrap_or(Value::Null),
+                    ),
+                ]),
+            ));
         }
         let mut notes = Vec::new();
         if no_cash > 0 {
@@ -211,7 +226,10 @@ impl Target for Leverage {
             )));
         }
         Value::Obj(vec![
-            ("snapshots".to_string(), Value::Arr(out)),
+            (
+                "snapshots".to_string(),
+                Value::Arr(self.stamp.records(&out)),
+            ),
             ("notes".to_string(), Value::Arr(notes)),
         ])
     }

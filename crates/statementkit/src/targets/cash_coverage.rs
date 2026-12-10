@@ -17,12 +17,13 @@ use crate::dates;
 use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
-use crate::target::{RowRef, Target};
+use crate::target::{AcctStamp, RowRef, Target};
 
 #[derive(Default)]
 struct FileState {
     base: String,
     end: Option<String>,
+    acct: Option<String>,
     seq: usize,
     cash: Option<Dec>,
     fx_usd: Dec,
@@ -34,6 +35,7 @@ pub struct CashCoverage {
     files: Vec<FileState>,
     cur: FileState,
     seq: usize,
+    stamp: AcctStamp,
 }
 
 impl CashCoverage {
@@ -42,6 +44,7 @@ impl CashCoverage {
             files: Vec::new(),
             cur: FileState::default(),
             seq: 0,
+            stamp: AcctStamp::default(),
         }
     }
 }
@@ -97,8 +100,17 @@ impl Target for CashCoverage {
         }
     }
 
+    fn on_file_begin(&mut self) {
+        self.stamp.begin_file();
+    }
+
+    fn on_file_accounts(&mut self, accounts: &[String], primary: Option<&str>) {
+        self.stamp.on_file_accounts(accounts, primary);
+    }
+
     fn on_file_end(&mut self) {
         self.cur.seq = self.seq;
+        self.cur.acct = self.stamp.current();
         self.seq += 1;
         let done = std::mem::take(&mut self.cur);
         if done.nav.is_some() || done.cash.is_some() || done.has_fx_rows {
@@ -109,7 +121,7 @@ impl Target for CashCoverage {
     fn report(&self) -> Value {
         let mut files: Vec<&FileState> = self.files.iter().collect();
         files.sort_by_key(|f| f.seq);
-        let mut out: Vec<Value> = Vec::new();
+        let mut out: Vec<(Option<String>, Value)> = Vec::new();
         let mut no_cash_rows = 0usize;
         for f in files {
             if f.cash.is_none() && (f.nav.is_some() || f.has_fx_rows) {
@@ -146,7 +158,7 @@ impl Target for CashCoverage {
             if f.has_fx_rows {
                 snap.push(("forex_balances_usd".to_string(), Value::num(&f.fx_usd)));
             }
-            out.push(Value::Obj(snap));
+            out.push((f.acct.clone(), Value::Obj(snap)));
         }
         let mut notes = Vec::new();
         if no_cash_rows > 0 {
@@ -155,7 +167,7 @@ impl Target for CashCoverage {
             )));
         }
         Value::Obj(vec![
-            ("periods".to_string(), Value::Arr(out)),
+            ("periods".to_string(), Value::Arr(self.stamp.records(&out))),
             ("notes".to_string(), Value::Arr(notes)),
         ])
     }
