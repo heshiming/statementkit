@@ -26,7 +26,7 @@ struct FileState {
     base: String,
     end: Option<String>,
     seq: usize,
-    rows: Vec<(Dec, String)>, // value, currency
+    rows: Vec<(Dec, String, Option<Dec>)>, // value, currency, row rate
     cash: Option<Dec>,
     fx_usd: Dec,
     has_cash_block: bool,
@@ -87,7 +87,9 @@ impl Target for Leverage {
                     return;
                 };
                 let ccy = row.cell("Currency").unwrap_or(&self.cur.base).to_string();
-                self.cur.rows.push((value, ccy));
+                // Flex rows carry their own as-of rate (no rate table).
+                let fx = dec(row.cell("FX Rate"));
+                self.cur.rows.push((value, ccy, fx));
             }
             "Base Currency Exchange Rate" => {
                 if let (Some(ccy), Some(rate)) =
@@ -141,11 +143,11 @@ impl Target for Leverage {
             let mut sum = Dec::ZERO;
             let mut abs = Dec::ZERO;
             let mut unrate = 0usize;
-            for (value, ccy) in &f.rows {
+            for (value, ccy, fx) in &f.rows {
                 let usd = if *ccy == f.base {
                     Some(*value)
                 } else {
-                    f.rates.get(ccy).map(|r| *value * *r)
+                    f.rates.get(ccy).copied().or(*fx).map(|r| *value * r)
                 };
                 match usd {
                     Some(u) => {

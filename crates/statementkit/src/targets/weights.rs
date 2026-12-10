@@ -32,7 +32,7 @@ struct Snap {
     base: String,
     total: Option<Dec>,
     classes: Vec<(String, Dec)>,
-    rows: Vec<(String, String, Dec, String)>, // symbol, category, value, currency
+    rows: Vec<(String, String, Dec, String, Option<Dec>)>, // symbol, category, value, currency, row rate
     rates: BTreeMap<String, Dec>,
 }
 
@@ -113,9 +113,11 @@ impl Target for Weights {
                     return;
                 };
                 let ccy = row.cell("Currency").unwrap_or(&self.cur.base).to_string();
+                // Flex rows carry their own as-of rate (no rate table).
+                let fx = dec(row.cell("FX Rate"));
                 self.cur
                     .rows
-                    .push((symbol.to_string(), category.to_string(), value, ccy));
+                    .push((symbol.to_string(), category.to_string(), value, ccy, fx));
             }
             "Net Asset Value" => {
                 // table 1 rows: Asset Class + Current Total; Total row is the denominator
@@ -187,11 +189,11 @@ impl Target for Weights {
             let mut symbols: BTreeMap<(String, String), Dec> = BTreeMap::new();
             let mut units: BTreeMap<String, (Dec, Dec)> = BTreeMap::new();
             let mut plain = 0usize;
-            for (symbol, category, value, ccy) in &s.rows {
+            for (symbol, category, value, ccy, fx) in &s.rows {
                 let usd = if *ccy == s.base {
                     Some(*value)
                 } else {
-                    s.rates.get(ccy).map(|r| *value * *r)
+                    s.rates.get(ccy).or(fx.as_ref()).map(|r| *value * *r)
                 };
                 let Some(usd) = usd else {
                     *unrateable.entry(ccy.clone()).or_insert(0) += 1;

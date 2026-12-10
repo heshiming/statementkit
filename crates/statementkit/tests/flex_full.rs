@@ -105,6 +105,8 @@ fn every_nonempty_section_projects_and_counters_stay_clean() {
     );
     for key in [
         "Account",
+        "Account ID",
+        "Currency",
         "Period From",
         "Period To",
         "Period Kind",

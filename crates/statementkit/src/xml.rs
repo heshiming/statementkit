@@ -19,6 +19,7 @@
 //! rows) and each `FlexStatement` block closes a file unit.
 
 use crate::flexmap;
+use crate::targets::metrics::bare_id;
 
 /// One start tag: element name plus attributes in document order.
 /// A self-closed element never opened a scope, so no `Close` follows.
@@ -669,6 +670,27 @@ fn open_el(stack: &mut Vec<Ctx>, unit_content: &mut bool, el: Element, out: &mut
         Some(Ctx::Node(n)) => n.inside,
         None => false,
     };
+    // The unit's base currency arrives on its AccountInformation
+    // element; fire it as statement meta before any section rows so
+    // row-time consumers (base-ccy filters, ccy fallbacks) see it.
+    if el.name == "AccountInformation" {
+        if let Some(ccy) = el
+            .attrs
+            .iter()
+            .find(|(a, _)| a == "currency")
+            .map(|(_, v)| v.trim())
+        {
+            if !ccy.is_empty() {
+                out(Out::Row(vec![
+                    "Statement".to_string(),
+                    "Data".to_string(),
+                    "Currency".to_string(),
+                    ccy.to_string(),
+                ]));
+                *unit_content = true;
+            }
+        }
+    }
     let is_row = !el.attrs.is_empty();
     if inside && is_row {
         project(stack.last_mut(), &el, out);
@@ -781,6 +803,30 @@ fn emit_meta(el: &Element, out: &mut impl FnMut(Out), unit_content: &mut bool) {
             format!("{f} - {t}"),
         ]));
     }
+    // "Account ID" is the key row-account-fallback targets read; it
+    // states one plain account id only. A consolidated unit names a
+    // comma list or the entity name: no fire.
+    if let Some((_, v)) = el.attrs.iter().find(|(a, _)| a == "accountId") {
+        if plain_id(v) {
+            out(Out::Row(vec![
+                "Statement".to_string(),
+                "Data".to_string(),
+                "Account ID".to_string(),
+                v.clone(),
+            ]));
+            *unit_content = true;
+        }
+    }
+}
+
+/// One account id as a plain token: letter-initial alphanumerics with
+/// at least one digit.
+fn plain_id(raw: &str) -> bool {
+    let id = bare_id(raw);
+    id.len() > 1
+        && id.starts_with(|c: char| c.is_ascii_alphabetic())
+        && id.bytes().all(|c| c.is_ascii_alphanumeric())
+        && id.bytes().any(|c| c.is_ascii_digit())
 }
 
 fn emit_rows(
