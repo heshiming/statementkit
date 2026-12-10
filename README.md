@@ -31,7 +31,7 @@ statement bytes ──▶ Session(["income", "trades"]) ──▶ compact JSON r
 | `python` | `pip install statementkit` |
 | `node` | `npm install statementkit` |
 | `rust` | `cargo add statementkit` |
-| `java` | `io.github.heshiming:statementkit:0.6.0` · JDK 22+, natives embedded |
+| `java` | `io.github.heshiming:statementkit:0.7.0` · JDK 22+, natives embedded |
 | `go` | `go get github.com/heshiming/statementkit/bindings/go` · build the static lib first (see docs) |
 | `c` | link `libstatementkit_c.a` against `include/statementkit.h` |
 

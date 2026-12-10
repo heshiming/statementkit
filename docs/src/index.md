@@ -8,14 +8,11 @@ All parsing and derivation logic lives in the Rust core and nowhere else.
 A binding that re-implements logic, or behaves differently from another
 binding, is a bug; every binding runs the same shared test vectors.
 
-- Version 0.6.0: streaming session over 47 named targets spanning
-  statements and portfolio-analysis exports, with standardized output
-  fields, optional ticker selection, caller-declared knobs
-  (`"risk-ratios?rf=0.03"`), per-scope account attribution for
-  portfolio-analysis reports, and one NAV carrier across both families
-  (`nav-series` ships point records for portfolio exports;
-  `allocation-series` no longer echoes a `nav` key — breaking shape
-  change).
+- Version 0.7.0: Flex XML ingestion reaches CSV parity — NAV class
+  tables, per-record `account` merge keys, realized P/L and borrow fees
+  by symbol, typed cash from the statement-of-funds section, and
+  per-currency ending cash as the primary cash figure; same 47 targets,
+  output grammar and ABI unchanged, CSV output byte-identical.
 - Supported inputs: **Interactive Brokers activity-statement CSV** exports,
   **Flex XML** exports, and **portfolio-analysis export CSVs**
   (performance and risk reports). The parsing entry point is the same for
