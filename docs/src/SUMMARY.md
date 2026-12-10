@@ -18,5 +18,6 @@
 # References
 
 - [Architecture](architecture.md)
+- [Statement routing](routing.md)
 - [Test vectors](vectors.md)
 - [API references](references.md)
