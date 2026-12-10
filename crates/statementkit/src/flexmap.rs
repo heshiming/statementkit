@@ -26,7 +26,7 @@ const SECTIONS: [(&str, &str); 79] = [
         "EquitySummaryByReportDateInBase",
         "Equity Summary By Report Date in Base",
     ),
-    ("EquitySummaryInBase", "Equity Summary"),
+    ("EquitySummaryInBase", "Net Asset Value"),
     ("FIFOPerformanceSummaryInBase", "FIFO Performance Summary"),
     (
         "FIFOPerformanceSummaryUnderlying",
@@ -1093,6 +1093,7 @@ pub fn prefix(section: &str) -> &'static [&'static str] {
             "Currency",
         ],
         "Change in NAV" => &["Field", "Value"],
+        "Net Asset Value" => &["Asset Class", "Current Total", "Report Date"],
         "Interest Accruals" => &["Currency", "Field", "Value"],
         "Cash Report" => &[
             "Currency",
@@ -1139,8 +1140,47 @@ pub fn reshape(section: &str, attrs: &[(String, String)]) -> Vec<Vec<(String, St
         "Interest Accruals" => unfold_eav(attrs, "Currency", &IA_ITEMS),
         "Change in NAV" => unfold_nav(attrs),
         "Cash Report" => unfold_cash(attrs),
+        "Net Asset Value" => unfold_nav_classes(attrs),
         _ => vec![row_pairs(attrs)],
     }
+}
+
+/// Asset-class columns of `EquitySummaryByReportDateInBase` projected
+/// to the CSV NAV table 1 labels (parity plan S3). Long/Short splits
+/// and accrual components stay internal: the weights closure check
+/// counts their gap against Total, they are never silent.
+const NAV_CLASSES: [(&str, &str); 9] = [
+    ("stock", "Stock"),
+    ("funds", "Fund"),
+    ("bonds", "Bond"),
+    ("notes", "Note"),
+    ("options", "Option"),
+    ("commodities", "Commodity"),
+    ("crypto", "Crypto"),
+    ("cash", "Cash"),
+    ("total", "Total"),
+];
+
+/// One wide NAV row to one long row per printed asset-class column.
+fn unfold_nav_classes(attrs: &[(String, String)]) -> Vec<Vec<(String, String)>> {
+    let date = attrs
+        .iter()
+        .find(|(k, _)| k == "reportDate")
+        .map(|(_, v)| iso_date(v));
+    let mut rows = Vec::new();
+    for (attr, label) in NAV_CLASSES {
+        if let Some((_, v)) = attrs.iter().find(|(k, _)| k == attr) {
+            let mut row = vec![
+                ("Asset Class".to_string(), label.to_string()),
+                ("Current Total".to_string(), v.clone()),
+            ];
+            if let Some(d) = &date {
+                row.push(("Report Date".to_string(), d.clone()));
+            }
+            rows.push(row);
+        }
+    }
+    rows
 }
 
 fn row_pairs(attrs: &[(String, String)]) -> Vec<(String, String)> {
@@ -1355,6 +1395,29 @@ mod tests {
             rows[0][0],
             ("Date/Time".to_string(), "2024-01-03, 09:30:00".to_string())
         );
+    }
+
+    #[test]
+    fn nav_class_unfold_projects_csv_table() {
+        let attrs = vec![
+            ("accountId".to_string(), "U1".to_string()),
+            ("reportDate".to_string(), "20240103".to_string()),
+            ("stock".to_string(), "10".to_string()),
+            ("cash".to_string(), "2.5".to_string()),
+            ("stockLong".to_string(), "10".to_string()),
+            ("total".to_string(), "12.5".to_string()),
+        ];
+        let rows = reshape("Net Asset Value", &attrs);
+        assert_eq!(rows.len(), 3, "stock+cash+total, Long split internal");
+        assert_eq!(
+            rows[0],
+            vec![
+                ("Asset Class".to_string(), "Stock".to_string()),
+                ("Current Total".to_string(), "10".to_string()),
+                ("Report Date".to_string(), "2024-01-03".to_string()),
+            ]
+        );
+        assert_eq!(rows[2][0].1, "Total");
     }
 
     #[test]
