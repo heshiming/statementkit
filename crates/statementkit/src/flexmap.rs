@@ -1148,6 +1148,79 @@ pub fn reshape(section: &str, attrs: &[(String, String)]) -> Vec<Vec<(String, St
     }
 }
 
+/// What one `StatementOfFundsLine` becomes (parity plan S6).
+pub enum FundsRow {
+    /// Project into a CSV section shape under the given title.
+    Project(&'static str, Vec<(String, String)>),
+    /// Deliberately not ingested (duplicate or twin-less content).
+    Drop,
+    /// Unknown code: keep today's wide passthrough under the
+    /// container title, visible rather than silently dropped.
+    Pass,
+}
+
+/// Ingested activity codes and their CSV section twins. The table is
+/// pinned by the corpus code census: BUY/SELL duplicate the Trades
+/// section (Trade MTM), ADJ is position MTM / FX translation / option
+/// settlement cash, OFEE is market-data subscriptions, PIL is taxed
+/// as interest, not as dividends — none has an activity-CSV twin to
+/// project into, so all are Drop, counted in docs not silently.
+pub fn funds_row(attrs: &[(String, String)]) -> FundsRow {
+    let get = |k: &str| {
+        attrs
+            .iter()
+            .find(|(a, _)| a == k)
+            .map(|(_, v)| v.trim().to_string())
+    };
+    let Some(code) = get("activityCode") else {
+        return FundsRow::Pass;
+    };
+    let amount = get("amount").unwrap_or_default();
+    let currency = get("currency").unwrap_or_default();
+    let date = get("date").map(|d| iso_date(&d)).unwrap_or_default();
+    let desc = get("activityDescription").unwrap_or_default();
+    match code.as_str() {
+        "DIV" => FundsRow::Project(
+            "Dividends",
+            vec![
+                ("Currency".to_string(), currency),
+                ("Date".to_string(), date),
+                ("Symbol".to_string(), get("symbol").unwrap_or_default()),
+                ("Description".to_string(), desc),
+                ("Amount".to_string(), amount),
+            ],
+        ),
+        "DINT" | "CINT" => FundsRow::Project(
+            "Interest",
+            vec![
+                ("Currency".to_string(), currency),
+                ("Date".to_string(), date),
+                ("Description".to_string(), desc),
+                ("Amount".to_string(), amount),
+            ],
+        ),
+        "DEP" | "WITH" => FundsRow::Project(
+            "Deposits & Withdrawals",
+            vec![
+                ("Currency".to_string(), currency),
+                ("Date".to_string(), date),
+                (
+                    "Type".to_string(),
+                    if code == "DEP" {
+                        "Deposit".to_string()
+                    } else {
+                        "Withdrawal".to_string()
+                    },
+                ),
+                ("Description".to_string(), desc),
+                ("Amount".to_string(), amount),
+            ],
+        ),
+        "BUY" | "SELL" | "ADJ" | "OFEE" | "PIL" => FundsRow::Drop,
+        _ => FundsRow::Pass,
+    }
+}
+
 /// Asset-class columns of `EquitySummaryByReportDateInBase` projected
 /// to the CSV NAV table 1 labels (parity plan S3). Long/Short splits
 /// and accrual components stay internal: the weights closure check
@@ -1398,6 +1471,48 @@ mod tests {
             rows[0][0],
             ("Date/Time".to_string(), "2024-01-03, 09:30:00".to_string())
         );
+    }
+
+    #[test]
+    fn funds_row_projects_ingested_and_drops_the_rest() {
+        let div = vec![
+            ("activityCode".to_string(), "DIV".to_string()),
+            ("currency".to_string(), "USD".to_string()),
+            ("date".to_string(), "20240215".to_string()),
+            ("symbol".to_string(), "ZZZ".to_string()),
+            ("amount".to_string(), "40.00".to_string()),
+        ];
+        match funds_row(&div) {
+            FundsRow::Project(title, cells) => {
+                assert_eq!(title, "Dividends");
+                assert_eq!(cells[1], ("Date".to_string(), "2024-02-15".to_string()));
+                assert!(cells.contains(&("Amount".to_string(), "40.00".to_string())));
+            }
+            _ => panic!("DIV must project"),
+        }
+        let cint = vec![
+            ("activityCode".to_string(), "CINT".to_string()),
+            ("amount".to_string(), "8.00".to_string()),
+        ];
+        match funds_row(&cint) {
+            FundsRow::Project("Interest", cells) => {
+                assert!(cells.contains(&("Amount".to_string(), "8.00".to_string())));
+            }
+            _ => panic!("CINT must project to Interest"),
+        }
+        let dep = vec![("activityCode".to_string(), "DEP".to_string())];
+        match funds_row(&dep) {
+            FundsRow::Project("Deposits & Withdrawals", cells) => {
+                assert!(cells.contains(&("Type".to_string(), "Deposit".to_string())));
+            }
+            _ => panic!("DEP must project"),
+        }
+        for code in ["BUY", "SELL", "ADJ", "OFEE", "PIL"] {
+            let attrs = vec![("activityCode".to_string(), code.to_string())];
+            assert!(matches!(funds_row(&attrs), FundsRow::Drop), "{code}");
+        }
+        let unknown = vec![("activityCode".to_string(), "ZZZ".to_string())];
+        assert!(matches!(funds_row(&unknown), FundsRow::Pass));
     }
 
     #[test]

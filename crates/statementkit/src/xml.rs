@@ -720,6 +720,17 @@ fn project(parent: Option<&mut Ctx>, el: &Element, out: &mut impl FnMut(Out)) {
             } else {
                 p.title.clone()
             };
+            if sect == "Statement of Funds" {
+                match flexmap::funds_row(&el.attrs) {
+                    flexmap::FundsRow::Drop => return,
+                    flexmap::FundsRow::Pass => {}
+                    flexmap::FundsRow::Project(title, cells) => {
+                        let imp = p.imp_for(title);
+                        emit_rows(title, &mut imp.fields, &mut imp.header, &[cells], out);
+                        return;
+                    }
+                }
+            }
             let rows = flexmap::reshape(&sect, &el.attrs);
             let Node {
                 fields,

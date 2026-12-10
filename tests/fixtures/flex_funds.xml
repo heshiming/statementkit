@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic FLEX export with typed cash lines (parity plan S6):
+     DIV/DINT/CINT/DEP/WITH project to CSV section twins, BUY/SELL/ADJ
+     are not ingested. -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="AAA0000009" fromDate="20240201" toDate="20240229"
+  period="MONTH" whenGenerated="2024-03-01, 08:00:00">
+<AccountInformation accountId="AAA0000009" currency="USD"/>
+<StmtFunds>
+<StatementOfFundsLine accountId="AAA0000009" activityCode="DIV" currency="USD"
+  date="20240215" symbol="ZZZ" amount="40.00"
+  activityDescription="Cash Dividend USD per Share (Ordinary Dividend)"/>
+<StatementOfFundsLine accountId="AAA0000009" activityCode="DINT" currency="USD"
+  date="20240229" amount="-12.50"
+  activityDescription="USD Debit Interest for 20240201-20240229 (USD) from AAA0000009"/>
+<StatementOfFundsLine accountId="AAA0000009" activityCode="CINT" currency="USD"
+  date="20240229" amount="8.00"
+  activityDescription="USD Credit Interest for 20240201-20240229 (USD) to AAA0000009"/>
+<StatementOfFundsLine accountId="AAA0000009" activityCode="DEP" currency="USD"
+  date="20240205" amount="1000.00"
+  activityDescription="System Transfer from ACME BANK"/>
+<StatementOfFundsLine accountId="AAA0000009" activityCode="WITH" currency="USD"
+  date="20240220" amount="-500.00"
+  activityDescription="System Transfer to ACME BANK"/>
+<StatementOfFundsLine accountId="AAA0000009" activityCode="BUY" currency="USD"
+  date="20240215" amount="-80.00" activityDescription="Buy 10 ZZZ Trade MTM"/>
+<StatementOfFundsLine accountId="AAA0000009" activityCode="ADJ" currency="USD"
+  date="20240229" amount="-5.00" activityDescription="ZZZ Position MTM"/>
+</StmtFunds>
+</FlexStatement>
+</FlexQueryResponse>
