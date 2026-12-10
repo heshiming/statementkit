@@ -27,10 +27,13 @@ const SECTIONS: [(&str, &str); 79] = [
         "Equity Summary By Report Date in Base",
     ),
     ("EquitySummaryInBase", "Net Asset Value"),
-    ("FIFOPerformanceSummaryInBase", "FIFO Performance Summary"),
+    (
+        "FIFOPerformanceSummaryInBase",
+        "Realized & Unrealized Performance Summary",
+    ),
     (
         "FIFOPerformanceSummaryUnderlying",
-        "FIFO Performance Summary Underlying",
+        "Realized & Unrealized Performance Summary",
     ),
     (
         "FdicInsuredDepositsByBank",
@@ -46,8 +49,8 @@ const SECTIONS: [(&str, &str); 79] = [
     ("FxTransactions", "FX Transactions"),
     ("HKIPOOpenSubscriptions", "HKIPO Open Subscriptions"),
     ("HKIPOSubscriptionActivity", "HKIPO Subscription Activity"),
-    ("HardToBorrowDetail", "Hard To Borrow Detail"),
-    ("HardToBorrowDetails", "Hard-to-Borrow Details"),
+    ("HardToBorrowDetail", "Borrow Fee Details"),
+    ("HardToBorrowDetails", "Borrow Fee Details"),
     ("IBGNoteTransactions", "IBG Note Transactions"),
     (
         "IncentiveCouponAccrualDetails",
@@ -857,9 +860,9 @@ static FIELDS: [(&str, &str); 637] = [
     ("totalInterest", "Total Interest"),
     ("totalLong", "Total Long"),
     ("totalPrincipal", "Total Principal"),
-    ("totalRealizedPnl", "Total Realized P/L"),
+    ("totalRealizedPnl", "Realized Total"),
     ("totalShort", "Total Short"),
-    ("totalUnrealizedPnl", "Total Unrealized P/L"),
+    ("totalUnrealizedPnl", "Unrealized Total"),
     ("totalWithAccruals", "Total with Accruals"),
     ("tradeCode", "Trade Code"),
     ("tradeCommission", "Commission"),
