@@ -144,3 +144,18 @@ fn full_fixture_is_chunk_invariant() {
         assert_eq!(files_of(&data, size), whole, "chunk size {size} differs");
     }
 }
+
+#[test]
+fn trades_leg_parses_every_fill_stamp() {
+    // S1: the fixture carries the observed WebService `YYYYMMDD;HHMMSS`
+    // form; no Trade row may fall to the unparsable-stamp note.
+    let mut s = Session::open(&["trades"]).expect("target exists");
+    s.feed(&fixture());
+    s.end_file();
+    let report = s.report_text();
+    assert!(report.contains("\"fills\":2"), "{report}");
+    assert!(
+        !report.contains("rows with unparsable stamp or quantity"),
+        "{report}"
+    );
+}

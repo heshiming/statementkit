@@ -992,20 +992,13 @@ pub fn iso_date(v: &str) -> String {
     v.to_string()
 }
 
-/// `YYYYMMDD;HH,MM,SS` to `YYYY-MM-DD, HH:MM:SS`; a bare compact date
-/// to its ISO form; anything else passes through.
+/// `YYYYMMDD;HH,MM,SS` or `YYYYMMDD;HHMMSS` (the WebService form) to
+/// `YYYY-MM-DD, HH:MM:SS`; a bare compact date to its ISO form;
+/// anything else passes through.
 fn iso_datetime(v: &str) -> String {
     match v.split_once(';') {
-        Some((d, rest)) if d.len() == 8 && d.bytes().all(|c| c.is_ascii_digit()) => {
-            let parts: Vec<&str> = rest.split(',').collect();
-            if parts.len() == 3
-                && parts
-                    .iter()
-                    .all(|p| p.len() == 2 && p.bytes().all(|c| c.is_ascii_digit()))
-            {
-                return format!("{}, {}:{}:{}", iso_date(d), parts[0], parts[1], parts[2]);
-            }
-            v.to_string()
+        Some((d, t)) if d.len() == 8 && d.bytes().all(|c| c.is_ascii_digit()) && is_time(t) => {
+            format!("{}, {}", iso_date(d), hhmmss(t))
         }
         _ => iso_date(v),
     }
@@ -1340,7 +1333,12 @@ mod tests {
         assert_eq!(iso_date("20240103"), "2024-01-03");
         assert_eq!(iso_date("2024-01-03"), "2024-01-03");
         assert_eq!(iso_datetime("20240103;09,30,00"), "2024-01-03, 09:30:00");
+        assert_eq!(iso_datetime("20240103;093000"), "2024-01-03, 09:30:00");
         assert_eq!(iso_datetime("20240103"), "2024-01-03");
+        assert_eq!(
+            value_form("dateTime", "20240103;093000"),
+            "2024-01-03, 09:30:00"
+        );
         assert_eq!(value_form("tradePrice", "(1,000.00)"), "(1,000.00)");
     }
 
