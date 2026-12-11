@@ -21,6 +21,13 @@ release note here.
   portfolio books are gone (`Pay Date` now feeds the posting-date
   precedence). Entity rollups attribute to `unknown`; funder ids in
   interest descriptions are never routed.
+- Section summary rows (`income`, `dividends`, `financing-legs`): the
+  printed `Total` / `Total in USD` / `Total Interest in USD` /
+  `Starting/Ending … in USD` lines inside Dividends, Withholding Tax,
+  Interest and Change in Dividend Accruals are excluded from all sums
+  (they double-counted their sections); exact-label vocabulary, rows
+  with any attribution never match. A section printing only summary
+  rows is a counted note, not a silent zero.
 
 ## 0.7.2 — 2026-12-11
 

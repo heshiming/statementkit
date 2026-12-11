@@ -23,7 +23,7 @@ use std::collections::BTreeMap;
 use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
-use crate::targets::metrics::UnitAccount;
+use crate::targets::metrics::{SectionTally, UnitAccount, footer_row};
 
 fn bare_id(raw: &str) -> String {
     raw.split_whitespace()
@@ -68,6 +68,8 @@ pub struct FinancingLegs {
     included: Vec<String>,
     info: BTreeMap<String, String>,
     legs: BTreeMap<String, Leg>,
+    tally: SectionTally,
+    notes: Vec<String>,
 }
 
 impl FinancingLegs {
@@ -79,6 +81,8 @@ impl FinancingLegs {
             included: Vec::new(),
             info: BTreeMap::new(),
             legs: BTreeMap::new(),
+            tally: SectionTally::default(),
+            notes: Vec::new(),
         }
     }
 }
@@ -91,12 +95,21 @@ impl Target for FinancingLegs {
     fn on_file_begin(&mut self) {
         self.unit.begin_file();
         self.info.clear();
+        self.tally = SectionTally::default();
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
         self.unit.on_meta(key, value);
         if key == "Currency" {
             self.base_ccy = value.trim().to_string();
+        }
+    }
+
+    fn on_file_end(&mut self) {
+        for n in self.tally.footer_only_notes() {
+            if !self.notes.contains(&n) {
+                self.notes.push(n);
+            }
         }
     }
 
@@ -124,6 +137,11 @@ impl Target for FinancingLegs {
                 }
             }
             "Interest" => {
+                let foot = footer_row(row);
+                self.tally.seen(row.title, foot);
+                if foot {
+                    return;
+                }
                 let Some(raw) = row.cell("Amount") else {
                     return;
                 };
@@ -191,9 +209,11 @@ impl Target for FinancingLegs {
             ),
             (
                 "notes".to_string(),
-                Value::Arr(vec![
-                    Value::Str("a member with no interest rows books no funding cost: its raw dollar ledger is overstated by the collateral return booked elsewhere in the family".to_string()),
-                ]),
+                Value::Arr(
+                    std::iter::once(Value::Str("a member with no interest rows books no funding cost: its raw dollar ledger is overstated by the collateral return booked elsewhere in the family".to_string()))
+                        .chain(self.notes.iter().cloned().map(Value::Str))
+                        .collect(),
+                ),
             ),
         ])
     }

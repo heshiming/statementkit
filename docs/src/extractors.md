@@ -728,6 +728,8 @@ Builds an income statement by posting, per account-year, from IB's posted USD ro
 
 **Statements:** Monthly; Vector feeds the single monthly file income_m1.csv; postings roll up to account-year books.
 
+IB's summary rows printed inside detail sections (`Total`, `Total in USD`, `Total Interest in USD`, `Starting/Ending … in USD` — marker in the label column, every attribution cell empty, exact-equality vocabulary) never enter sums in `income`, `dividends` or `financing-legs`; a section that prints only summary rows yields a counted note instead of a silent zero. `interest` drops them by its own grammar: a footer row carries no parseable `Date`.
+
 Example output:
 
 ```json

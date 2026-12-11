@@ -142,6 +142,59 @@ pub(crate) fn ending_cash_row(row: &RowRef) -> bool {
         }
 }
 
+/// IB's summary/footer rows inside detail sections: the frozen marker
+/// vocabulary, EXACT equality (a description containing "Total" must
+/// survive) in the row's label cell — first column, else `Currency`,
+/// else `Asset Category` — while every attribution cell is empty.
+/// Summary rows carry attribution nowhere; detail rows always carry
+/// at least Account, Date (or `Date/Time`) or Symbol.
+pub(crate) fn footer_row(row: &RowRef) -> bool {
+    let attributed = ["Account", "Date", "Date/Time", "Symbol"]
+        .iter()
+        .any(|c| row.cell(c).is_some_and(|v| !v.trim().is_empty()));
+    if attributed {
+        return false;
+    }
+    let marker = |v: &str| {
+        let v = v.trim();
+        matches!(v, "Total" | "Total in USD" | "Total Interest in USD")
+            || (v.starts_with("Starting ") && v.ends_with(" in USD"))
+            || (v.starts_with("Ending ") && v.ends_with(" in USD"))
+    };
+    row.cells.first().is_some_and(|v| marker(v))
+        || row.cell("Currency").is_some_and(marker)
+        || row.cell("Asset Category").is_some_and(marker)
+}
+
+/// Per-section counts of detail rows and excluded footer rows; a
+/// section that printed ONLY footer rows gets a counted note — a
+/// silent zero would read as "no dividends this month".
+#[derive(Default)]
+pub(crate) struct SectionTally {
+    rows: BTreeMap<String, (usize, usize)>,
+}
+
+impl SectionTally {
+    pub fn seen(&mut self, title: &str, footer: bool) {
+        let e = self.rows.entry(title.to_string()).or_default();
+        if footer {
+            e.0 += 1;
+        } else {
+            e.1 += 1;
+        }
+    }
+
+    pub fn footer_only_notes(&self) -> Vec<String> {
+        self.rows
+            .iter()
+            .filter(|(_, (footers, details))| *footers > 0 && *details == 0)
+            .map(|(title, (footers, _))| {
+                format!("{title}: IB summary rows only ({footers}); nothing counted")
+            })
+            .collect()
+    }
+}
+
 /// Period sums grouped into one sorted-by-insertion series per leg.
 pub(crate) fn leg_series(sums: &BTreeMap<DayKey, Dec>) -> BTreeMap<String, Series> {
     let mut legs: BTreeMap<String, Series> = BTreeMap::new();

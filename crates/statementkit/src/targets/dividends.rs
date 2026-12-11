@@ -21,12 +21,15 @@ use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
+use crate::targets::metrics::{SectionTally, footer_row};
 
 pub struct Dividends {
     accruals: Vec<(String, String, Dec)>, // (pay month, symbol, net)
     rates: BTreeMap<String, Vec<Dec>>,
     posted: Vec<(String, Dec)>, // (date iso or raw, amount)
     withholding: Option<Dec>,
+    tally: SectionTally,
+    notes: Vec<String>,
 }
 
 impl Dividends {
@@ -36,6 +39,8 @@ impl Dividends {
             rates: BTreeMap::new(),
             posted: Vec::new(),
             withholding: None,
+            tally: SectionTally::default(),
+            notes: Vec::new(),
         }
     }
 }
@@ -53,7 +58,29 @@ impl Target for Dividends {
         "dividends"
     }
 
+    fn on_file_begin(&mut self) {
+        self.tally = SectionTally::default();
+    }
+
+    fn on_file_end(&mut self) {
+        for n in self.tally.footer_only_notes() {
+            if !self.notes.contains(&n) {
+                self.notes.push(n);
+            }
+        }
+    }
+
     fn on_row(&mut self, row: &RowRef) {
+        if matches!(
+            row.title,
+            "Change in Dividend Accruals" | "Dividends" | "Withholding Tax"
+        ) {
+            let foot = footer_row(row);
+            self.tally.seen(row.title, foot);
+            if foot {
+                return;
+            }
+        }
         match row.title {
             "Change in Dividend Accruals" => {
                 let Some(net) = dec(row.cell("Net Amount")) else {
@@ -217,10 +244,16 @@ impl Target for Dividends {
         ));
         obj.push((
             "notes".to_string(),
-            Value::Arr(vec![
-                Value::Str("accruals and postings are never summed: the same dividend appears once as each".to_string()),
-                Value::Str("Gross Rate is IB's quoted figure, never recomputed".to_string()),
-            ]),
+            Value::Arr(
+                vec![
+                    "accruals and postings are never summed: the same dividend appears once as each".to_string(),
+                    "Gross Rate is IB's quoted figure, never recomputed".to_string(),
+                ]
+                .into_iter()
+                .chain(self.notes.iter().cloned())
+                .map(Value::Str)
+                .collect(),
+            ),
         ));
         Value::Obj(obj)
     }

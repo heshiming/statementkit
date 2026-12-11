@@ -1,0 +1,23 @@
+Statement,Header,Account ID,Currency,Period
+Statement,Data,Account ID,U77700001
+Statement,Data,Currency,USD
+Statement,Data,Period,"January 1, 2026 - December 31, 2026"
+Change in Dividend Accruals,Header,Asset Category,Symbol,Pay Date,Starting Balance,Change,Net Amount
+Change in Dividend Accruals,Data,Equity,FOO,20260320,,,90.00
+Change in Dividend Accruals,Data,Starting Dividend Accruals in USD,,,,,5.00
+Change in Dividend Accruals,Data,Total,,,,75.00,80.00
+Change in Dividend Accruals,Data,Ending Dividend Accruals in USD,,,,,85.00
+Dividends,Header,Currency,Account,Symbol,Pay Date,Description,Amount
+Dividends,Data,USD,U77700001,FOO,20260320,USD CASH DIVIDEND FOO,30.00
+Dividends,Data,USD,U77700001,FOO,20260618,USD CASH DIVIDEND FOO,10.00
+Dividends,Data,Total,,,,,40.00
+Dividends,Data,Total in USD,,,,,40.00
+Withholding Tax,Header,Currency,Account,Symbol,Pay Date,Description,Amount
+Withholding Tax,Data,Total,,,,,-4.00
+Interest,Header,Currency,Account,Symbol,Date,Description,Amount
+Interest,Data,USD,U77700001,SPY,20260115,IB SHARE REVENUE - STOCK LOANED,7.00
+Interest,Data,USD,U77700001,,20260131,INTEREST PAID,-5.00
+Interest,Data,EUR,U77700001,,20260131,INTEREST PAID EUR,-9.00
+Interest,Data,Total,,,,,-15.00
+Interest,Data,Total in USD,,,,,-0.75
+Interest,Data,Total Interest in USD,,,,,-0.75

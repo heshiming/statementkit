@@ -165,3 +165,13 @@ fn chunk_and_feed_order_invariance() {
         assert_eq!(report_files(&BOTH, size), whole, "chunk {size}");
     }
 }
+
+#[test]
+fn summary_rows_excluded() {
+    let mut names: Vec<&str> = BOTH.to_vec();
+    names.push("fin_footers_m1.csv");
+    let rep = report_files(&names, 7);
+    // only the three detail rows enter; printed Total rows never do
+    assert!(rep.contains("\"rows\":11"), "{rep}");
+    assert!(!rep.contains("-0.75"), "{rep}");
+}

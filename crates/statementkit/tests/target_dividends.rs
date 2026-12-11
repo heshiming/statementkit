@@ -100,13 +100,16 @@ fn month_key_forms_all_parse() {
 
 #[test]
 fn fixtures_match_vector() {
-    let report = report_csvs(&[&fixture("dividends_m1.csv")], 7);
+    let report = report_csvs(
+        &[&fixture("dividends_m1.csv"), &fixture("fin_footers_m1.csv")],
+        7,
+    );
     let want = std::fs::read_to_string(format!(
         "{}/../../tests/vectors/dividends.json",
         env!("CARGO_MANIFEST_DIR")
     ))
     .expect("vector missing");
-    let prefix = "{\"files\":1,\"targets\":{\"dividends\":";
+    let prefix = "{\"files\":2,\"targets\":{\"dividends\":";
     let rest = report.strip_prefix(prefix).expect("report shape");
     let end = rest.rfind(",\"meta\":").expect("meta block") - 1;
     assert_eq!(&rest[..end], want.trim_end());
@@ -119,4 +122,21 @@ fn chunk_invariance() {
     for size in [1usize, 31, 4096] {
         assert_eq!(report_csvs(&[&one], size), whole, "chunk {size}");
     }
+}
+
+#[test]
+fn summary_rows_never_enter_sums() {
+    let rep = report_csvs(&[&fixture("fin_footers_m1.csv")], 7);
+    // Accrual: the one FOO row; Starting/Total/Ending lines excluded.
+    assert!(rep.contains("{\"month\":\"2026-03\",\"net\":90}"), "{rep}");
+    assert!(!rep.contains("\"month\":\"\""), "{rep}");
+    // Postings: two detail rows; the printed Total row never sums.
+    assert!(rep.contains("\"rows\":2"), "{rep}");
+    assert!(rep.contains("\"net\":40"), "{rep}");
+    // A footer-only Withholding Tax section stays absent and is noted.
+    assert!(rep.contains("\"present\":false"), "{rep}");
+    assert!(
+        rep.contains("Withholding Tax: IB summary rows only (1); nothing counted"),
+        "{rep}"
+    );
 }

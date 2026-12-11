@@ -23,7 +23,7 @@ use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
-use crate::targets::metrics::UnitAccount;
+use crate::targets::metrics::{SectionTally, UnitAccount, footer_row};
 
 #[derive(Default)]
 struct Book {
@@ -51,6 +51,8 @@ pub struct Income {
     books: BTreeMap<(String, String), Book>,
     accruals: Accruals,
     unit: UnitAccount,
+    tally: SectionTally,
+    notes: Vec<String>,
 }
 
 impl Income {
@@ -59,6 +61,8 @@ impl Income {
             books: BTreeMap::new(),
             accruals: Accruals::default(),
             unit: UnitAccount::default(),
+            tally: SectionTally::default(),
+            notes: Vec::new(),
         }
     }
 }
@@ -89,14 +93,33 @@ impl Target for Income {
 
     fn on_file_begin(&mut self) {
         self.unit.begin_file();
+        self.tally = SectionTally::default();
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
         self.unit.on_meta(key, value);
     }
 
+    fn on_file_end(&mut self) {
+        for n in self.tally.footer_only_notes() {
+            if !self.notes.contains(&n) {
+                self.notes.push(n);
+            }
+        }
+    }
+
     fn on_row(&mut self, row: &RowRef) {
         self.unit.on_row(row);
+        if matches!(
+            row.title,
+            "Dividends" | "Withholding Tax" | "Interest" | "Change in Dividend Accruals"
+        ) {
+            let foot = footer_row(row);
+            self.tally.seen(row.title, foot);
+            if foot {
+                return;
+            }
+        }
         let year = row
             .posting_date()
             .and_then(dates::year)
@@ -195,6 +218,10 @@ impl Target for Income {
             })
             .collect();
         let a = &self.accruals;
+        let mut notes = vec![
+            "rows are IB's posted USD at posting time; accruals are a separate record set, never merged".to_string(),
+        ];
+        notes.extend(self.notes.iter().cloned());
         Value::Obj(vec![
             ("account_years".to_string(), Value::Arr(rows)),
             (
@@ -203,10 +230,7 @@ impl Target for Income {
                     ("dividend_gross".to_string(), Value::num(&a.div_gross)),
                     ("dividend_withholding".to_string(), Value::num(&a.div_tax)),
                     ("dividend_net".to_string(), Value::num(&a.div_net)),
-                    (
-                        "interest_accrued_paid".to_string(),
-                        Value::num(&a.int_paid),
-                    ),
+                    ("interest_accrued_paid".to_string(), Value::num(&a.int_paid)),
                     (
                         "interest_accrued_received".to_string(),
                         Value::num(&a.int_received),
@@ -215,9 +239,7 @@ impl Target for Income {
             ),
             (
                 "notes".to_string(),
-                Value::Arr(vec![
-                    Value::Str("rows are IB's posted USD at posting time; accruals are a separate record set, never merged".to_string()),
-                ]),
+                Value::Arr(notes.into_iter().map(Value::Str).collect()),
             ),
         ])
     }

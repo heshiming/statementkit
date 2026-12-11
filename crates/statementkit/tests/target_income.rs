@@ -75,13 +75,16 @@ fn year_forms_all_parse() {
 
 #[test]
 fn fixtures_match_vector() {
-    let report = report_csvs(&[&fixture("income_m1.csv")], 7);
+    let report = report_csvs(
+        &[&fixture("income_m1.csv"), &fixture("fin_footers_m1.csv")],
+        7,
+    );
     let want = std::fs::read_to_string(format!(
         "{}/../../tests/vectors/income.json",
         env!("CARGO_MANIFEST_DIR")
     ))
     .expect("vector missing");
-    let prefix = "{\"files\":1,\"targets\":{\"income\":";
+    let prefix = "{\"files\":2,\"targets\":{\"income\":";
     let rest = report.strip_prefix(prefix).expect("report shape");
     let end = rest.rfind(",\"meta\":").expect("meta block") - 1;
     assert_eq!(&rest[..end], want.trim_end());
@@ -94,4 +97,27 @@ fn chunk_invariance() {
     for size in [1usize, 31, 4096] {
         assert_eq!(report_csvs(&[&one], size), whole, "chunk {size}");
     }
+}
+
+#[test]
+fn summary_rows_never_enter_sums() {
+    let rep = report_csvs(&[&fixture("fin_footers_m1.csv")], 7);
+    // Dividends: two detail rows; the printed Total / Total in USD rows
+    // must not double the section.
+    assert!(rep.contains("\"dividends\":40"), "{rep}");
+    assert!(!rep.contains("\"dividends\":80"), "{rep}");
+    // Interest details only, signed sum: 7 - 5 - 9 (EUR row at face
+    // value; currency split is a separate concern). The per-currency
+    // Total rows and both USD total rows never enter.
+    assert!(rep.contains("\"credit_interest\":-7"), "{rep}");
+    assert!(!rep.contains("\"credit_interest\":-30.75"), "{rep}");
+    // Accruals: the one FOO row; Starting/Total/Ending lines excluded.
+    assert!(rep.contains("\"dividend_net\":90"), "{rep}");
+    assert!(!rep.contains("\"dividend_net\":260"), "{rep}");
+    // Withholding Tax: a footer-only section is counted and noted.
+    assert!(!rep.contains("\"withholding_tax\":-4"), "{rep}");
+    assert!(
+        rep.contains("Withholding Tax: IB summary rows only (1); nothing counted"),
+        "{rep}"
+    );
 }
