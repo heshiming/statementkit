@@ -6,6 +6,7 @@ Cash Report,Header,Currency Summary,Currency,Base Currency,Total,Securities,Futu
 Cash Report,Data,Ending Cash,USD,USD,100.00,100.00,0.00,0.00
 Cash Report,Data,Ending Cash,EUR,USD,-62.50,-62.50,0.00,0.00
 Cash Report,Data,Ending Cash,Base Currency Summary,USD,37.50,37.50,0.00,0.00
+Cash Report,Data,Ending Settled Cash,Base Currency Summary,USD,30.00,30.00,0.00,0.00
 Cash Report,Data,Cash FX Translation Gain/Loss,USD,USD,0.00,0.00,0.00,0.00
 Forex Balances,Header,Asset Category,Currency,Description,Quantity,Cost Price,Cost Basis in USD,Close Price,Value in USD
 Forex Balances,Data,Forex,EUR.USD,long EUR/USD,50000,1.10,55000.00,1.20,60.00

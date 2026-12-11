@@ -3,6 +3,13 @@
 Output shapes are part of the public contract: a shape change gets a
 release note here.
 
+## Unreleased
+
+- `cash-books`: `cash_all_ccy` reads the block's `Ending Cash` row; a
+  printed `Ending Settled Cash` twin no longer shadows it (the block
+  marker rides every base-block row, so the last numeric row used to
+  win). `cash_base_ccy`, `forex_balances_usd` and all shapes unchanged.
+
 ## 0.7.2 — 2026-12-11
 
 Cash arrives as the three books the statements print. BREAKING: one

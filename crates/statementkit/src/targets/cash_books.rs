@@ -8,9 +8,12 @@
 //!   book this is the borrowed-or-lent balance of the base currency;
 //!   it is only meaningful when the file discloses its base.
 //! - `cash_all_ccy`: all-currency cash converted to base — the
-//!   ledger printed as `Base Currency Summary` (CSV) or the
-//!   `BASE_SUMMARY` block (Flex). Measured equal to the NAV cash
-//!   class to the cent across the probed corpus.
+//!   `Ending Cash` line of the block printed as `Base Currency
+//!   Summary` (CSV) or `BASE_SUMMARY` (Flex). Measured equal to the
+//!   NAV cash class to the cent across the probed corpus. A printed
+//!   `Ending Settled Cash` twin, Com/Sec subline or collateral row
+//!   never captures: the marker rides every row of the block, so the
+//!   label is the discriminator.
 //! - `forex_balances_usd`: the already-USD market value of currency
 //!   positions. Legs only; an `Asset Category` `Total` subtotal row
 //!   is counted once, never with its legs.
@@ -22,6 +25,7 @@ use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{AcctStamp, RowRef, Target};
+use crate::targets::metrics::{cash_block_marker, ending_cash_row};
 
 #[derive(Default)]
 struct FileState {
@@ -57,19 +61,6 @@ fn dec(raw: Option<&str>) -> Option<Dec> {
     raw.and_then(|r| Dec::parse(r).ok())
 }
 
-/// The all-currency marker prints under different column names per
-/// export template; the value column is always `Total`.
-fn is_summary(row: &RowRef) -> bool {
-    ["Currency Summary", "Category", "Currency"]
-        .iter()
-        .any(|col| {
-            matches!(
-                row.cell(col),
-                Some("Base Currency Summary") | Some("BASE_SUMMARY")
-            )
-        })
-}
-
 impl Target for CashBooks {
     fn name(&self) -> &'static str {
         "cash-books"
@@ -90,9 +81,11 @@ impl Target for CashBooks {
     fn on_row(&mut self, row: &RowRef) {
         match row.title {
             "Cash Report" => {
-                if is_summary(row) {
-                    if let Some(v) = dec(row.cell("Total")) {
-                        self.cur.all_ccy = Some(v);
+                if cash_block_marker(row) {
+                    if ending_cash_row(row) {
+                        if let Some(v) = dec(row.cell("Total")) {
+                            self.cur.all_ccy = Some(v);
+                        }
                     }
                     return; // the marker row also prints a row label
                 }

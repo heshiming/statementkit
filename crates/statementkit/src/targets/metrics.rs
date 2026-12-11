@@ -55,6 +55,35 @@ pub(crate) fn leg_of(row: &RowRef, file_account: &Option<String>) -> String {
         .unwrap_or_else(|| "unknown".to_string())
 }
 
+/// Summary-block marker: the all-currency cash block tags EVERY row of
+/// its block with `Base Currency Summary` (CSV) / `BASE_SUMMARY` (Flex)
+/// under one of the block's columns; a marker-only match is last-wins
+/// over the block's numeric rows.
+pub(crate) fn cash_block_marker(row: &RowRef) -> bool {
+    ["Currency Summary", "Category", "Currency"]
+        .iter()
+        .any(|col| {
+            matches!(
+                row.cell(col),
+                Some("Base Currency Summary") | Some("BASE_SUMMARY")
+            )
+        })
+}
+
+/// The block's ENDING-CASH line only. When the export prints a label
+/// column (`Currency Summary` — CSV template and Flex unfold) the label
+/// must be exactly `Ending Cash`: a printed `Ending Settled Cash` twin,
+/// a Com/Sec subline or an SLB collateral row never is. On the
+/// `Category`-column template there is no label column and the marker
+/// row is itself the ending line.
+pub(crate) fn ending_cash_row(row: &RowRef) -> bool {
+    cash_block_marker(row)
+        && match row.cell("Currency Summary") {
+            Some(label) => label.trim() == "Ending Cash",
+            None => true,
+        }
+}
+
 /// Period sums grouped into one sorted-by-insertion series per leg.
 pub(crate) fn leg_series(sums: &BTreeMap<DayKey, Dec>) -> BTreeMap<String, Series> {
     let mut legs: BTreeMap<String, Series> = BTreeMap::new();

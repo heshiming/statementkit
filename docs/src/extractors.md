@@ -1230,7 +1230,7 @@ Example output:
 
 ### cash-books
 
-The cash ledgers exactly as the statement prints them, one record per file: `cash_base_ccy` is the base currency's own block (on an FX book, the borrowed-or-lent base balance; null when the file discloses no base), `cash_all_ccy` is all-currency cash converted to base — the `Base Currency Summary` ledger (CSV) / `BASE_SUMMARY` block (Flex), which carries the NAV cash class — and `forex_balances_usd` is the already-USD market value of currency positions (legs only; a printed `Total` subtotal is counted once). Zero derived values: ratios are the consumer's one division.
+The cash ledgers exactly as the statement prints them, one record per file: `cash_base_ccy` is the base currency's own block (on an FX book, the borrowed-or-lent base balance; null when the file discloses no base), `cash_all_ccy` is all-currency cash converted to base — specifically the `Ending Cash` line of the `Base Currency Summary` ledger (CSV) / `BASE_SUMMARY` block (Flex), which carries the NAV cash class; the block marker rides every row of the block, so the exact `Ending Cash` label is what keeps a printed `Ending Settled Cash` twin, Com/Sec subline or collateral row out — and `forex_balances_usd` is the already-USD market value of currency positions (legs only; a printed `Total` subtotal is counted once). Zero derived values: ratios are the consumer's one division.
 
 **Statements:** Monthly; one record per file; no NAV needed.
 
