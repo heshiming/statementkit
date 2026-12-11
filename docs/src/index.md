@@ -8,14 +8,15 @@ All parsing and derivation logic lives in the Rust core and nowhere else.
 A binding that re-implements logic, or behaves differently from another
 binding, is a bug; every binding runs the same shared test vectors.
 
-- Version 0.7.1: the stated period return (`twr`) now arrives from all
-  three encodings. Added: Flex `ChangeInNAV/@twr` as a stated rate,
-  portfolio-analysis series rows (monthly rows stated, daily rows
-  chained per calendar month), and records from daily curve files and
-  EAV-only units that print a NAV anchor; `source` gains
-  `stated_series` and `stated_chain`. Additive — existing activity
-  output byte-identical, same 47 targets, output shapes and ABI
-  unchanged.
+- Version 0.7.2: cash arrives as the three books the statements print.
+  New target `cash-books` reports per file `cash_base_ccy` (the base
+  currency's own block), `cash_all_ccy` (the `Base Currency Summary` /
+  `BASE_SUMMARY` book — the NAV cash class) and `forex_balances_usd`
+  (currency positions; a printed `Total` subtotal is counted once),
+  with nulls explained by `notes`. Removed: `cash-coverage` — the
+  coverage ratio is the consumer's one division. Still 47 targets; the
+  `Forex Balances` subtotal is now skipped in `leverage` too, and Flex
+  `FxPosition` rows print their CSV twin's column names.
 - Supported inputs: **Interactive Brokers activity-statement CSV** exports,
   **Flex XML** exports, and **portfolio-analysis export CSVs**
   (performance and risk reports). The parsing entry point is the same for

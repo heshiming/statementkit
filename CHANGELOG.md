@@ -3,6 +3,29 @@
 Output shapes are part of the public contract: a shape change gets a
 release note here.
 
+## 0.7.2 — 2026-12-11
+
+Cash arrives as the three books the statements print. BREAKING: one
+target is removed; the others keep their shapes.
+
+- Removed: `cash-coverage`. The coverage ratio was the consumer's one
+  division; the raw books now arrive per file from the new target below.
+- Added: `cash-books` — per file `as_of`, `base_currency`,
+  `cash_base_ccy` (the base currency's own cash block; null, with a
+  note, when the file discloses no base), `cash_all_ccy` (the all-
+  currency cash converted to base — the `Base Currency Summary` CSV
+  ledger / Flex `BASE_SUMMARY` block, the NAV cash class) and
+  `forex_balances_usd` (currency-position market values; a printed
+  `Asset Category` `Total` subtotal is counted once). No rates derive
+  money; no ratio is computed.
+- `leverage`: a `Forex Balances` `Total` subtotal row no longer joins
+  the fx-leg sum (`cash_total` was 2x on CSVs that print one).
+- Flex: `FxPosition` `value`/`costBasis` project as `Value in USD`/
+  `Cost Basis in USD`, their CSV twin's column names, so the fx book is
+  visible to `Forex Balances` readers on both families.
+- Target count unchanged at 47; C ABI shape unchanged (registry entry
+  removed, no signature moves).
+
 ## 0.7.1 — 2026-12-11
 
 The stated period return (`twr`) now arrives from all three input
