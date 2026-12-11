@@ -65,8 +65,10 @@ fn chain_is_multiplicative_with_overlap_note() {
 }
 
 #[test]
-fn files_without_nav_table_are_not_records() {
-    let report = report_files(&["risk_d1.csv", "activity_sample.csv"], 9);
+fn files_without_nav_values_are_not_records() {
+    // activity_sample's Change in NAV prints only Total and Interest —
+    // no rate, no anchor: nothing to say.
+    let report = report_files(&["activity_sample.csv"], 9);
     assert!(report.contains("\"records\":[]"), "{report}");
     assert!(report.contains("\"chain\":null"), "{report}");
 }
@@ -97,4 +99,93 @@ fn chain_invariant_under_file_order() {
     for size in [1usize, 97, 4096] {
         assert_eq!(report_files(&FIXTURES, size), whole, "chunk {size}");
     }
+}
+
+fn curve_files() -> Vec<String> {
+    (1..=28)
+        .map(|i| format!("curve_d{i:02}.csv"))
+        .collect::<Vec<_>>()
+}
+
+#[test]
+fn daily_activity_file_alone_emits_a_nav_chain_record() {
+    let report = report_files(&["curve_d01.csv"], 5);
+    assert!(
+        report.contains(
+            "{\"period\":\"January 9, 2026\",\"period_from\":\"2026-01-09\",\
+             \"period_to\":\"2026-01-09\",\"frequency\":\"daily\",\
+             \"opening_nav\":980000,\"closing_nav\":990000,\
+             \"twr_stated\":null,\"fallback\":0.010204,\"source\":\"nav_chain\"}"
+        ),
+        "{report}"
+    );
+    // single scope: unstamped
+    assert!(!report.contains("\"account\":"), "{report}");
+}
+
+#[test]
+fn daily_activity_files_chain_as_28_day_records() {
+    let report = report_files(
+        &curve_files().iter().map(String::as_str).collect::<Vec<_>>(),
+        61,
+    );
+    assert_eq!(
+        report.matches("\"source\":\"nav_chain\"").count(),
+        28,
+        "{report}"
+    );
+    assert!(
+        report.contains(
+            "\"chain\":{\"periods\":28,\"from\":\"2026-01-09\",\"to\":\"2026-02-05\",\
+             \"years\":0.073922,\"cumulative_return\":0.071429,\
+             \"return_annualized\":1.542938}"
+        ),
+        "{report}"
+    );
+}
+
+#[test]
+fn flex_stated_rate_rescales_percent() {
+    let report = report_files(&["flex_twr.xml"], 7);
+    assert!(
+        report.contains(
+            "{\"period\":\"2026-01-01 - 2026-01-31\",\"period_from\":\"2026-01-01\",\
+             \"period_to\":\"2026-01-31\",\"frequency\":\"monthly\",\
+             \"opening_nav\":100000,\"closing_nav\":101234.56,\
+             \"twr_stated\":0.0123456,\"fallback\":0.012346,\"source\":\"table2\"}"
+        ),
+        "{report}"
+    );
+    assert!(
+        report.contains("stated rates printed as percent and rescaled to fractions: 1"),
+        "{report}"
+    );
+    assert!(
+        report.contains(
+            "\"chain\":{\"periods\":1,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\
+             \"years\":0.082136,\"cumulative_return\":0.012346,\
+             \"return_annualized\":0.161123}"
+        ),
+        "{report}"
+    );
+    // single scope: unstamped
+    assert!(!report.contains("\"account\":"), "{report}");
+}
+
+#[test]
+fn flex_eav_only_unit_finds_anchors_in_class_table_and_eav() {
+    // flex_full: table 1 stands in the unfolded EquitySummaryInBase
+    // (Total row Current Total only) and the EAV carries the rest;
+    // twr="AAA" never parses, so no stated rate and no rescale note.
+    let report = report_files(&["flex_full.xml"], 64);
+    assert!(
+        report.contains(
+            "\"opening_nav\":1,\"closing_nav\":1,\"twr_stated\":null,\
+             \"fallback\":-1,\"source\":\"nav_chain\""
+        ),
+        "{report}"
+    );
+    // broken factor (1 + -1 = 0) nulls the chain's cumulative numbers.
+    assert!(report.contains("\"cumulative_return\":null"), "{report}");
+    assert!(!report.contains("rescaled to fractions"), "{report}");
 }

@@ -1,11 +1,17 @@
 //! `twr`: IB's own time-weighted return per statement period.
 //!
-//! Every file can carry two `Net Asset Value` tables: table 1
+//! Every activity file can carry two `Net Asset Value` tables: table 1
 //! (`Asset Class | Prior Total | Current Long | Current Short |
 //! Current Total | Change`) and table 2 (`Asset Class | Time
 //! Weighted Rate of Return`, same row order). The `Total` row is
 //! the whole account. Where table 2 is absent, the fallback is the
 //! NAV chain: (End - Start - Deposits & Withdrawals) / Start.
+//! A unit emits a record when it states any rate or any NAV anchor;
+//! with table 1 absent the `Change in Combined NAV` EAV values echo
+//! into `opening_nav`/`closing_nav`. The Flex projection delivers the
+//! stated rate as a `Time Weighted Rate of Return` EAV field at
+//! percent scale (real-pull probed) — the CSV twin of that slot is
+//! table 2, so the record sources from `table2` either way.
 //! Periods chain multiplicatively; the TWR column is never averaged.
 //! When the session spans accounts each record carries `account` (the
 //! unit's primary account) as its first key.
@@ -18,6 +24,13 @@ use crate::target::{AcctStamp, RowRef, Target};
 const NAV_SECTION: &str = "Change in Combined NAV";
 const TWR_FIELD: &str = "Time Weighted Rate of Return";
 
+/// Percent-scale cell to decimal fraction, rounded at the Dec scale.
+fn div100(d: Dec) -> Dec {
+    let s = d.to_scaled();
+    let q = ((s.unsigned_abs() + 50) / 100) as i128;
+    Dec::scaled(if s < 0 { -q } else { q })
+}
+
 #[derive(Default)]
 struct File {
     period: String,
@@ -26,6 +39,7 @@ struct File {
     prior_total: Option<Dec>,
     current_total: Option<Dec>,
     stated: Option<Dec>,
+    stated_rescaled: bool,
     starting: Option<Dec>,
     ending: Option<Dec>,
     flows: Dec,
@@ -38,6 +52,7 @@ pub struct Twr {
     rates: Vec<(String, String, Option<f64>)>, // from, to, rate
     no_t2: usize,
     no_total: usize,
+    rescaled: usize,
     bad_period: usize,
 }
 
@@ -50,23 +65,30 @@ impl Twr {
             rates: Vec::new(),
             no_t2: 0,
             no_total: 0,
+            rescaled: 0,
             bad_period: 0,
         }
     }
 
     fn finish_file(&mut self) {
         let f = std::mem::take(&mut self.file);
-        if f.prior_total.is_none() {
-            return; // no NAV table 1 in this file
-        }
-        if f.stated.is_none() {
-            self.no_t2 += 1;
-        }
         let fallback = match (f.starting, f.ending) {
             (Some(s), Some(e)) if s > Dec::ZERO => Some((e - s - f.flows).to_f64() / s.to_f64()),
             _ => None,
         };
         let rate = f.stated.map(|d| d.to_f64()).or(fallback);
+        // Rate or anchor: a unit with neither printed anything to say.
+        if rate.is_none()
+            && f.prior_total.is_none()
+            && f.current_total.is_none()
+            && f.starting.is_none()
+            && f.ending.is_none()
+        {
+            return;
+        }
+        if f.stated_rescaled {
+            self.rescaled += 1;
+        }
         let source = if f.stated.is_some() {
             "table2"
         } else if rate.is_some() {
@@ -74,6 +96,9 @@ impl Twr {
         } else {
             "none"
         };
+        if source == "nav_chain" {
+            self.no_t2 += 1;
+        }
         // Stated period text wins; XML statements name a period kind
         // and carry the dates in the Period From/To meta.
         let stated = dates::stated_period(&f.period);
@@ -92,7 +117,11 @@ impl Twr {
                 (String::new(), String::new(), "unknown")
             }
         };
-        if f.current_total.is_none() {
+        // Anchor echo (printed cells, never arithmetic): table 1 wins;
+        // without it the EAV starting/ending values stand.
+        let opening = f.prior_total.or(f.starting);
+        let closing = f.current_total.or(f.ending);
+        if f.prior_total.is_some() && f.current_total.is_none() {
             self.no_total += 1;
         }
         let acct = self.stamp.current();
@@ -119,14 +148,14 @@ impl Twr {
                 ("frequency".to_string(), Value::Str(frequency.to_string())),
                 (
                     "opening_nav".to_string(),
-                    match f.prior_total {
+                    match opening {
                         Some(v) => Value::num(&v),
                         None => Value::Null,
                     },
                 ),
                 (
                     "closing_nav".to_string(),
-                    match f.current_total {
+                    match closing {
                         Some(v) => Value::num(&v),
                         None => Value::Null,
                     },
@@ -200,7 +229,16 @@ impl Target for Twr {
                 match field {
                     "Starting Value" => self.file.starting = Some(v),
                     "Ending Value" => self.file.ending = Some(v),
-                    "Deposits & Withdrawals" => self.file.flows = v,
+                    // The Flex projection prints this slot as
+                    // `Deposits/Withdrawals`; the CSV twin spells it
+                    // with `&`. Both readings are the same fact.
+                    "Deposits & Withdrawals" | "Deposits/Withdrawals" => self.file.flows = v,
+                    // The Flex projection's stated-rate field prints at
+                    // percent scale (real-pull probed); ÷100 at Dec level.
+                    TWR_FIELD => {
+                        self.file.stated = Some(div100(v));
+                        self.file.stated_rescaled = true;
+                    }
                     _ => {}
                 }
             }
@@ -274,6 +312,12 @@ impl Target for Twr {
             notes.push(Value::Str(format!(
                 "files whose NAV table 1 Total row is missing a parsed total: {}",
                 self.no_total
+            )));
+        }
+        if self.rescaled > 0 {
+            notes.push(Value::Str(format!(
+                "stated rates printed as percent and rescaled to fractions: {}",
+                self.rescaled
             )));
         }
         if overlaps > 0 {

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic FLEX activity export for the stated period-return fact:
+     the unit's ChangeInNAV prints @twr (percent scale) beside the NAV
+     EAV values. All accounts and numbers are fictional and
+     self-consistent: (101234.56 - 100000 - 0) / 100000 = 1.23456 %. -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="AAA0000001" currency="USD"
+  fromDate="20260101" toDate="20260131" period="MONTH"
+  whenGenerated="20260201;00,01,02">
+<ChangeInNAV accountId="AAA0000001" currency="USD"
+  startingValue="100,000.00" endingValue="101,234.56"
+  depositsWithdrawals="0.00" twr="1.234560000"/>
+</FlexStatement>
+</FlexQueryResponse>
+
