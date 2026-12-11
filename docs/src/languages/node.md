@@ -10,7 +10,7 @@ TypeScript types ship with the package (`lib/index.d.ts`).
 
 ## Streaming session
 
-One streaming session reads every supported input — Interactive
+One streaming session reads every supported input: Interactive
 Brokers activity-statement CSV and Flex XML exports and the
 portfolio-analysis export CSV. `feed` takes
 file bytes and each file's format is detected from its first bytes,
@@ -36,7 +36,7 @@ Errors are the `StatementKitError` subclasses. WASM traps (possible
 only under `panic=abort`, the wasm target's only mode) surface as
 `PanicError`.
 
-A Flex XML export — the synthetic fixture in `tests/fixtures/` — feeds
+A Flex XML export (the synthetic fixture in `tests/fixtures/`) feeds
 the same session through the same calls:
 
 ```js
@@ -132,7 +132,7 @@ an analysis file simply render their empty shapes, except
 run the shared `portfolio_stream.json` envelope over the full-section
 synthetic specimen, so a binding that reads the export differently
 from Rust fails CI.
-Portfolio exports print at two cadences, told apart by
+Portfolio exports print at two frequencies, told apart by
 `meta.files[*].frequency`: monthly files carry one series row per
 period, daily files one per business day; the shared
 `portfolio_daily.json` envelope pins the daily record shapes.

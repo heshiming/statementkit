@@ -10,19 +10,19 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 `target_names()` lists the registry. With a ticker selection the report also carries a `filter` fragment; the money with no ticker to be selected by is visible in `ticker-map`.
 
-**Ticker selection:** a selection matches the contract **root**, not the product — letters shared by a stock root and a futures root select both. Money with no root to select by (financing, funding transfers, every NAV/TWR number) carries no ticker and passes through to every target as the ticker-less residual; `ticker-map` reports which sections are selectable at all. The `filter` fragment carries the accounting: `selected_roots`, `every_other_root`, `ticker_less` and `grand_total` close exactly as a partition, `non_usd_rows_held_out` counts the dropped rows, and `unmatched_selection` names every selected root that matched no row — a typo guard, because a misspelled root and an untraded root otherwise print the same zeros.
+**Ticker selection:** a selection matches the contract **root**, not the product: letters shared by a stock root and a futures root select both. Money with no root to select by (financing, funding transfers, every NAV/TWR number) carries no ticker and passes through to every target as the ticker-less residual; `ticker-map` reports which sections are selectable at all. The `filter` fragment carries the accounting: `selected_roots`, `every_other_root`, `ticker_less` and `grand_total` close exactly as a partition, `non_usd_rows_held_out` counts the dropped rows, and `unmatched_selection` names every selected root that matched no row. This is a typo guard: a misspelled root and an untraded root otherwise print the same zeros.
 
-**Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key — the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution` and `trade-summary`, and the statement-side `weights`, `leverage` and `cash-coverage`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical. The per-record key sets are tabulated under [Merge keys](#merge-keys).
+**Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key: the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution` and `trade-summary`, and the statement-side `weights`, `leverage` and `cash-coverage`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical. The per-record key sets are tabulated under [Merge keys](#merge-keys).
 
 **Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
 
-**Statement cadence** names the activity-statement files each extractor is designed to read: Daily, Monthly, Annual, a combination, or any cadence (one point per fed file).
+**Statement frequency** names the activity-statement files each extractor is designed to read: Daily, Monthly, Annual, a combination, or any frequency (one point per fed file).
 
-**Field naming:** output keys are `snake_case`. Dates are ISO 8601 (`2026-09-08`, months as `2026-03`); currency values are ISO 4217 codes. Money is signed, positive = received (the OFX convention). Amounts normalized to USD carry a `_usd` suffix (`value_usd`, `amount_usd`). Where a key or value echoes a label printed on the statement (a section name, an NAV component key, a class label), it passes through verbatim and is a traceability contract, not library vocabulary. Vendor and program brand names never appear in output keys or values.
+**Field naming:** output keys are `snake_case`. Dates are ISO 8601 (`2026-09-08`, months as `2026-03`); currency values are ISO 4217 codes. Money is signed, positive = received (the OFX convention). Amounts normalized to USD carry a `_usd` suffix (`value_usd`, `amount_usd`). Where a key or value echoes a label printed on the statement (a section name, an NAV component key, a class label), it passes through verbatim and is a traceability contract, not a library invention. Vendor and program brand names never appear in output keys or values.
 
 **Units and affixes:** library ratios are decimal fractions and take `_ratio`; per-NAV exposure ratios take `_over_nav`; position weights are `weight`. `max_drawdown` is a ratio; dollar drawdowns take `_usd`. `_pct` and `_pp` keys carry PERCENT scale (0.35 → 35.0); a fraction under a percent name is renamed to `_ratio`, never silently rescaled: a renamed key fails loudly, a re-united value fails silently. `_pct` appears on statement echoes only, verbatim. Annualization is the `_annualized` suffix on a named metric (`sharpe_annualized`, `return_annualized`, `volatility_annualized`, `xirr_annualized`); the `ann_` prefix and a bare nounless `annualized` are retired, and `annualized_yield*` is exempt because "yield" is quoted as an annual rate; the word is part of the term, not an affix pattern. Money is always signed: paid amounts are negative, never unsigned magnitude columns. Booleans are JSON booleans, never strings. Closed-set classifier values are `snake_case`. Established metric terms carry their term as-is (`calmar`, `win_rate`, `coverage`, `weight`, `tax_efficiency`); affixes apply only to compound descriptive keys.
 
-**Time vocabulary:** every period-scoped record derives a `frequency` key from its own `period_from`/`period_to`, in SDMX `CL_FREQ` adjective forms: `daily` (same day), `monthly` / `quarterly` / `annual` (calendar-aligned: first day through last day of one month/quarter/year), `irregular` (any other span), `unknown` (no parseable period). The equity-curve targets (`risk-series`, `risk-ratios`, `tail-risk`) emit one record per frequency present in the fed files; frequencies never mix. Terms that stand for standardized concepts keep their shipped short names, aliased here once: `xirr` is the GIPS-2020 money-weighted return (MWR); `flows` is external cash flows; a snapshot-as-of date is `as_of` while `period_end` marks the end of an interval; count keys shipped before v0.5 (`months`, `periods`) keep their plural names and new counts are `n_*`; `*_profit` keys echo GAAP gain/loss wording but keep the shipped spelling.
+**Time fields:** every period-scoped record derives a `frequency` key from its own `period_from`/`period_to`, in SDMX `CL_FREQ` adjective forms: `daily` (same day), `monthly` / `quarterly` / `annual` (calendar-aligned: first day through last day of one month/quarter/year), `irregular` (any other span), `unknown` (no parseable period). The equity-curve targets (`risk-series`, `risk-ratios`, `tail-risk`) emit one record per frequency present in the fed files; frequencies never mix. Terms that stand for standardized concepts keep their shipped short names, aliased here once: `xirr` is the GIPS-2020 money-weighted return (MWR); `flows` is external cash flows; a snapshot-as-of date is `as_of` while `period_end` marks the end of an interval; count keys shipped before v0.5 (`months`, `periods`) keep their plural names and new counts are `n_*`; `*_profit` keys echo GAAP gain/loss wording but keep the shipped spelling.
 
 ```json
 {"period_from": "2026-01-01", "period_to": "2026-01-31", "frequency": "monthly"}
@@ -34,7 +34,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 ## Report meta
 
-Every report ends with a `meta` block. `files` carries one entry per fed unit, in feed order: `index` (a session is fed bytes and never sees file names, so units are numbered and callers zip their own name list), the unit's content `format` (`"ibkr-stmt-csv"` or `"ibkr-flex-xml"`, decided from the first content byte; null only if the unit saw no bytes), the unit's `accounts` — for activity-statement and Flex units: the Statement account columns, row-level `Account` cells and Account Information members, normalized to bare ids; for a portfolio-analysis unit: exactly one entry, the report entity stated by its own `Introduction` section, in its full printed spelling (member ids, benchmark labels and the word `Consolidated` printed inside portfolio sections are row data, never scope) — its ISO period bounds `from`/`to`, the XML `period` kind when stated, and `when_generated`. `accounts` is the union across all units. `sources` carries one entry per fed file (one `end_file`), in feed order: its `format`, `bytes` fed, `units` the file produced (one Flex XML may hold many), and the `sections`, `rows` and `bad_rows` totals — content-free facts a caller uses to identify the file it fed. A wall-clock feed time is never included: the report is a pure function of the fed bytes. A portfolio-analysis unit additionally carries `currency` — its ISO 4217 base currency as stated by the file's own `Introduction` section — keyed only when known, so units of other families render byte-identical entries. A portfolio-analysis unit additionally carries `frequency` — the report's own data cadence, `"daily"` or `"monthly"`, read from the printed grain of its time-series sections' `Date` column (bare-month cells like `202601`/`Jan 2026` make `"monthly"`, day-carrying cells make `"daily"`; keyed only when at least one series row was seen) — and `consolidated`, `true` for an entity report over several accounts and `false` for a single-account member report whose `Introduction` Account cell is a `U…` account id. Units of other families keep byte-identical entries. A session fed one activity-statement CSV and one Flex XML reporting two statement blocks ends with:
+Every report ends with a `meta` block. `files` carries one entry per fed unit, in feed order: `index` (a session is fed bytes and never sees file names, so units are numbered and callers zip their own name list), the unit's content `format` (`"ibkr-stmt-csv"` or `"ibkr-flex-xml"`, decided from the first content byte; null only if the unit saw no bytes), the unit's `accounts` — for activity-statement and Flex units: the Statement account columns, row-level `Account` cells and Account Information members, normalized to bare ids; for a portfolio-analysis unit: exactly one entry, the report entity stated by its own `Introduction` section, in its full printed spelling (member ids, benchmark labels and the word `Consolidated` printed inside portfolio sections are row data, never scope) — its ISO period bounds `from`/`to`, the XML `period` kind when stated, and `when_generated`. `accounts` is the union across all units. `sources` carries one entry per fed file (one `end_file`), in feed order: its `format`, `bytes` fed, `units` the file produced (one Flex XML may hold many), and the `sections`, `rows` and `bad_rows` totals, content-free facts a caller uses to identify the file it fed. A wall-clock feed time is never included: the report is a pure function of the fed bytes. A portfolio-analysis unit additionally carries `currency` (its ISO 4217 base currency as stated by the file's own `Introduction` section), keyed only when known, so units of other families render byte-identical entries. A portfolio-analysis unit additionally carries `frequency`: how often the report prints its series data, `"daily"` or `"monthly"`, read from the printed granularity of its time-series sections' `Date` column (bare-month cells like `202601`/`Jan 2026` make `"monthly"`, day-carrying cells make `"daily"`; keyed only when at least one series row was seen). It also carries `consolidated`: `true` for an entity report over several accounts and `false` for a single-account member report whose `Introduction` Account cell is a `U…` account id. Units of other families keep byte-identical entries. A session fed one activity-statement CSV and one Flex XML reporting two statement blocks ends with:
 
 ```json
 "meta": {
@@ -61,11 +61,11 @@ Every report ends with a `meta` block. `files` carries one entry per fed unit, i
 
 ## Input families: statements and analysis exports
 
-An **ACTIVITY STATEMENT** (CSV or Flex XML) describes ONE period per file — event rows plus that period's NAV snapshot; a PERIOD STAMP (`period_from`/`to`) binds every fact. A **PORTFOLIO-ANALYSIS EXPORT** (CSV) covers a whole analysis window in ONE file: TIME SERIES (returns, growth, mix — printed at monthly or daily cadence, told apart by `meta.files[*].frequency`), AS-OF SNAPSHOTS (holdings, concentration) stamped `as_of`, and PERIOD ROLLUPS (trade summary, contribution) stamped by the file's analysis period. The output grammar mirrors the input: series records are frequency-stamped, snapshot records carry `as_of`, rollups state their period once per fragment. Consumers choose by `meta.files[*].format`.
+An **ACTIVITY STATEMENT** (CSV or Flex XML) describes ONE period per file: event rows plus that period's NAV snapshot; a PERIOD STAMP (`period_from`/`to`) binds every fact. A **PORTFOLIO-ANALYSIS EXPORT** (CSV) covers a whole analysis window in ONE file: TIME SERIES (returns, growth, and mix, printed at monthly or daily frequency and told apart by `meta.files[*].frequency`), AS-OF SNAPSHOTS (holdings, concentration) stamped `as_of`, and PERIOD ROLLUPS (trade summary, contribution) stamped by the file's analysis period. The output shape mirrors the input: series records are frequency-stamped, snapshot records carry `as_of`, rollups state their period once per fragment. Consumers choose by `meta.files[*].format`.
 
 Detection is content-based, never file-name-based: a CSV unit that prints a `MetaInfo` row or an `Introduction` section is tagged `"ibkr-portfolio-csv"` in place of the generic `"ibkr-stmt-csv"`; both `meta.files[*].format` and `meta.sources[*].format` carry the refined tag.
 
-`MetaInfo` rows are a third row type of the analysis family — section-scoped key/value pairs:
+`MetaInfo` rows are a third row type of the analysis family, section-scoped key/value pairs:
 
 ```text
 Key Statistics,MetaInfo,Analysis Period,"January 1, 2026 - December 31, 2026"
@@ -74,17 +74,17 @@ Dividends,MetaInfo,As Of,"December 15, 2026"
 
 The session harvests `Analysis Period` into the unit's period (so `meta.files[*].from`/`to` bound the analysis window) and `As Of` into `meta.files[*].to` when no period end is otherwise known; targets receive every pair through the `on_section_meta` hook, and the count appears in `FileSummary.meta_rows`. The `Introduction` section's first data row names the report entity (the family's statement account), its `BaseCurrency` (surfaced as `meta.files[*].currency`) and the analysis window.
 
-Three analysis sections carry content identical to activity-statement sections and are projected onto them at section open — inputs rename, output names never change — so `xirr`, `interest` and `dividends` consume portfolio files with no duplicated logic:
+Three analysis sections carry content identical to activity-statement sections and are projected onto them at section open (inputs rename, output names never change) so `xirr`, `interest` and `dividends` consume portfolio files with no duplicated logic:
 
 | analysis section (raw) | projected to | column renames |
 |---|---|---|
 | `Deposits And Withdrawals` | `Deposits & Withdrawals` | `Date` → `Settle Date` |
-| `Interest Details` | `Interest` | — (rows are already base-currency converted; no `Currency` column) |
+| `Interest Details` | `Interest` | none (rows are already base-currency converted; no `Currency` column) |
 | `Dividends` | `Dividends` (identity) | `PayDate` → `Pay Date`, `Ex-Date` → `Ex Date` |
 
-Everything else keeps its raw title for the analysis-only targets (`perf-summary`, `holdings`, `return-series`, …). The contamination contract: feeding a portfolio file leaves every other target's fragment in its empty shape — event and NAV-series readers see no rows they can read — while the three projected sections above flow normally.
+Everything else keeps its raw title for the analysis-only targets (`perf-summary`, `holdings`, `return-series`, …). The isolation contract: feeding a portfolio file leaves every other target's fragment in its empty shape (event and NAV-series readers see no rows they can read) while the three projected sections above flow normally.
 
-**Flex XML exports** feed the same grammar: the feeder projects Flex elements into the CSV twin sections, so no target is Flex-aware. `EquitySummaryInBase` unfolds to `Net Asset Value` long rows (`Asset Class`/`Current Total`/`Report Date` per printed class column; Long/Short splits and accrual components stay internal — the weights closure check counts their gap against Total). `FIFOPerformanceSummaryInBase` rows arrive as `Realized & Unrealized Performance Summary`, `HardToBorrowDetails` as `Borrow Fee Details`, `CashReportCurrency` rows unfold long into the `Cash Report` twin (per-currency row labels under `Currency Summary`; the owner ruling names `Ending Cash` — the currency's own `endingCash` — the primary cash figure, no synthesized cross-currency conversion), and each unit fires `Currency`, `Period`, and (plain single id only) `Account ID` statement meta. `StmtFunds` typed-cash lines route by `activityCode`: `DIV` → `Dividends`, `DINT`/`CINT` → `Interest` (paid vs received by amount sign), `DEP`/`WITH` → `Deposits & Withdrawals`; `BUY`/`SELL` Trade-MTM lines (a duplicate of the `Trades` section) and `ADJ`/`OFEE`/`PIL` lines (position MTM, FX translation, option-settlement cash, market-data subscriptions, payments in lieu — no activity-CSV twin) are not ingested; an unknown future code passes through as a wide `Statement of Funds` row, visible rather than silently dropped.
+**Flex XML exports** feed the same shape: the feeder projects Flex elements into the CSV twin sections, so no target is Flex-aware. `EquitySummaryInBase` expands to `Net Asset Value` long rows (`Asset Class`/`Current Total`/`Report Date` per printed class column; Long/Short splits and accrual components stay internal; the weights closure check counts their gap against Total). `FIFOPerformanceSummaryInBase` rows arrive as `Realized & Unrealized Performance Summary`, `HardToBorrowDetails` as `Borrow Fee Details`, `CashReportCurrency` rows expand long into the `Cash Report` twin (per-currency row labels under `Currency Summary`; the owner ruling names the currency's own `endingCash` the primary cash figure, no synthesized cross-currency conversion), and each unit fires `Currency`, `Period`, and (plain single id only) `Account ID` statement meta. `StmtFunds` typed-cash lines route by `activityCode`: `DIV` → `Dividends`, `DINT`/`CINT` → `Interest` (paid vs received by amount sign), `DEP`/`WITH` → `Deposits & Withdrawals`; `BUY`/`SELL` Trade-MTM lines (a duplicate of the `Trades` section) and `ADJ`/`OFEE`/`PIL` lines (position MTM, FX translation, option-settlement cash, market-data subscriptions, payments in lieu; no activity-CSV twin) are not ingested; an unknown future code passes through as a wide `Statement of Funds` row, visible rather than silently dropped.
 
 ## Fields by report
 
@@ -93,16 +93,16 @@ fragment keys each one emits, so a consumer can pick fields before reading
 target prose. Every fragment also carries a `notes` array unless the row
 shows its keys inline beside `records` (where the note keys are listed
 as `frag:`). `notes` never changes the value keys. The lists are pinned
-from the shipped vectors in `tests/vectors/` — exactly what the
+from the shipped vectors in `tests/vectors/`: exactly what the
 library prints today, nothing more.
 
 `notes` is an alarms channel, not documentation. A note prints only
 what a consumer cannot re-derive from the payload: a cross-record
 hazard (record sets that must never be summed or merged), a
 double-count warning, a corpus-conditional gap, or a run-counted
-anomaly. What a key name or the target's mechanics already imply —
-that a level is derived rather than parsed, what scale a `_pct` prints
-on, how a null is produced — is stated once in the target's section
+anomaly. What a key name or the target's mechanics already imply (that
+a level is derived rather than parsed, what scale a `_pct` prints on,
+how a null is produced) is stated once in the target's section
 below, never repeated in every report.
 
 ### Portfolio-analysis export CSV (`ibkr-portfolio-csv`)
@@ -111,25 +111,25 @@ One export covers a whole analysis window. These extractors read the
 named sections; `xirr`, `interest` and `dividends` also read ordinary
 activity statements (the section projections above).
 
-Two cadences, one grammar. Each series record parses its own `Date`
-cell, so a file's records come out per month or per business day —
+Two frequencies, one shape. Each series record parses its own `Date`
+cell, so a file's records come out per month or per business day,
 never derived, always what the export printed:
 
-| cadence | `meta.files[*].frequency` | series rows | `Date` grammars |
+| frequency | `meta.files[*].frequency` | series rows | `Date` formats |
 |---|---|---|---|
 | monthly | `"monthly"` | one per period | `202601`, `Jan 2026` |
 | daily | `"daily"` | one per business day | `01/26/26` (statistics and benchmark sections), `20260126` (allocation and performance sections) |
 
 A daily record has `period_from == period_to` and fragment
-`frequency: "daily"`; a section that mixes label grains renders
-`"irregular"`. `Key Statistics` columns differ by cadence: monthly
+`frequency: "daily"`; a section that mixes monthly and daily date labels renders
+`"irregular"`. `Key Statistics` columns differ by frequency: monthly
 exports print `1Month`/`3Month` return columns, daily exports print
-`5Day`/`10Day` ones — `perf-summary` keys each only when its section
+`5Day`/`10Day` ones; `perf-summary` keys each only when its section
 header prints the column.
 
 Where daily NAV lives: `nav-series` carries the NAV curve for both
-families in one target — activity files as `Change in NAV` blocks,
-portfolio-analysis files as point records harvested from the
+families in one target. Activity files appear as `Change in NAV`
+blocks, portfolio-analysis files as point records harvested from the
 `Allocation by Asset Class` / `Allocation by Financial Instrument`
 `NAV` column (one point per business day on daily exports).
 `allocation-series` keeps the buckets and weights and no longer
@@ -172,8 +172,8 @@ and `5034.92`.
 ### Activity-statement CSV and Flex XML (`ibkr-stmt-csv`, `ibkr-flex-xml`)
 
 Activity statements carry one period per file; every extractor below
-reads the named statement sections from either encoding — a CSV export
-and its Flex XML twin produce field-identical fragments.
+reads the named statement sections from either encoding (a CSV export
+and its Flex XML twin produce field-identical fragments).
 
 | extractor | statement section(s) read | available fields (fragment keys) |
 |---|---|---|
@@ -224,21 +224,21 @@ and its Flex XML twin produce field-identical fragments.
 | [economics](#economics) | Monthly |
 | [allocation](#allocation) | Daily+Monthly |
 | [weights](#weights) | Daily |
-| [leverage](#leverage) | Any cadence (one point per file) |
+| [leverage](#leverage) | Any frequency (one point per file) |
 | [fx-exposure](#fx-exposure) | Monthly |
 | [cash-coverage](#cash-coverage) | Monthly |
 | [symbol-pnl](#symbol-pnl) | Monthly |
-| [nav-series](#nav-series) | Any cadence |
-| [twr](#twr) | Any cadence (one point per file) |
-| [xirr](#xirr) | Any cadence (one point per file) |
+| [nav-series](#nav-series) | Any frequency |
+| [twr](#twr) | Any frequency (one point per file) |
+| [xirr](#xirr) | Any frequency (one point per file) |
 | [flow-timing](#flow-timing) | Monthly |
 | [risk-series](#risk-series) | Daily+Monthly |
 | [risk-ratios](#risk-ratios) | Daily+Monthly |
 | [tail-risk](#tail-risk) | Daily+Monthly |
-| [attribution](#attribution) | Any cadence |
+| [attribution](#attribution) | Any frequency |
 | [capital-base](#capital-base) | Monthly |
 | [realized-stlt](#realized-stlt) | Annual |
-| [subaccount-ledger](#subaccount-ledger) | Any cadence (one point per file) |
+| [subaccount-ledger](#subaccount-ledger) | Any frequency (one point per file) |
 | [subset-ledger](#subset-ledger) | Monthly |
 | [subset-calendar](#subset-calendar) | Daily |
 | [trades](#trades) | Monthly |
@@ -246,7 +246,7 @@ and its Flex XML twin produce field-identical fragments.
 | [roll-yield](#roll-yield) | Monthly |
 | [basis-recon](#basis-recon) | Monthly |
 | [family-stated](#family-stated) | Monthly |
-| [family-detected](#family-detected) | Any cadence |
+| [family-detected](#family-detected) | Any frequency |
 | [ticker-map](#ticker-map) | Monthly |
 | [quality](#quality) | Monthly |
 | [perf-summary](#perf-summary) | Analysis export |
@@ -283,11 +283,11 @@ Every record that can differ per account or period carries its merge key **in-re
 
 Targets that read the portfolio-analysis export family (`meta.files[*].format` = `"ibkr-portfolio-csv"`). Feeding an activity statement to these renders the empty shape; feeding an analysis export leaves the statement targets in their empty shapes except for the three projected sections listed under [Input families](#input-families-statements-and-analysis-exports).
 
-The export also prints sections that are deliberately **not parsed**: `Fee Summary` (a period fee roll-up whose per-account totals already arrive through [account-rollup](#account-rollup)'s fee columns — parsing the roll-up again would double-count), `Corporate Actions` (an event list with no period total of its own), `Notes` (disclosure prose, never machine-parsed), the ESG and theme score tables (vendor-proprietary scores with no standard vocabulary to map onto), and `Projected Income` (forward-looking estimates — this library reports printed, realized numbers only). None of these enter any fragment.
+The export also prints sections that are deliberately **not parsed**: `Fee Summary` (a period fee roll-up whose per-account totals already arrive through [account-rollup](#account-rollup)'s fee columns; parsing the roll-up again would double-count), `Corporate Actions` (an event list with no period total of its own), `Notes` (disclosure prose, never machine-parsed), the ESG and theme score tables (vendor-proprietary scores with no standard names to map onto), and `Projected Income` (forward-looking estimates; this library reports printed, realized numbers only). None of these enter any fragment.
 
 ### perf-summary
 
-The file-wide rollup of the `Key Statistics` section: opening and closing NAV, the file's stated return columns, and the period Change-in-NAV dollar block. The dollar components render under the generic component keys `nav-series` ships (`MTM` → `Mark-to-Market`, `Fees & Commissions` → `Commissions`, `ChangeInNAV` → `Change in NAV`), so one reader consumes both families' change-in-NAV blocks. The `Introduction.PerformanceMeasure` word (a TWR-class word, e.g. `TWR`) echoes once per fragment as `measure`, lowercased; `frequency` derives from the `Analysis Period` the file itself states. Return columns print at the statement's own scale and echo as `_pct` — no rescaling; the date columns beside them (`202612`, `202610 - 202612`) normalize to `YYYY-MM` / `YYYY-MM - YYYY-MM` period keys. `identity_exact` pins that the components sum to the stated `Change in NAV`; a non-numeric money cell renders `null`, drops that record's identity pin, and is counted in a note — it never enters arithmetic.
+The file-wide rollup of the `Key Statistics` section: opening and closing NAV, the file's stated return columns, and the period Change-in-NAV dollar block. The dollar components render under the generic component keys `nav-series` ships (`MTM` → `Mark-to-Market`, `Fees & Commissions` → `Commissions`, `ChangeInNAV` → `Change in NAV`), so one reader consumes both families' change-in-NAV blocks. The `Introduction.PerformanceMeasure` word (a TWR-class word, e.g. `TWR`) echoes once per fragment as `measure`, lowercased; `frequency` derives from the `Analysis Period` the file itself states. Return columns print at the statement's own scale and echo as `_pct`, no rescaling; the date columns beside them (`202612`, `202610 - 202612`) normalize to `YYYY-MM` / `YYYY-MM - YYYY-MM` period keys. `identity_exact` pins that the components sum to the stated `Change in NAV`; a non-numeric money cell renders `null`, drops that record's identity pin, and is counted in a note; it never enters arithmetic.
 
 **Exports:** Analysis CSV; the vector feeds `pa_meta_m1.csv` and `pa_stats_m1.csv`, one `records` entry per file's `Key Statistics` row.
 
@@ -338,7 +338,7 @@ The second record above is the poisoned file: its `Mark-to-Market` cell printed 
 
 ### account-rollup
 
-The per-account rollup of the `Breakdown of Accounts` section, one record per account row. Dollar columns echo the export **verbatim** — the export prints withdrawals and fees negative, and signs are never flipped — and `flows_net = deposits + withdrawals` is derived beside them. The entity named by the `Introduction` (the family's statement subject) renders once per fragment as `entity`; these records are the account-scoped view itself, so they carry no session `account` stamp. The vendor prints per-account `Beginning NAV` as `0` when the analysis window predates the account, which makes that account's `Return` percent absurd: the absurd value is echoed and the zero-opening rows counted in a note, never repaired — repairing is arithmetic on a missing base. `Total` subtotal rows never enter `records`, and the label never enters the meta account set either. Non-numeric money cells render `null` and are counted.
+The per-account rollup of the `Breakdown of Accounts` section, one record per account row. Dollar columns echo the export **verbatim** (the export prints withdrawals and fees negative, and signs are never flipped) and `flows_net = deposits + withdrawals` is derived beside them. The entity named by the `Introduction` (the family's statement subject) renders once per fragment as `entity`; these records are the account-scoped view itself, so they carry no session `account` stamp. The vendor prints per-account `Beginning NAV` as `0` when the analysis window predates the account, which makes that account's `Return` percent absurd: the absurd value is echoed and the zero-opening rows counted in a note, never repaired; repairing is arithmetic on a missing base. `Total` subtotal rows never enter `records`, and the label never enters the meta account set either. Non-numeric money cells render `null` and are counted.
 
 **Exports:** Analysis CSV; the vector feeds `pa_meta_m1.csv` and `pa_roll_m1.csv` (the second adds the zero-opening, closed-account and `Total`-row classes).
 
@@ -377,7 +377,7 @@ Example output:
 
 ### return-series
 
-Monthly portfolio and benchmark returns from the `Time Period Benchmark Comparison` section, one record per printed month row. The month label (`Jan 2026`) names the period — `period_from`/`period_to` are that month's calendar first and last day — and `return_pct` is the `Consolidated` column at the statement's own percent scale. Benchmark columns arrive as (name, return) pairs beside the portfolio number; the portfolio return is never blended into `benchmarks`. Benchmark name columns are stable per column in real exports; when a column's name drifts row-to-row the drifted rows are counted in a note and each row keeps its stated name — names are never coerced to one spelling.
+Monthly portfolio and benchmark returns from the `Time Period Benchmark Comparison` section, one record per printed month row. The month label (`Jan 2026`) names the period (`period_from`/`period_to` are that month's calendar first and last day) and `return_pct` is the `Consolidated` column at the statement's own percent scale. Benchmark columns arrive as (name, return) pairs beside the portfolio number; the portfolio return is never blended into `benchmarks`. Benchmark name columns are stable per column in real exports; when a column's name drifts row-to-row the drifted rows are counted in a note and each row keeps its stated name; names are never coerced to one spelling.
 
 **Exports:** Analysis CSV; the vector feeds `pa_series_m1.csv` (6 months, 3 benchmarks, one benchmark renaming mid-series).
 
@@ -411,7 +411,7 @@ Example output:
 
 ### growth-series
 
-Monthly index-level series from the `Cumulative Benchmark Comparison` section, one record per month row. That section prints cumulative-to-date **percent** per column (verified against the monthly section by recompute: chaining the monthly percents reproduces it), and this target renders levels on a base of 100 — the VAMI form, `level = 100 + cumulative_percent` — so the portfolio (`vami`) and every benchmark arrive as comparable index levels, never renormalized. Benchmark name columns behave exactly as in [return-series](#return-series): row-stated names, drift counted in a note.
+Monthly index-level series from the `Cumulative Benchmark Comparison` section, one record per month row. That section prints cumulative-to-date **percent** per column (verified against the monthly section by recompute: chaining the monthly percents reproduces it), and this target renders levels on a base of 100 (the VAMI form, `level = 100 + cumulative_percent`) so the portfolio (`vami`) and every benchmark arrive as comparable index levels, never renormalized. Benchmark name columns behave exactly as in [return-series](#return-series): row-stated names, drift counted in a note.
 
 **Exports:** Analysis CSV; the vector feeds the Cumulative section of `pa_series_m1.csv`.
 
@@ -446,11 +446,11 @@ Example output:
 
 ### risk-measures
 
-Risk statistics from the `Risk Measures Benchmark Comparison` section, one record per printed row, the account value beside its benchmark values. The section prints **two tables** under one title: the measure table (account pair included) and a relative table whose measures exist only against a benchmark — those records carry `"basis": "benchmark_relative"` and no account value. Each record's `measure` is the frozen output key for the printed label, and every benchmark entry carries the same key.
+Risk statistics from the `Risk Measures Benchmark Comparison` section, one record per printed row, the account value beside its benchmark values. The section prints **two tables** under one title: the measure table (account pair included) and a relative table whose measures exist only against a benchmark: those records carry `"basis": "benchmark_relative"` and no account value. Each record's `measure` is the fixed output key for the printed label, and every benchmark entry carries the same key.
 
-Two labels need an exact scale move, both confirmed by recompute against the export's own monthly returns: the vendor prints `Ending VAMI` on a **base of 1000** (`1030.43364572` for a +3.043364572% window) and it re-emerges as `vami_end` on the library's base 100, matching [growth-series](#growth-series); `Max Drawdown` prints as percent and enters the shipped ratio key `max_drawdown` (0.0175, same form as the statement-side drawdown). `Standard Deviation` printed exactly the monthly (not annualized) standard deviation, so it ships as `stdev_pct` rather than borrowing the annualized volatility key. `Sharpe Ratio` and `Sortino Ratio` could not be reproduced from the file's own return series at any annualization — the printed values even contradict its sign — so they echo verbatim under `sharpe_ratio`/`sortino_ratio` with a note, claiming no convention the file does not show.
+Two labels need an exact scale move, both confirmed by recompute against the export's own monthly returns: the vendor prints `Ending VAMI` on a **base of 1000** (`1030.43364572` for a +3.043364572% window) and it re-emerges as `vami_end` on the library's base 100, matching [growth-series](#growth-series); `Max Drawdown` prints as percent and enters the shipped ratio key `max_drawdown` (0.0175, same form as the statement-side drawdown). `Standard Deviation` printed exactly the monthly (not annualized) standard deviation, so it ships as `stdev_pct` rather than borrowing the annualized volatility key. `Sharpe Ratio` and `Sortino Ratio` could not be reproduced from the file's own return series at any annualization (the printed values even contradict its sign) so they echo verbatim under `sharpe_ratio`/`sortino_ratio` with a note, claiming no convention the file does not show.
 
-Two printed forms are not plain numbers and keep their shape: `Positive Periods`/`Negative Periods` print `N (P)` and split into an `n_*` count plus the stated percent (count and percent keys side by side, account and benchmark alike); `Peak-To-Valley`/`Recovery` print `YYYYMMDD - YYYYMMDD` windows and normalize to `"YYYY-MM-DD - YYYY-MM-DD"` strings under `peak_to_valley_range`/`recovery_range` — an unrecovered window prints `N/A` and renders `null`, counted in a note. Unknown future labels echo under a lower-case slug and are named in a note, never dropped.
+Two printed forms are not plain numbers and keep their shape: `Positive Periods`/`Negative Periods` print `N (P)` and split into an `n_*` count plus the stated percent (count and percent keys side by side, account and benchmark alike); `Peak-To-Valley`/`Recovery` print `YYYYMMDD - YYYYMMDD` windows and normalize to `"YYYY-MM-DD - YYYY-MM-DD"` strings under `peak_to_valley_range`/`recovery_range`: an unrecovered window prints `N/A` and renders `null`, counted in a note. Unknown future labels echo under a lower-case slug and are named in a note, never dropped.
 
 **Exports:** Analysis CSV; the vector feeds `pa_risk_m1.csv` (all 18 shipped labels plus one unknown label, one `N/A` recovery window).
 
@@ -529,7 +529,7 @@ Example output:
 
 ### holdings
 
-Position snapshot from the `Open Position Summary` section, one record per position row, each stamped with the section's own `as_of` (the `As Of` meta date, normalized ISO). The export prints `Value` in the **position's own currency** (non-base rows equal `Quantity × ClosePrice`; base rows print `FXRateToBase` exactly 1.0), so `market_value` is derived: `Value × FXRateToBase`, exact decimal — the base-currency mark. Derivative rows print a vendor base valuation that already folds contract multipliers, and their rate (1.0) leaves it untouched. `quantity`, `close_price`, `cost_basis` and `unrealized_pnl` echo the printed cells (blanks render null, one bad cell per row is counted in a note); `cost_basis`/`unrealized_pnl` stay in the row currency by design — mixing them across currencies is a conversion decision, not this target's. Instrument subtotal rows print `Total` in the Date column and are excluded and counted.
+Position snapshot from the `Open Position Summary` section, one record per position row, each stamped with the section's own `as_of` (the `As Of` meta date, normalized ISO). The export prints `Value` in the **position's own currency** (non-base rows equal `Quantity × ClosePrice`; base rows print `FXRateToBase` exactly 1.0), so `market_value` is derived: `Value × FXRateToBase`, exact decimal, the base-currency mark. Derivative rows print a vendor base valuation that already folds contract multipliers, and their rate (1.0) leaves it untouched. `quantity`, `close_price`, `cost_basis` and `unrealized_pnl` echo the printed cells (blanks render null, one bad cell per row is counted in a note); `cost_basis`/`unrealized_pnl` stay in the row currency by design; mixing them across currencies is a conversion decision, not this target's. Instrument subtotal rows print `Total` in the Date column and are excluded and counted.
 
 **Exports:** Analysis CSV; the vector feeds `pa_hold_m1.csv` (USD, GBP and JPY rows, a futures row, an options row with blank quantity and `N/A` price, one `Total` subtotal row).
 
@@ -572,7 +572,7 @@ Example output:
 
 ### concentration
 
-Dimension exposure from the `Concentration` section, one record per row, every record stamped with the section's `As Of` date. The section prints an `Exposure` table (long/short/gross/net **amounts and percents**, split into `Parsed`/`Unparsed`) plus one weight table per dimension (`Asset Class`, `Sector`, `Region`, `Country`, `Financial Instrument` allocations — long and short weights, no amounts). All tables share one stable record shape: the eight `*_amount` / `*_pct` keys. The SubSection label maps through the frozen slug table (`Exposure`→`exposure`, `Asset Class Allocation`→`asset_class`, …); weight rows carry their two printed percents and **null** amounts — absent numbers are never rendered as zeros. `Total` subtotal rows (one per weight table) are excluded and counted; unknown future subsection labels slug through with a note, never dropped.
+Dimension exposure from the `Concentration` section, one record per row, every record stamped with the section's `As Of` date. The section prints an `Exposure` table (long/short/gross/net **amounts and percents**, split into `Parsed`/`Unparsed`) plus one weight table per dimension (`Asset Class`, `Sector`, `Region`, `Country`, `Financial Instrument` allocations; long and short weights, no amounts). All tables share one stable record shape: the eight `*_amount` / `*_pct` keys. The SubSection label maps through the fixed slug table (`Exposure`→`exposure`, `Asset Class Allocation`→`asset_class`, …); weight rows carry their two printed percents and **null** amounts; absent numbers are never rendered as zeros. `Total` subtotal rows (one per weight table) are excluded and counted; unknown future subsection labels slug through with a note, never dropped.
 
 **Exports:** Analysis CSV; the vector feeds `pa_conc_m1.csv` (Exposure table, asset-class and sector weight tables, one `Total` row, one `N/A` weight, one unmapped subsection).
 
@@ -618,7 +618,7 @@ Example output:
 
 ### window-performance
 
-Region and sector window gains unfolded long from the `Allocation and Performance by Region` and `... by Sector` sections: one record per (dimension, name, window) with `{dimension, name, window, pnl, return_pct}`. The Performance table's header is a repeating `<window> MTM` / `<window> %` pair grammar — a dollar period gain and its percent — and the grammar is **parsed**, not hardcoded per window, so a vendor window the library has never seen still unfolds (`1Year` slugs to `1y`, `3Year` to `3y`, anything else lower-cases). Each section also prints an Allocation table whose pairs are `<window> NAV` / `<window> %` — allocation levels and shares, not period gains — so those rows are skipped with a counted note rather than being squeezed into `pnl`, which would misprint a level as a gain. `Total` rows are excluded and counted.
+Region and sector window gains expanded long from the `Allocation and Performance by Region` and `... by Sector` sections: one record per (dimension, name, window) with `{dimension, name, window, pnl, return_pct}`. The Performance table's header is a repeating `<window> MTM` / `<window> %` pair pattern (a dollar period gain and its percent) and the pattern is **parsed**, not hardcoded per window, so a vendor window the library has never seen still expands (`1Year` slugs to `1y`, `3Year` to `3y`, anything else lower-cases). Each section also prints an Allocation table whose pairs are `<window> NAV` / `<window> %` (allocation levels and shares, not period gains) so those rows are skipped with a counted note rather than being squeezed into `pnl`, which would misprint a level as a gain. `Total` rows are excluded and counted.
 
 **Exports:** Analysis CSV; the vector feeds `pa_window_m1.csv` (region section with both tables, sector section with the performance table only, one `Total` row, one `N/A` window pair).
 
@@ -643,7 +643,7 @@ Example output:
 
 ### perf-attribution
 
-Brinson attribution against a named benchmark, from the `Performance Attribution vs. <benchmark>` sections. The benchmark label is embedded in the section title — the section is matched by the `Performance Attribution vs. ` **prefix** and the label ships as record data (`benchmark`), never as an object key, so vectors stay name-stable for any benchmark. The section prints two SubSection table grammars, selected by the `SubSection` cell: `Contribution To Return` (`AccountContributionToReturn` / `BM_ContributionToReturn` / `ContributionToReturnDifference`) unfolds to `{benchmark, sector, account_contribution_pct, benchmark_contribution_pct, difference_pct}`, and `Attribution Effect` (`Allocation` [`Interaction`] `Selection` `Total`) unfolds to `{benchmark, sector, allocation_effect_pct, [interaction_effect_pct,] selection_effect_pct, total_effect_pct}` — the interaction key appears **only** for benchmarks whose export prints that column. Columns are resolved by header name, the percent-point cells echo verbatim under `_pct` keys, and `Total` sector rows are excluded and counted. When several benchmarks are attributed in one file every record carries its own `benchmark` and the fragment-level `benchmark` shows the first label (noted).
+Brinson attribution against a named benchmark, from the `Performance Attribution vs. <benchmark>` sections. The benchmark label is embedded in the section title: the section is matched by the `Performance Attribution vs. ` **prefix** and the label ships as record data (`benchmark`), never as an object key, so vectors stay name-stable for any benchmark. The section prints two SubSection table shapes, selected by the `SubSection` cell: `Contribution To Return` (`AccountContributionToReturn` / `BM_ContributionToReturn` / `ContributionToReturnDifference`) expands to `{benchmark, sector, account_contribution_pct, benchmark_contribution_pct, difference_pct}`, and `Attribution Effect` (`Allocation` [`Interaction`] `Selection` `Total`) expands to `{benchmark, sector, allocation_effect_pct, [interaction_effect_pct,] selection_effect_pct, total_effect_pct}`; the interaction key appears **only** for benchmarks whose export prints that column. Columns are resolved by header name, the percent-point cells echo verbatim under `_pct` keys, and `Total` sector rows are excluded and counted. When several benchmarks are attributed in one file every record carries its own `benchmark` and the fragment-level `benchmark` shows the first label (noted).
 
 **Exports:** Analysis CSV; the vector feeds `pa_attrib_m1.csv` (both SubSections vs one benchmark, `Total` rows, an `N/A` effect cell, and a second benchmark whose effects add the `Interaction` column).
 
@@ -670,7 +670,7 @@ Example output:
 
 ### contribution
 
-Per-security contribution roll-ups from the `Performance by Symbol` and `Performance by Long Short` sections — one record per security: `{symbol, description, instrument, sector, [side,] avg_weight_pct, return_pct, contribution_pct, unrealized_pnl, realized_pnl, still_open}`. The Long/Short table leads with a `Long/Short` column that becomes `side`; symbol rows carry no side key at all. `Open` prints `Yes`/`No` and maps to the boolean `still_open`; anything else the vendor prints there (blank, `-`) renders `null`. The vendor guard-cells the Return column — `< -1,234.56` / `> 100.0` markers that bound a value instead of stating it — and those render `null` and are counted, never truncated into a number. `Total` and `Total <group>` subtotal rows (which print group P&L sums that would double any sum of securities) are excluded and counted.
+Per-security contribution roll-ups from the `Performance by Symbol` and `Performance by Long Short` sections: one record per security: `{symbol, description, instrument, sector, [side,] avg_weight_pct, return_pct, contribution_pct, unrealized_pnl, realized_pnl, still_open}`. The Long/Short table leads with a `Long/Short` column that becomes `side`; symbol rows carry no side key at all. `Open` prints `Yes`/`No` and maps to the boolean `still_open`; anything else the vendor prints there (blank, `-`) renders `null`. The vendor guard-cells the Return column (`< -1,234.56` / `> 100.0` markers that bound a value instead of stating it) and those render `null` and are counted, never truncated into a number. `Total` and `Total <group>` subtotal rows (which print group P&L sums that would double any sum of securities) are excluded and counted.
 
 **Exports:** Analysis CSV; the vector feeds `pa_contrib_m1.csv` (both tables, a `< -12.00` guard-cell, blank P&L cells, a `-` Open cell, `Total` and `Total <group>` rows).
 
@@ -692,7 +692,7 @@ Example output:
 
 ### trade-summary
 
-The period buy/sell roll-up of the `Trade Summary` section: one record per (instrument, currency, symbol) — `{instrument, currency, symbol, description, sector, bought: {quantity, avg_price, proceeds, proceeds_base}, sold: {…}}`. This is **not** [trades](#trades): `trades` reads per-event rows with dates from activity statements, while this section prints one aggregated row per security for the whole analysis window — there are no dates to emit. The eight numeric columns split into the two nested sides by their `Bought` / `Sold` suffixes, and `… in Base` is the export's own base-currency proceeds column: it **echoes the printed cell, never a recomputed conversion** (the export's FX rate is not part of this section). Proceeds signs echo as printed (buys negative, sells positive); a zero side stays printed as zeros. Non-numeric cells (the export's `N/A` average price on a sold-only futures row) render null and are counted.
+The period buy/sell roll-up of the `Trade Summary` section: one record per (instrument, currency, symbol), keys `{instrument, currency, symbol, description, sector, bought: {quantity, avg_price, proceeds, proceeds_base}, sold: {…}}`. This is **not** [trades](#trades): `trades` reads per-event rows with dates from activity statements, while this section prints one aggregated row per security for the whole analysis window; there are no dates to emit. The eight numeric columns split into the two nested sides by their `Bought` / `Sold` suffixes, and `… in Base` is the export's own base-currency proceeds column: it **echoes the printed cell, never a recomputed conversion** (the export's FX rate is not part of this section). Proceeds signs echo as printed (buys negative, sells positive); a zero side stays printed as zeros. Non-numeric cells (the export's `N/A` average price on a sold-only futures row) render null and are counted.
 
 **Exports:** Analysis CSV; the vector feeds `pa_tsum_m1.csv` (both-side stock row, GBP row with differing base proceeds, sold-only futures with `N/A` price, JPY row).
 
@@ -724,7 +724,7 @@ Example output:
 
 ### income
 
-Builds an income statement by posting, per account-year, from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, stock loan, insured deposit), trade commissions, and borrow-fee row counts. The accrual records (Change in Dividend Accruals, Interest Accruals) are reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed. Stock-loan interest and fee are collected wherever they post — by description, not by section — and yield-on-cost is absent because dividends flow over the period while Cost Basis is one snapshot date.
+Builds an income statement by posting, per account-year, from IB's posted USD rows: dividends, withholding tax, interest split by description (credit, debit, borrow fees, stock loan, insured deposit), trade commissions, and borrow-fee row counts. The accrual records (Change in Dividend Accruals, Interest Accruals) are reported beside the postings and labeled, never merged; yield-on-cost is deliberately not computed. Stock-loan interest and fee are collected wherever they post (by description, not by section) and yield-on-cost is absent because dividends flow over the period while Cost Basis is one snapshot date.
 
 **Statements:** Monthly; Vector feeds the single monthly file income_m1.csv; postings roll up to account-year books.
 
@@ -840,7 +840,7 @@ Example output:
 
 ### idle-cash
 
-Answers what uninvested cash actually earns, kept in three honest views never averaged together: the sweep program's own posted rate per bank, the realized view (monthly Credit Interest postings divided by average Cash Report balance, annualized), and the accrual view (Interest Accruals accrued over cash — the accrual block's balance is a running ledger sum, and the cash balance is its denominator). Cash segments (securities / futures / Paxos) are reported separately because they earn different rates.
+Answers what uninvested cash actually earns, kept in three honest views never averaged together: the sweep program's own posted rate per bank, the realized view (monthly Credit Interest postings divided by average Cash Report balance, annualized), and the accrual view (Interest Accruals accrued over cash; the accrual block's balance is a running ledger sum, and the cash balance is its denominator). Cash segments (securities / futures / Paxos) are reported separately because they earn different rates.
 
 **Statements:** Monthly; Vector feeds monthly idle_cash_m1.csv + idle_cash_m2.csv; realized view is monthly postings over month-average cash.
 
@@ -966,7 +966,7 @@ Example output:
 
 ### stock-loan
 
-Extracts the stock-lending ledger: per symbol and currency, Interest Paid to Customer + SYEP Fee Earned summed only under the labeled total_lending_income, plus loan collateral windows and a held-day-weighted annualized yield on collateral. The annual Interest section's stock-loan bucket is compared as a control total only, never added to the detail rows. No annual file in this corpus carries a loan termination record — a closed loan shows only through its fee windows — and no monthly lending series is built, because the Interest rows' text buckets carry no symbol.
+Extracts the stock-lending ledger: per symbol and currency, Interest Paid to Customer + SYEP Fee Earned summed only under the labeled total_lending_income, plus loan collateral windows and a held-day-weighted annualized yield on collateral. The annual Interest section's stock-loan bucket is compared as a control total only, never added to the detail rows. No annual file in this corpus carries a loan termination record (a closed loan shows only through its fee windows) and no monthly lending series is built, because the Interest rows' text buckets carry no symbol.
 
 **Statements:** Annual; Module doc: annual files only; the fixture's Period is January 1 - December 31, 2026 (annual content).
 
@@ -1104,7 +1104,7 @@ Example output:
 
 ### weights
 
-Position weights on a calendar built from one Open Positions snapshot per file end date: a class stack read from NAV table 1 and a symbol stack converted at each file's Base Currency Exchange Rate as signed percent of NAV, option legs grouped into (root, expiry) units reporting net/gross premium weight. Futures stay an overlay sum, never a slice, with a per-file NAV closure check. The class stack reads NAV table 1 directly and skips indented sub-rows — they are components of their parent, and keeping them would double the stack. Option unit weights are premium notional on both net and gross; capped risk is a separate ledger. Snapshots show overnight positions only — an intraday round trip appears nowhere.
+Position weights on a calendar built from one Open Positions snapshot per file end date: a class stack read from NAV table 1 and a symbol stack converted at each file's Base Currency Exchange Rate as signed percent of NAV, option legs grouped into (root, expiry) units reporting net/gross premium weight. Futures stay an overlay sum, never a slice, with a per-file NAV closure check. The class stack reads NAV table 1 directly and skips indented sub-rows: they are components of their parent, and keeping them would double the stack. Option unit weights are premium notional on both net and gross; capped risk is a separate ledger. Snapshots show overnight positions only; an intraday round trip appears nowhere.
 
 **Statements:** Daily; Built as a calendar from daily snapshots; fixtures weight_d1/weight_d2 are single-day files (Sep 8 / Sep 9, 2026).
 
@@ -1160,7 +1160,7 @@ Example output:
 
 Computes gross (sum of absolute Value) and net exposure over NAV per snapshot file, converting positions at the same file's Base Currency Exchange Rate and including cash legs in both numerators as a labeled choice (gross = |positions| + cash, net = positions + cash). Futures `Value` is full notional and option `Value` is premium notional, as the export prints them; capped-risk sizing is a separate idea and never mixed in. Verifies Value == Close Price x Mult x Quantity per row; snapshots see overnight positions only and no margin data exists in statements.
 
-**Statements:** Any cadence (one point per file); Per snapshot file with the same file's NAV as denominator; the vector pins a monthly (lev_m1.csv) and a daily (weight_d1.csv) side by side.
+**Statements:** Any frequency (one point per file); Per snapshot file with the same file's NAV as denominator; the vector pins a monthly (lev_m1.csv) and a daily (weight_d1.csv) side by side.
 
 Example output:
 
@@ -1258,7 +1258,7 @@ Example output:
 
 ### symbol-pnl
 
-Per-symbol all-in P&L on the latest snapshot view: Realized Total from the newest Realized & Unrealized Performance Summary plus the change in Unrealized Total against the prior period-end snapshot, plus dividends, minus borrow fee. Only the all_in column is additive-safe, since delta_unrealized spans opens/closes and price drift. A symbol absent from the latest summary contributes nothing, and option roots are not rolled up into their underlying — there is no x-ray view.
+Per-symbol all-in P&L on the latest snapshot view: Realized Total from the newest Realized & Unrealized Performance Summary plus the change in Unrealized Total against the prior period-end snapshot, plus dividends, minus borrow fee. Only the all_in column is additive-safe, since delta_unrealized spans opens/closes and price drift. A symbol absent from the latest summary contributes nothing, and option roots are not rolled up into their underlying; there is no x-ray view.
 
 **Statements:** Monthly; Vector runs on two month-end snapshots (symbol_pnl_m1a/m1b, Sep and Oct); the delta needs consecutive period-end summaries.
 
@@ -1293,13 +1293,13 @@ Example output:
 
 ### nav-series
 
-The NAV chain — one target, both families. From activity statements it is one record per statement block of the `Change in Combined NAV` EAV: starting/ending value, each change component, all-in P&L (Ending - Start - Deposits & Withdrawals) and the block's self-reconciliation. An absent component is reported null and counted as 0 in the identity, so it is never mistaken for a printed zero.
+The NAV chain: one target, both families. From activity statements it is one record per statement block of the `Change in Combined NAV` EAV: starting/ending value, each change component, all-in P&L (Ending - Start - Deposits & Withdrawals) and the block's self-reconciliation. An absent component is reported null and counted as 0 in the identity, so it is never mistaken for a printed zero.
 
-From a portfolio-analysis export it is one POINT record per period (daily exports: one per business day), harvested from the `NAV` column the `Allocation by …` sections print — deduped across the paired sections. `flows_net` sums same-day `Deposits & Withdrawals` `Amount` rows; `identity_exact` checks the chain `closing_t = closing_{t-1} × (1 + r_t/100) + flows_t`, where `r_t` is the file's own printed portfolio return for that period (`return-series`' scope column) and the head is seeded by `Key Statistics BeginningNAV` — never by a derived value. It renders `null` when the chain is unevaluable (no printed return or anchor for the period); residuals are counted in a note, never adjusted. A file that prints no `NAV` column simply yields no points.
+From a portfolio-analysis export it is one POINT record per period (daily exports: one per business day), harvested from the `NAV` column the `Allocation by …` sections print, deduped across the paired sections. `flows_net` sums same-day `Deposits & Withdrawals` `Amount` rows; `identity_exact` checks the chain `closing_t = closing_{t-1} × (1 + r_t/100) + flows_t`, where `r_t` is the file's own printed portfolio return for that period (`return-series`' scope column) and the head is seeded by `Key Statistics BeginningNAV`, never by a derived value. It renders `null` when the chain is unevaluable (no printed return or anchor for the period); residuals are counted in a note, never adjusted. A file that prints no `NAV` column simply yields no points.
 
-**Statements:** Any cadence; one record per fed file, daily or period record: the vector holds a daily record (Sep 8) and a month-range record fed from daily_sample.csv + monthly_sample.csv. Flex XML files feed the same chain: the header arrives under the raw `ChangeInNAV` tag, and when the stated period text does not parse the record falls back to the statement's `Period From`/`Period To` dates (equal endpoints make a daily record, as in a daily Activity Flex).
+**Statements:** Any frequency; one record per fed file, daily or period record: the vector holds a daily record (Sep 8) and a month-range record fed from daily_sample.csv + monthly_sample.csv. Flex XML files feed the same chain: the header arrives under the raw `ChangeInNAV` tag, and when the stated period text does not parse the record falls back to the statement's `Period From`/`Period To` dates (equal endpoints make a daily record, as in a daily Activity Flex).
 
-**Portfolio exports:** any cadence; points and blocks never mix inside one file — portfolio files yield only points. The vector `portfolio_daily.json` pins the daily point head (`identity_exact: true` at the seeded head); `portfolio_stream.json` pins the monthly rollup head. When a session spans accounts, points carry `account` like every stamped target.
+**Portfolio exports:** any frequency; points and blocks never mix inside one file (portfolio files yield only points). The vector `portfolio_daily.json` pins the daily point head (`identity_exact: true` at the seeded head); `portfolio_stream.json` pins the monthly rollup head. When a session spans accounts, points carry `account` like every stamped target.
 
 Example output (portfolio daily export; one point per business day):
 
@@ -1362,7 +1362,7 @@ Example output:
 
 IB's own time-weighted return per statement period, read from NAV table 2's Time Weighted Rate of Return column where present and from the NAV chain (End - Start - Deposits & Withdrawals) / Start as fallback. Periods chain multiplicatively into cumulative and annualized figures; the TWR column is never averaged.
 
-**Statements:** Any cadence (one point per file); Every file can carry two Net Asset Value tables; expected records mix a day period with monthly periods, chained multiplicatively.
+**Statements:** Any frequency (one point per file); Every file can carry two Net Asset Value tables; expected records mix a day period with monthly periods, chained multiplicatively.
 
 Example output:
 
@@ -1395,7 +1395,7 @@ Example output:
 
 Money-weighted return per statement period, which IB does not publish: solves prior x (1+r) + sum of flow_i x (1+r)^e_i = current by bisection over dated Deposits & Withdrawals rows (or the net D&W key as one midpoint flow), annualized to (1+r)^(365/D)-1, alongside period P&L over start, end, and days-weighted denominators. Dividends and interest are not flows.
 
-**Statements:** Any cadence (one point per file); Solves one record per file's period; fixtures span monthly and annual frequency (monthly_sample.csv, xirr_annual.csv).
+**Statements:** Any frequency (one point per file); Solves one record per file's period; fixtures span monthly and annual frequency (monthly_sample.csv, xirr_annual.csv).
 
 **Knob:** `?rf=` (annual decimal, |rf| ≤ 0.5) adds per-record `excess_return_annualized` = xirr_annualized − rf plus a root `"rf"` echo; without the knob neither appears.
 
@@ -1431,7 +1431,7 @@ Example output:
 
 ### flow-timing
 
-Measures whether the owner's own deposits and withdrawals helped or hurt: the behavior gap XIRR − chained TWR over the period-level NAV curve built from each file's Change in NAV block, plus an event study classifying every non-zero-flow period as bought/sold strength or weakness against surrounding NAV drift. NAV is priced at period end — the Change in NAV block is one number per period — and the dated rows ship in `dated_flows` as listed events, never re-priced within the period.
+Measures whether the owner's own deposits and withdrawals helped or hurt: the behavior gap XIRR − chained TWR over the period-level NAV curve built from each file's Change in NAV block, plus an event study classifying every non-zero-flow period as bought/sold strength or weakness against surrounding NAV drift. NAV is priced at period end (the Change in NAV block is one number per period) and the dated rows ship in `dated_flows` as listed events, never re-priced within the period.
 
 **Statements:** Monthly; Vector feeds four monthly files flow_m1.csv–flow_m4.csv; the EAV NAV block gives one number per period (month).
 
@@ -1579,9 +1579,9 @@ Example output (daily record, defaults):
 
 ### attribution
 
-Maps the Change in Combined NAV EAV keys of each statement block into buckets (income, fees, tax, fx, flows, mtm) and reports the residual of IB's own ledger identity (Ending minus Starting minus bucketed keys), structurally 0 in well-formed blocks. A bucket renders `null` when none of its EAV keys appears in the block — an absent block, not a zero.
+Maps the Change in Combined NAV EAV keys of each statement block into buckets (income, fees, tax, fx, flows, mtm) and reports the residual of IB's own ledger identity (Ending minus Starting minus bucketed keys), structurally 0 in well-formed blocks. A bucket renders `null` when none of its EAV keys appears in the block, an absent block, not a zero.
 
-**Statements:** Any cadence; one record per fed file, daily or period record: vector feeds daily_sample (frequency "daily") + monthly_sample (frequency "monthly"). Flex XML files resolve the same way as nav-series (raw `ChangeInNAV` header, `Period From`/`Period To` fallback).
+**Statements:** Any frequency; one record per fed file, daily or period record: vector feeds daily_sample (frequency "daily") + monthly_sample (frequency "monthly"). Flex XML files resolve the same way as nav-series (raw `ChangeInNAV` header, `Period From`/`Period To` fallback).
 
 Example output:
 
@@ -1621,7 +1621,7 @@ Example output:
 
 ### capital-base
 
-Expresses the per-leg dollar ledger (trades realized + commission, dividends, interest, borrow fees) as percent levels against declared capital K: notional (100k/500k/2M), family-nav (time-average of file Ending Values), or vol-target. K is constant, never compounded; Sharpe, Recovery and PF are identical across bases: the level is the convention, the ratios are the fact. Levels annualize additively (cum x periods per year), never CAGR — compounding a constant-K level would invent reinvestment the dollar ledger never did. A margin-consumed base is not offered: no export in this statement family carries any margin field.
+Expresses the per-leg dollar ledger (trades realized + commission, dividends, interest, borrow fees) as percent levels against declared capital K: notional (100k/500k/2M), family-nav (time-average of file Ending Values), or vol-target. K is constant, never compounded; Sharpe, Recovery and PF are identical across bases: the level is the convention, the ratios are the fact. Levels annualize additively (cum x periods per year), never CAGR; compounding a constant-K level would invent reinvestment the dollar ledger never did. A margin-consumed base is not offered: no export in this statement family carries any margin field.
 
 **Statements:** Monthly; Vector uses cap_m1..cap_m3 monthlies; the family-nav base K needs multiple monthly Ending Values (min/max disclosed).
 
@@ -1698,7 +1698,7 @@ Example output:
 
 Dollars per attributed account, before any convention: per leg per file period, sums Account-tagged USD rows (Trades Realized P/L + Comm/Fee, Dividends, Interest, Borrow Fee), dropping non-USD rows; files sharing a (leg, period) key overwrite. Adds the capital-free metrics (dollar MaxDD, Sharpe, Recovery, PF): realized + carry only, since open marks carry no Account, and dividend accruals stay out. Sharpe uses the population sd of the period series, annualized by the median spacing between periods. Deposits & Withdrawals never name a member, so a cumulative ledger equals a sub's balance only if its master never funded it.
 
-**Statements:** Any cadence (one point per file); Keys the ledger on the file's own Period: each fixture (ledger_m1-m3, single-day Periods Sep 1/2/3) contributes one point per leg.
+**Statements:** Any frequency (one point per file); Keys the ledger on the file's own Period: each fixture (ledger_m1-m3, single-day Periods Sep 1/2/3) contributes one point per leg.
 
 Example output:
 
@@ -1764,7 +1764,7 @@ Example output:
 
 ### subset-ledger
 
-The dollar ledger with the root taking the account's place: per selected root, USD rows for Trades Realized P/L + Comm/Fee, Dividends postings and Borrow Fees, booked by the file's Period, with the K-invariant metric set. No subset NAV exists, so nothing divides by capital: no percent-return, no subset TWR, no percent-drawdown, only levels against a declared K. Dividends enter as postings matched by the ticker in their description; accruals stay out. A root that prints no record was never traded — or is misspelled; check the `ticker-map` vocabulary.
+The dollar ledger with the root taking the account's place: per selected root, USD rows for Trades Realized P/L + Comm/Fee, Dividends postings and Borrow Fees, booked by the file's Period, with the K-invariant metric set. No subset NAV exists, so nothing divides by capital: no percent-return, no subset TWR, no percent-drawdown, only levels against a declared K. Dividends enter as postings matched by the ticker in their description; accruals stay out. A root that prints no record was never traded or is misspelled; check the `ticker-map` output.
 
 **Statements:** Monthly; Fixtures sel_m1/sel_m2 are monthly Periods (Jan and Feb 2026); the vector's subset_periods are month ranges.
 
@@ -1873,7 +1873,7 @@ Example output:
 
 ### trades
 
-Execution structure from the repeating Trades blocks (read via column aliases so no asset-category variant is dropped): fills deduplicated across overlapping files, FIFO-matched into trades for hold-duration percentiles and hour histograms, with Realized P/L summed over close rows only. A close with no open lot is left-censored: hold unknown, P&L still counted. Fill stamps keep the file's printed zone (undeclared; IB convention US Eastern) and are never re-stamped; the session split is option vs other only — futures-vs-stocks would need instrument metadata the Trades section does not carry.
+Execution structure from the repeating Trades blocks (read via column aliases so no asset-category variant is dropped): fills deduplicated across overlapping files, FIFO-matched into trades for hold-duration percentiles and hour histograms, with Realized P/L summed over close rows only. A close with no open lot is left-censored: hold unknown, P&L still counted. Fill stamps keep the file's printed zone (undeclared; IB convention US Eastern) and are never re-stamped; the session split is option vs other only: futures-vs-stocks would need instrument metadata the Trades section does not carry.
 
 **Statements:** Monthly; Fixture trades_m1.csv (September monthly); dedups rows across overlapping files and reads daily and annual block variants (annuals drop the Account column).
 
@@ -1905,7 +1905,7 @@ Example output:
 
 ### wash-sales
 
-Probable wash-sale disallowed-loss flags: close rows with negative Realized P/L are matched against same-symbol buys within plus/minus 30 calendar days (greedy in date order), flagged as |loss| x matched / closed per symbol. The total is an upper bound on probable disallowed loss, never "your wash sales"; authoritative amounts live on the 1099/1042-S. Buys counted are open-code fills only — assignment and expiry markers are bookkeeping rows — and retirement-account and cross-account legs are out of scope.
+Probable wash-sale disallowed-loss flags: close rows with negative Realized P/L are matched against same-symbol buys within plus/minus 30 calendar days (greedy in date order), flagged as |loss| x matched / closed per symbol. The total is an upper bound on probable disallowed loss, never "your wash sales"; authoritative amounts live on the 1099/1042-S. Buys counted are open-code fills only (assignment and expiry markers are bookkeeping rows) and retirement-account and cross-account legs are out of scope.
 
 **Statements:** Monthly; Fixture wash_m1.csv (Period Jan 1 - Jun 30 2026); matching needs dated Trades rows within a 30-day window of each loss close.
 
@@ -2006,7 +2006,7 @@ Example output:
 
 ### family-stated
 
-Reports the family exactly as the statements state it: the stated Account, Account Type, Account Capabilities and Accounts Included members, plus row counts of `Account`-tagged activity sections per named account and where family-only blocks (Net Asset Value, Change in Combined NAV, the TWR cell) appear. No derivation; it is the ground map of which numbers carry an Account column and which exist only at family level. Row counts sum every fed file — overlapping dailies/monthly periods double-count rows by design, because this target reports what the statements printed, not a dedup.
+Reports the family exactly as the statements state it: the stated Account, Account Type, Account Capabilities and Accounts Included members, plus row counts of `Account`-tagged activity sections per named account and where family-only blocks (Net Asset Value, Change in Combined NAV, the TWR cell) appear. No derivation; it is the ground map of which numbers carry an Account column and which exist only at family level. Row counts sum every fed file: overlapping dailies/monthly periods double-count rows by design, because this target reports what the statements printed, not a dedup.
 
 **Statements:** Monthly; Vector feeds the two consolidated monthlies family_m1.csv + family_m2.csv; row counts sum every fed file.
 
@@ -2047,7 +2047,7 @@ Example output:
 
 Answers "is this a family statement" with five string-level signals per file, no interpretation: combined marker, Accounts Included leg count, Master Name/Account Type hierarchy, the raw Header-row Change in Combined NAV vs Change in NAV twin, and an Account column on activity sections, plus member_rows and a classified combine_reason. The parser aliases NAV data rows into the combined block, so only the raw Header-row tag distinguishes a true twin from nav-only.
 
-**Statements:** Any cadence; Signals are per fed file and cadence-free; vector uses family_m1..family_m3, one detection each.
+**Statements:** Any frequency; Signals are per fed file and frequency-free; vector uses family_m1..family_m3, one detection each.
 
 Example output:
 

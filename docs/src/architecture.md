@@ -21,7 +21,7 @@ crate never opens a file itself.
 ## C ABI
 
 The `crates/statementkit-c` crate is the single stable boundary every
-binding rides on, so its rules are the library's rules. `#[repr(C)]`
+binding builds on, so its rules are the library's rules. `#[repr(C)]`
 status enums are the only error channel, results arrive through
 out-parameters, and `catch_unwind` at every entry point surfaces a
 Rust panic as `SK_PANIC`, never as an unwind into C. The header
@@ -78,13 +78,11 @@ sk_session_open ─▶ sk_session_feed* ─▶ sk_session_end_file ─▶ (more 
   (per-unit accounts, period bounds and generation time): in two calls: sk_session_report_len for the byte length, then sk_session_report into a
   buffer of at least `len + 1` bytes (result is NUL-terminated). Too
   small a capacity is `SK_INVALID` with the buffer untouched.
-ffer of at least `len + 1` bytes (result is NUL-terminated). Too
-  small a capacity is `SK_INVALID` with the buffer untouched.
 - **Destroy.** sk_session_close releases the session.
 
 ### Ingest formats and the decoder seam
 
-The first content byte of a file selects the decoder and stays sticky
+The first content byte of a file selects the decoder and stays fixed
 until the file ends: `<` (after BOM and whitespace) means **Flex XML**,
 anything else means CSV. Both decoders meet at one seam (the same
 `section | row-type | cells…` row protocol the CSV files already
@@ -93,21 +91,21 @@ targets are format-blind past that point.
 
 ```text
 feed bytes ─▶ feeder (CSV lines │ XML byte FSM)
-                 │  flexmap: frozen element/attribute vocabulary
+                 │  flexmap: fixed element/attribute names
                  ▼
         section | row type | cells…   (one row protocol)
                  ▼
         session sections ─▶ targets ─▶ report
 ```
 
-In the XML leg the FSM is resumable (any chunk split yields the same
+In the XML path the FSM is resumable (any chunk split yields the same
 report); malformed elements count into `bad_rows`; one
 `FlexStatement` block is one file unit: its statement attributes
 become the `Statement` meta rows, including a synthesized `Period`.
-Wide XML sections (cash report, accruals, NAV) unfold to the long
+Wide XML sections (cash report, accruals, NAV) expand into the long
 CSV-twin shape; every element and attribute name resolves through the
-frozen tables in `flexmap.rs`, with a visible Title-Cased fallback for
-vocabulary the vendor adds later.
+fixed tables in `flexmap.rs`, with a visible Title-Cased fallback for
+names the vendor adds later.
 
 In bindings this lifecycle becomes idiomatic objects (Python
 `Session` as a context manager, Java `Session` as `AutoCloseable`, Go
@@ -123,7 +121,7 @@ drill that catches it; see [Test vectors](vectors.md).
 
 | Binding | Mechanism | Why |
 |---------|-----------|-----|
-| C       | header + static/shared lib | the baseline every other layer rides on |
+| C       | header + static/shared lib | the baseline every other layer builds on |
 | Python  | ctypes | zero dependencies; native lib bundled in wheels |
 | Node    | raw WASM | zero npm deps, zero native toolchain for users |
 | Java    | Panama FFM (JDK 22+) | no JNI, no codegen; natives embedded in the jar |

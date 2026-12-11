@@ -19,7 +19,7 @@ same shared vectors, so any behavioral difference between two of them
 is a bug (see [Test vectors](vectors.md)). Usage is uniform too: open a
 streaming session over a selection of named extractors (targets), feed
 it files, take one compact JSON report carrying one fragment per
-selected target plus a `meta` block describing what was fed — per unit
+selected target plus a `meta` block describing what was fed: per unit
 its format (`ibkr-stmt-csv`, `ibkr-flex-xml`, or `ibkr-portfolio-csv`),
 accounts and period,
 and per file its byte and row counters. See [Architecture](architecture.md) and
@@ -43,7 +43,7 @@ with Session(["holdings", "return-series"]) as s:   # portfolio-analysis export
 ```
 
 Which fields each report makes available is mapped in
-[Extractors — Fields by report](extractors.md#fields-by-report).
+[Extractors: Fields by report](extractors.md#fields-by-report).
 
 ## Install
 

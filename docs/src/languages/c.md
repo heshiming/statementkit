@@ -12,7 +12,7 @@ cargo build --release -p statementkit-c
 
 ## Streaming session
 
-One streaming session reads every supported input — Interactive
+One streaming session reads every supported input: Interactive
 Brokers activity-statement CSV and Flex XML exports and the
 portfolio-analysis export CSV. Read a statement
 file, feed its bytes, take the report; the format is detected from
@@ -58,8 +58,8 @@ free(data);
 `-I crates/statementkit-c/include target/release/libstatementkit_c.a
 -lm -ldl -lpthread`.)
 
-A Flex XML export — `tests/fixtures/flex_sample.xml` is the synthetic
-fixture every binding runs against — goes through the same calls:
+A Flex XML export (`tests/fixtures/flex_sample.xml`, the synthetic
+fixture every binding runs against) goes through the same calls:
 `fopen` the XML file, feed its bytes, take the report.
 
 ## Selected extractors
@@ -164,7 +164,7 @@ an analysis file simply render their empty shapes, except
 run the shared `portfolio_stream.json` envelope over the full-section
 synthetic specimen, so a binding that reads the export differently
 from Rust fails CI.
-Portfolio exports print at two cadences, told apart by
+Portfolio exports print at two frequencies, told apart by
 `meta.files[*].frequency`: monthly files carry one series row per
 period, daily files one per business day; the shared
 `portfolio_daily.json` envelope pins the daily record shapes.

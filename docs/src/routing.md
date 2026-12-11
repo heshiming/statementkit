@@ -2,22 +2,22 @@
 
 Three report encodings describe the same account: the activity
 statement (CSV), the portfolio-analysis export (CSV), and the Flex XML
-statement. Much of what each prints is the same underlying fact — the
-same trades, the same dividends, the same end-of-period NAV — printed
-under different section titles, column names, shapes and cadences.
-Routing is how the library collapses that overlap before any extractor
-runs: every fact reaches its target under one canonical name,
-whichever report carried it.
+statement. Much of what each prints is the same underlying fact, the
+same trades, the same dividends, the same end-of-period NAV, printed
+under different section titles, column names, shapes and frequencies.
+Routing is how the library merges that duplication before any extractor
+runs: every fact reaches its target under one canonical name, whichever
+report carried it.
 
 The invariant behind every rule on this page: **inputs rename; output
 names never change.** Canonical section and field names follow the
-names the targets read, then the CSV-family headers, then general
-finance vocabulary. Vendor tokens stop at the projection; output
-vocabulary never shifts because a different report was fed.
+names the targets read, then the CSV-family headers, then plain finance
+names. Vendor tokens stop at the projection; output names never shift
+because a different report was fed.
 
 ## The three encodings
 
-| encoding | `meta.files[*].format` | grain | structure |
+| encoding | `meta.files[*].format` | granularity | structure |
 |---|---|---|---|
 | activity statement CSV | `ibkr-stmt-csv` | one period per file | `Statement` meta rows + `Section,Header` / `Section,Data` rows |
 | portfolio-analysis export CSV | `ibkr-portfolio-csv` | one analysis window per file: time series (monthly or daily), as-of snapshots, period rollups | same row protocol plus a `MetaInfo` row type and an `Introduction` section |
@@ -34,18 +34,18 @@ targets are format-blind.
 
 Each encoding gets one projection onto a single row protocol
 (`Section | RowType | cells…`). Three named layers do the work;
-everything downstream reads one grammar.
+everything downstream reads one shape.
 
 ```text
  activity statement CSV    portfolio-analysis CSV        Flex XML
  one period per file       one window per file           one block per unit
           │                        │                           │
           │                        ▼                           ▼
-          │               pamap retitles 3            flexmap (frozen tables):
+          │               pamap retitles 3            flexmap (fixed tables):
           │               sections at open:           element → section title,
           │               Deposits And                attribute → field name,
           │               Withdrawals →               dates to ISO, wide rows
-          │               Deposits &                  unfold, StmtFunds lines
+          │               Deposits &                  expand, StmtFunds lines
           │               Withdrawals,                route by activityCode
           │               Interest Details →
           │               Interest (+ column
@@ -64,21 +64,21 @@ everything downstream reads one grammar.
   decoders emit the same row protocol, so section bookkeeping,
   counters, meta and targets are shared. See
   [Architecture](architecture.md#ingest-formats-and-the-decoder-seam).
-- **`flexmap`** (`flexmap.rs`): a frozen table maps each Flex element
-  to its CSV-twin section title (79 entries) and each attribute to the
-  canonical field name (637 entries). Wide XML rows unfold to the
-  long CSV shape (cash report, NAV classes, accruals, change in NAV);
-  per-section prefix tables pin the CSV twin's column order;
-  `tradeDate` + `time` collapse into the single `Date/Time` field.
-  Vocabulary the vendor adds later falls back to visible Title-Casing
+- **`flexmap`** (`flexmap.rs`): a fixed lookup table maps each Flex
+  element to its CSV-twin section title (79 entries) and each
+  attribute to the canonical field name (637 entries). Wide XML rows
+  expand into the long CSV shape (cash report, NAV classes, accruals,
+  change in NAV); per-section prefix tables pin the CSV twin's column
+  order; `tradeDate` + `time` collapse into the single `Date/Time`
+  field. Names the vendor adds later fall back to visible Title-Casing
   rather than a silent guess.
 - **`pamap`** (`session.rs`): the three portfolio-analysis sections
-  whose content duplicates an activity grammar are retitled at section
-  open, columns renamed with them; every other analysis title stays
-  raw.
+  whose content duplicates an activity-statement section are retitled
+  at section open, columns renamed with them; every other analysis
+  title keeps its raw name.
 - **The session retag**: activity CSVs print `Change in NAV` data rows
-  under the `Change in Combined NAV` header; the XML leg's header
-  arrives under the raw tag. One retag makes both legs present one
+  under the `Change in Combined NAV` header; the XML path's header
+  arrives under the raw tag. One retag makes both paths present one
   section.
 
 ## Where the reports overlap
@@ -88,29 +88,29 @@ routes to:
 
 | fact | activity CSV | portfolio-analysis CSV | Flex XML | canonical section |
 |---|---|---|---|---|
-| trades | `Trades` | `Trade Summary` — rolled to instrument×currency, a *different* grammar, not merged | `Trades`/`Trade` rows; `tradeDate`+`time` → `Date/Time` | `Trades` |
+| trades | `Trades` | `Trade Summary` (rolled to instrument×currency, a *different* shape, not merged) | `Trades`/`Trade` rows; `tradeDate`+`time` → `Date/Time` | `Trades` |
 | cash flows | `Deposits & Withdrawals` | `Deposits And Withdrawals` (`Date`→`Settle Date`) | `StmtFunds` `DEP`/`WITH` | `Deposits & Withdrawals` |
 | interest | `Interest` (per-currency rows) | `Interest Details` (already base-currency; no `Currency` column) | `StmtFunds` `DINT`/`CINT` | `Interest` |
 | dividends | `Dividends` | `Dividends` (`PayDate`→`Pay Date`, `Ex-Date`→`Ex Date`) | `StmtFunds` `DIV` (carries a real `Symbol`) | `Dividends` |
-| NAV curve | `Change in NAV` rows on the `Change in Combined NAV` EAV | the `NAV` column of the `Allocation by …` sections | `ChangeInNAV` (EAV unfold) | see [nav-series](#same-field-different-report) below |
-| asset-class totals | `Net Asset Value` class table | (analysis-only allocation sections) | `EquitySummaryInBase` wide row unfolds to class rows | `Net Asset Value` |
-| cash balances | `Cash Report` | — | `CashReportCurrency` wide rows unfold per bucket | `Cash Report` |
-| borrow fees | `Borrow Fee Details` | — | `HardToBorrowDetail(s)` | `Borrow Fee Details` |
-| realized/unrealized P/L | `Realized & Unrealized Performance Summary` | — | `FIFOPerformanceSummary*` (`totalRealizedPnl`→`Realized Total`) | same title |
+| NAV curve | `Change in NAV` rows on the `Change in Combined NAV` EAV | the `NAV` column of the `Allocation by …` sections | `ChangeInNAV` (EAV expand) | see [nav-series](#same-field-different-report) below |
+| asset-class totals | `Net Asset Value` class table | (analysis-only allocation sections) | `EquitySummaryInBase` wide row expands to class rows | `Net Asset Value` |
+| cash balances | `Cash Report` | none | `CashReportCurrency` wide rows expand per bucket | `Cash Report` |
+| borrow fees | `Borrow Fee Details` | none | `HardToBorrowDetail(s)` | `Borrow Fee Details` |
+| realized/unrealized P/L | `Realized & Unrealized Performance Summary` | none | `FIFOPerformanceSummary*` (`totalRealizedPnl`→`Realized Total`) | same title |
 | account scope | `Statement` `Account` row | `Introduction` entity row | `FlexStatement/@accountId` + `AccountInformation` | unit meta |
 | period | `Period From` / `Period To` rows | `MetaInfo` `Analysis Period` / `As Of` | `@fromDate` / `@toDate` (ISO-adapted) | unit meta |
 | base currency | `Statement` `Currency` row | `Introduction BaseCurrency` | `AccountInformation/@currency` | unit meta |
 
-The last three rows are the meta convergence: three vocabularies fill
+The last three rows are the meta convergence: three sets of names fill
 the same `meta.files[*]` entry (accounts, `from`/`to`, currency), the
 `meta.accounts` union, and the decision whether records stamp an
 `account` key.
 
 ## Same field, different report
 
-An extractor's fragment is one grammar regardless of the feed. Event
-sections are the clearest case — three encodings converge on one
-canonical section, and the target reads it once:
+An extractor's fragment has one shape regardless of the feed. Event
+sections show the pattern most clearly: three encodings converge on
+one canonical section, and the target reads it once:
 
 ```text
  activity CSV          portfolio-analysis CSV        Flex XML
@@ -131,13 +131,14 @@ canonical section, and the target reads it once:
 ```
 
 `Dividends` and `Deposits & Withdrawals` follow the identical shape.
-Per-currency-to-base conversion is the one deliberate asymmetry: the
-activity and Flex legs print non-base rows the targets hold out of
-base-currency sums, while the analysis leg's projected rows arrive
+Per-currency-to-base conversion is the one deliberate difference: the
+activity and Flex paths print non-base rows the targets hold out of
+base-currency sums, while the analysis path's projected rows arrive
 already converted.
 
-The NAV curve shows the other pattern — one fragment, two record
-shapes, because the reports carry different grains of the same fact:
+The NAV curve shows the other pattern: one fragment, two record
+shapes, because the reports carry the same fact at different
+granularity:
 
 ```text
  activity CSV / Flex XML                portfolio-analysis CSV
@@ -158,13 +159,13 @@ shapes, because the reports carry different grains of the same fact:
             block and point records side by side
 ```
 
-The same convergence — different source, same output key — appears
-across the report:
+The same convergence appears across the report: different source,
+same output key.
 
 | output field | fed from |
 |---|---|
 | `nav-series.records[].closing_nav` | the EAV `Ending Value` row (activity/Flex) or the `NAV` column (analysis) |
-| `nav-series.records[].flows_net` | same-day `Deposits & Withdrawals` rows — the projected analysis title or the Flex `DEP`/`WITH` projection alike |
+| `nav-series.records[].flows_net` | same-day `Deposits & Withdrawals` rows, under either the projected analysis title or the Flex `DEP`/`WITH` projection |
 | `interest.received_usd` / `paid_usd` | `Interest` rows from any of the three encodings; the amount sign decides the side |
 | `xirr.flows[]` | the flows section from any family |
 | `leverage.snapshots[].cash_total` | the CSV twin's `Total Cash` label row or the Flex projection's `Ending Cash` row label |
@@ -172,15 +173,16 @@ across the report:
 
 ## What does not merge
 
-Routing collapses real duplicates; it does not invent equivalences.
-Where reports genuinely differ, the difference survives on purpose:
+Routing merges duplicates that are real; it does not invent
+equivalences. Where reports genuinely differ, the difference survives
+on purpose:
 
 - Analysis-only sections (`Key Statistics`, `Risk Measures Benchmark
   Comparison`, `Concentration`, …) keep their raw titles and feed the
   analysis-only targets (`perf-summary`, `risk-measures`,
   `concentration`, …). Activity files print no such sections and those
   fragments keep their empty shape.
-- The analysis `Trade Summary` is a rolled grain, not a `Trades`
+- The analysis `Trade Summary` is a rolled-up summary, not a `Trades`
   duplicate; it feeds `trade-summary`, and feeding a portfolio file
   never fills `trades`.
 - Flex `StmtFunds` lines whose `activityCode` has no activity-CSV twin
@@ -198,10 +200,9 @@ Where reports genuinely differ, the difference survives on purpose:
 
 A CSV export and its Flex XML twin of the same statement project to
 identical section titles, field names and row counts, and their
-fragments are field-identical — "a CSV export and its Flex XML twin
-produce field-identical fragments" is a tested claim, pinned by the
+fragments are field-identical. That claim is tested, pinned by the
 shared vectors (`flex_stream.json`, `flex_full.json`) that all four
-binding suites run. The contamination contract is its mirror image:
-feeding one family never perturbs the other family's fragments. The
-per-target sections of [Extractors](extractors.md) name the exact
-sections and output keys each route delivers.
+binding suites run. The isolation contract is its reverse: feeding one
+family never changes the other family's fragments. The per-target
+sections of [Extractors](extractors.md) name the exact sections and
+output keys each route delivers.
