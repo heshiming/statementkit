@@ -112,6 +112,11 @@ impl Target for Leverage {
             }
             "Forex Balances" => {
                 self.cur.has_fx_block = true;
+                // Some exports print an asset-category subtotal row;
+                // summing it with the legs double-counts.
+                if row.cell("Asset Category").map(|c| c.trim()) == Some("Total") {
+                    return;
+                }
                 if let Some(v) = dec(row.cell("Value in USD")) {
                     self.cur.fx_usd = self.cur.fx_usd + v;
                 }

@@ -1,0 +1,14 @@
+Statement,Header,Account ID,Currency,Period,When Generated
+Statement,Data,Account ID,AAA0000001
+Statement,Data,Currency,USD
+Statement,Data,Period,"February 1, 2026 - February 28, 2026"
+Statement,Data,When Generated,"March 2, 2026, 04:00:00 EDT"
+Cash Report,Header,Currency Summary,Currency,Base Currency,Total,Securities,Futures,Paxos,,,
+Cash Report,Data,Total Cash Base Currency,USD,USD,100.00,100.00,0.00,0.00,,,
+Forex Balances,Header,Asset Category,Currency,Description,Quantity,Cost Price,Cost Basis in USD,Close Price,Value in USD
+Forex Balances,Data,Forex,EUR.USD,long EUR/USD,100000,1.10,110000.00,1.10,30.00
+Forex Balances,Data,Forex,JPY.USD,short JPY/USD,-5000000,0.01,50000.00,0.01,20.00
+Forex Balances,Data,Total,,,,,160000.00,,50.00
+Net Asset Value,Header,Asset Class,Prior Total,Current Total,Change,Change%
+Net Asset Value,Data,Cash,140.00,150.00,10.00,7.14
+Net Asset Value,Data,Total,140.00,150.00,10.00,7.14
