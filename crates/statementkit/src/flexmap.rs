@@ -1144,9 +1144,29 @@ pub fn reshape(section: &str, attrs: &[(String, String)]) -> Vec<Vec<(String, St
         "Change in NAV" => unfold_nav(attrs),
         "Cash Report" => unfold_cash(attrs),
         "Net Asset Value" => unfold_nav_classes(attrs),
-        _ => vec![row_pairs(attrs)],
+        _ => {
+            let mut row = row_pairs(attrs);
+            for (sec, from, to) in SECTION_ALIASES {
+                if section == sec {
+                    if let Some(p) = row.iter_mut().find(|(n, _)| n == from) {
+                        p.0 = to.to_string();
+                    }
+                }
+            }
+            vec![row]
+        }
     }
 }
+
+/// CSV-twin column names a section prints that the global attr table
+/// cannot express without breaking other sections' readers. `value`
+/// renders "Value" everywhere else; only the FX-position twin is the
+/// CSV "Value in USD" column. `fxCurrency` stays "Currency Pair" — a
+/// pair string is not a currency code.
+const SECTION_ALIASES: [(&str, &str, &str); 2] = [
+    ("Forex Balances", "Value", "Value in USD"),
+    ("Forex Balances", "Cost Basis", "Cost Basis in USD"),
+];
 
 /// What one `StatementOfFundsLine` becomes (parity plan S6).
 pub enum FundsRow {
