@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic two-day Flex pull (weights-nav-dates plan): the daily
+     NAV table prints one EquitySummaryByReportDateInBase row per
+     report date; OpenPosition rows exist only at the period end.
+     Components sum to each total; closure passes at 20240103. -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="AAA0000007" fromDate="20240102" toDate="20240103"
+  period="DAILY" whenGenerated="2024-01-04, 08:00:00">
+<AccountInformation accountId="AAA0000007" currency="USD"/>
+<EquitySummaryInBase>
+<EquitySummaryByReportDateInBase accountId="AAA0000007" currency="USD"
+  reportDate="20240102" stock="100.00" cash="50.00" total="150.00"/>
+<EquitySummaryByReportDateInBase accountId="AAA0000007" currency="USD"
+  reportDate="20240103" stock="110.00" cash="45.00" total="155.00"/>
+</EquitySummaryInBase>
+<OpenPositions>
+<OpenPosition accountId="AAA0000007" assetCategory="Stock" symbol="XYZ"
+  currency="USD" positionValue="110.00" levelOfDetail="Summary"
+  reportDate="20240103"/>
+</OpenPositions>
+</FlexStatement>
+</FlexQueryResponse>

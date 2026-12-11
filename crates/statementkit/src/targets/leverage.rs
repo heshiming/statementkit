@@ -117,6 +117,8 @@ impl Target for Leverage {
                 }
             }
             "Net Asset Value" if row.cell("Asset Class").map(|c| c.trim()) == Some("Total") => {
+                // Last Total row wins; real exports print report
+                // dates ascending, so the last one is the period end.
                 self.cur.nav = dec(row.cell("Current Total"));
             }
             _ => {}

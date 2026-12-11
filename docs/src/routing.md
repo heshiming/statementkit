@@ -94,7 +94,7 @@ routes to:
 | dividends | `Dividends` | `Dividends` (`PayDate`→`Pay Date`, `Ex-Date`→`Ex Date`) | `StmtFunds` `DIV` (carries a real `Symbol`) | `Dividends` |
 | NAV curve | `Change in NAV` rows on the `Change in Combined NAV` EAV | the `NAV` column of the `Allocation by …` sections | `ChangeInNAV` (EAV expand) | see [nav-series](#same-field-different-report) below |
 | period return | NAV table 2 rate column; NAV chain where absent | `Time Period Benchmark Comparison` rows (monthly stated, daily chained, percent scale) | `ChangeInNAV/@twr` (percent scale) | `twr` records |
-| asset-class totals | `Net Asset Value` class table | (analysis-only allocation sections) | `EquitySummaryInBase` wide row expands to class rows | `Net Asset Value` |
+| asset-class totals | `Net Asset Value` class table | (analysis-only allocation sections) | `EquitySummaryInBase` wide row expands to class rows, one set per `reportDate` stamped `Report Date` | `Net Asset Value` |
 | cash balances | `Cash Report` | none | `CashReportCurrency` wide rows expand per bucket | `Cash Report` |
 | borrow fees | `Borrow Fee Details` | none | `HardToBorrowDetail(s)` | `Borrow Fee Details` |
 | realized/unrealized P/L | `Realized & Unrealized Performance Summary` | none | `FIFOPerformanceSummary*` (`totalRealizedPnl`→`Realized Total`) | same title |
@@ -170,6 +170,7 @@ same output key.
 | `twr.records[].twr_stated` / `fallback` | table 2's column, the Flex `@twr` attribute, or the analysis benchmark rows (percent rescaled), with the NAV chain as fallback |
 | `interest.received_usd` / `paid_usd` | `Interest` rows from any of the three encodings; the amount sign decides the side |
 | `xirr.flows[]` | the flows section from any family |
+| `weights.snapshots[].nav` / `classes` | the `Net Asset Value` class stack: an undated stack (activity CSV, or a Flex pull with one report date) yields one snapshot at the period end; a Flex daily pull's dated stacks yield one snapshot per `Report Date` in the same array, with the position stack and closure riding the latest |
 | `leverage.snapshots[].cash_total` | the CSV twin's `Total Cash` label row or the Flex projection's `Ending Cash` row label |
 | `meta.files[].from` / `to` | `Period From`/`To` rows, `Analysis Period`/`As Of`, or `@fromDate`/`@toDate` |
 
