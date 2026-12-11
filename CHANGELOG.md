@@ -5,6 +5,12 @@ release note here.
 
 ## Unreleased
 
+- `risk-series`, `risk-ratios`, `tail-risk`: portfolio files now feed the
+  shared equity curve by chaining their stated portfolio returns at the
+  file's cadence, anchored at the file's first positive NAV (`Key
+  Statistics` `BeginningNAV`, else the first positive allocation `NAV`
+  cell). Activity-file output is byte-identical; ratio measures are
+  anchor-independent.
 - `cash-books`: `cash_all_ccy` reads the block's `Ending Cash` row; a
   printed `Ending Settled Cash` twin no longer shadows it (the block
   marker rides every base-block row, so the last numeric row used to

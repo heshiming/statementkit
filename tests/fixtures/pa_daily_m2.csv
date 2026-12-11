@@ -1,0 +1,71 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Member One,U1000001,,USD,Individual,"February 2, 2026 to February 27, 2026 (Daily)",TWR
+Time Period Performance Statistics,MetaInfo,Analysis Period,"February 2, 2026 - February 27, 2026"
+Time Period Performance Statistics,Header,Date,Account,Return
+Time Period Performance Statistics,Data,02/02/26,U1000001,1
+Time Period Performance Statistics,Data,02/03/26,U1000001,-1
+Time Period Performance Statistics,Data,02/04/26,U1000001,1
+Time Period Performance Statistics,Data,02/05/26,U1000001,-1
+Time Period Performance Statistics,Data,02/06/26,U1000001,1
+Time Period Performance Statistics,Data,02/09/26,U1000001,-1
+Time Period Performance Statistics,Data,02/10/26,U1000001,1
+Time Period Performance Statistics,Data,02/11/26,U1000001,-1
+Time Period Performance Statistics,Data,02/12/26,U1000001,1
+Time Period Performance Statistics,Data,02/13/26,U1000001,-1
+Time Period Performance Statistics,Data,02/16/26,U1000001,1
+Time Period Performance Statistics,Data,02/17/26,U1000001,-1
+Time Period Performance Statistics,Data,02/18/26,U1000001,1
+Time Period Performance Statistics,Data,02/19/26,U1000001,-1
+Time Period Performance Statistics,Data,02/20/26,U1000001,1
+Time Period Performance Statistics,Data,02/23/26,U1000001,-1
+Time Period Performance Statistics,Data,02/24/26,U1000001,1
+Time Period Performance Statistics,Data,02/25/26,U1000001,-1
+Time Period Performance Statistics,Data,02/26/26,U1000001,1
+Time Period Performance Statistics,Data,02/27/26,U1000001,-1
+Time Period Benchmark Comparison,MetaInfo,Analysis Period,"February 2, 2026 - February 27, 2026"
+Time Period Benchmark Comparison,Header,Date,BM1,BM1Return,U1000001,U1000001Return
+Time Period Benchmark Comparison,Data,02/02/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/03/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/04/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/05/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/06/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/09/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/10/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/11/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/12/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/13/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/16/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/17/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/18/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/19/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/20/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/23/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/24/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/25/26,SPX,0,U1000001,-1
+Time Period Benchmark Comparison,Data,02/26/26,SPX,0,U1000001,1
+Time Period Benchmark Comparison,Data,02/27/26,SPX,0,U1000001,-1
+Allocation by Asset Class,MetaInfo,Analysis Period,"February 2, 2026 - February 27, 2026"
+Allocation by Asset Class,Header,Date,Equities,Fixed Income,Cash,NAV
+Allocation by Asset Class,Data,20260202,608534.140688359,304267.07034418,101422.356781393,1014223.567813932
+Allocation by Asset Class,Data,20260203,602448.799281476,301224.399640738,100408.133213579,1004081.332135793
+Allocation by Asset Class,Data,20260204,608473.287274291,304236.643637145,101412.214545715,1014122.145457151
+Allocation by Asset Class,Data,20260205,602388.554401547,301194.277200774,100398.092400258,1003980.924002579
+Allocation by Asset Class,Data,20260206,608412.439945563,304206.219972782,101402.073324261,1014020.733242605
+Allocation by Asset Class,Data,20260209,602328.315546107,301164.157773054,100388.052591018,1003880.525910179
+Allocation by Asset Class,Data,20260210,608351.598701569,304175.799350784,101391.933116928,1013919.331169281
+Allocation by Asset Class,Data,20260211,602268.082714553,301134.041357276,100378.013785759,1003780.137857588
+Allocation by Asset Class,Data,20260212,608290.763541698,304145.381770849,101381.793923616,1013817.939236164
+Allocation by Asset Class,Data,20260213,602207.855906281,301103.927953141,100367.97598438,1003679.759843802
+Allocation by Asset Class,Data,20260216,608229.934465344,304114.967232672,101371.655744224,1013716.55744224
+Allocation by Asset Class,Data,20260217,602147.635120691,301073.817560345,100357.939186782,1003579.391867818
+Allocation by Asset Class,Data,20260218,608169.111471898,304084.555735949,101361.51857865,1013615.185786496
+Allocation by Asset Class,Data,20260219,602087.420357179,301043.710178589,100347.903392863,1003479.033928631
+Allocation by Asset Class,Data,20260220,608108.29456075,304054.147280375,101351.382426792,1013513.824267917
+Allocation by Asset Class,Data,20260223,602027.211615143,301013.605807571,100337.868602524,1003378.686025238
+Allocation by Asset Class,Data,20260224,608047.483731294,304023.741865647,101341.247288549,1013412.47288549
+Allocation by Asset Class,Data,20260225,601967.008893981,300983.504446991,100327.834815664,1003278.348156635
+Allocation by Asset Class,Data,20260226,607986.678982921,303993.33949146,101331.11316382,1013311.131638201
+Allocation by Asset Class,Data,20260227,601906.812193091,300953.406096546,100317.802032182,1003178.020321819
+Key Statistics,MetaInfo,Analysis Period,"February 2, 2026 - February 27, 2026"
+Key Statistics,Header,BeginningNAV,EndingNAV,CumulativeReturn,Deposits & Withdrawals,ChangeInNAV
+Key Statistics,Data,1004181.750310824,1003178.020321819,-0.000000001,0,-1003.729989005

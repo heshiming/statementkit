@@ -28,7 +28,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::pa_nav::{AllocNav, ks_beginning_nav};
 use super::return_series::portfolio_ret;
 use crate::dates;
-use crate::dec::Dec;
+use crate::dec::{Dec, div100};
 use crate::json::{self, Value};
 use crate::target::{AcctStamp, RowRef, Target};
 
@@ -36,13 +36,6 @@ const NAV_SECTION: &str = "Change in Combined NAV";
 const TWR_FIELD: &str = "Time Weighted Rate of Return";
 const PA_KS: &str = "Key Statistics";
 const PA_BENCH: &str = "Time Period Benchmark Comparison";
-
-/// Percent-scale cell to decimal fraction, rounded at the Dec scale.
-fn div100(d: Dec) -> Dec {
-    let s = d.to_scaled();
-    let q = ((s.unsigned_abs() + 50) / 100) as i128;
-    Dec::scaled(if s < 0 { -q } else { q })
-}
 
 #[derive(Default)]
 struct File {

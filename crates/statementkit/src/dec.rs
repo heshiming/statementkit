@@ -134,6 +134,13 @@ impl fmt::Display for Dec {
     }
 }
 
+/// Percent-scale cell to decimal fraction, rounded at the Dec scale.
+pub(crate) fn div100(d: Dec) -> Dec {
+    let s = d.to_scaled();
+    let q = ((s.unsigned_abs() + 50) / 100) as i128;
+    Dec::scaled(if s < 0 { -q } else { q })
+}
+
 /// Drop one leading and one trailing ISO-4217 affix (`USD `, ` USD`).
 fn strip_affix(s: &str) -> &str {
     let is_code = |b: &str| {

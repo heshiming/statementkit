@@ -3,14 +3,24 @@
 //! Equity = `Ending Value` minus `Deposits & Withdrawals`, so funded
 //! days are de-flowed before the walk. Moved verbatim from
 //! `risk_series` for reuse by the measure targets.
+//! Portfolio units print no NAV-change section: their curve chains the
+//! stated returns (`Time Period Benchmark Comparison` portfolio column)
+//! at the file's cadence from the file's first positive NAV anchor
+//! (`Key Statistics BeginningNAV`, else the first positive `NAV` cell
+//! of the `Allocation by …` sections). TWR is already de-flowed; the
+//! anchor only scales the display walk — ratio metrics are
+//! anchor-independent.
 
 use std::collections::BTreeMap;
 
 use crate::dates;
-use crate::dec::Dec;
+use crate::dec::{Dec, div100};
 use crate::target::RowRef;
 
+use super::{pa_nav, return_series};
+
 pub(crate) const SECTION: &str = "Change in Combined NAV";
+const BENCH_SECTION: &str = "Time Period Benchmark Comparison";
 
 #[derive(Clone)]
 pub(crate) struct Point {
@@ -23,6 +33,11 @@ pub(crate) struct Curve {
     period: String,
     ending: Option<Dec>,
     flows: Dec,
+    // portfolio leg: unit scope, NAV anchor, stated returns per row
+    scope: Option<String>,
+    nav_first: Option<Dec>,
+    ks_nav: Option<Dec>,
+    stated: Vec<(String, Dec, &'static str)>,
     pub points: BTreeMap<&'static str, Vec<Point>>,
     pub skipped: usize,
 }
@@ -33,6 +48,10 @@ impl Curve {
             period: String::new(),
             ending: None,
             flows: Dec::ZERO,
+            scope: None,
+            nav_first: None,
+            ks_nav: None,
+            stated: Vec::new(),
             points: BTreeMap::new(),
             skipped: 0,
         }
@@ -42,6 +61,10 @@ impl Curve {
         self.period.clear();
         self.ending = None;
         self.flows = Dec::ZERO;
+        self.scope = None;
+        self.nav_first = None;
+        self.ks_nav = None;
+        self.stated.clear();
     }
 
     pub fn meta(&mut self, key: &str, value: &str) {
@@ -51,6 +74,43 @@ impl Curve {
     }
 
     pub fn row(&mut self, row: &RowRef) {
+        // Only rows LABELED Introduction carry scope: headerless
+        // Profile rows ride the open section with shifted cells.
+        if row.title == "Introduction" && row.label == "Introduction" {
+            if let Some(a) = row.cell("Account").map(str::trim).filter(|a| !a.is_empty()) {
+                self.scope = Some(a.to_string());
+            }
+            return;
+        }
+        if pa_nav::PA_NAV_TITLES.contains(&row.title) {
+            if self.nav_first.is_none() {
+                self.nav_first = row
+                    .cell("NAV")
+                    .filter(|s| !s.is_empty())
+                    .and_then(|s| Dec::parse(s).ok())
+                    .filter(|v| *v > Dec::ZERO);
+            }
+            return;
+        }
+        if row.title == "Key Statistics" && self.ks_nav.is_none() {
+            self.ks_nav = pa_nav::ks_beginning_nav(row);
+            return;
+        }
+        if row.title == BENCH_SECTION {
+            let Some((_, to, grain)) = dates::series_date(row.cell("Date").unwrap_or("").trim())
+            else {
+                return;
+            };
+            if let Some(r) = return_series::portfolio_ret(row, self.scope.as_deref()) {
+                let f = if grain == "monthly" {
+                    "monthly"
+                } else {
+                    "daily"
+                };
+                self.stated.push((to, r, f));
+            }
+            return;
+        }
         if row.title != SECTION {
             return;
         }
@@ -75,8 +135,28 @@ impl Curve {
     }
 
     pub fn file_end(&mut self) {
+        let stated = std::mem::take(&mut self.stated);
+        let has_stated = !stated.is_empty();
+        if has_stated {
+            let anchor = self.ks_nav.filter(|v| *v > Dec::ZERO).or(self.nav_first);
+            match anchor {
+                Some(a) => {
+                    let mut eq = a;
+                    for (date, r, f) in stated {
+                        eq = eq * (Dec::ONE + div100(r));
+                        self.points
+                            .entry(f)
+                            .or_default()
+                            .push(Point { date, equity: eq });
+                    }
+                }
+                None => self.skipped += 1,
+            }
+        }
         let Some(ending) = self.ending else {
-            self.skipped += 1;
+            if !has_stated {
+                self.skipped += 1;
+            }
             return;
         };
         let date = match dates::stated_period(&self.period) {
