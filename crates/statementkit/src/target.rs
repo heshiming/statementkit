@@ -262,11 +262,6 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &[],
         ),
         (
-            "cash-coverage",
-            |p| plain(p, targets::cash_coverage::CashCoverage::new()),
-            &[],
-        ),
-        (
             "allocation",
             |p| plain(p, targets::alloc::Allocation::new()),
             &[],

@@ -12,7 +12,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 **Ticker selection:** a selection matches the contract **root**, not the product: letters shared by a stock root and a futures root select both. Money with no root to select by (financing, funding transfers, every NAV/TWR number) carries no ticker and passes through to every target as the ticker-less residual; `ticker-map` reports which sections are selectable at all. The `filter` fragment carries the accounting: `selected_roots`, `every_other_root`, `ticker_less` and `grand_total` close exactly as a partition, `non_usd_rows_held_out` counts the dropped rows, and `unmatched_selection` names every selected root that matched no row. This is a typo guard: a misspelled root and an untraded root otherwise print the same zeros.
 
-**Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key: the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution` and `trade-summary`, and the statement-side `weights`, `leverage` and `cash-coverage`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical. The per-record key sets are tabulated under [Merge keys](#merge-keys).
+**Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key: the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution` and `trade-summary`, and the statement-side `weights` and `leverage`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical. The per-record key sets are tabulated under [Merge keys](#merge-keys).
 
 **Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
 
@@ -182,7 +182,6 @@ and its Flex XML twin produce field-identical fragments).
 | `basis-recon` | Trades, Open Positions | `compared, symbols[]{symbol,statement_cost_price,in_window_avg_fill,rel_diff_vs_statement}, notes` |
 | `borrow-fees` | Cash Report, Interest | `blocks, block_control, posting_control_files, total, symbols[]{symbol,days,peak_shares,fee,fee_per_share_day,fee_pct_of_value_day}, notes` |
 | `capital-base` | Trades, Open Positions | `legs[]{account,ratios,bases}, vol_target, notes` |
-| `cash-coverage` | Open Positions, Change in NAV | `periods[]{period_end,cash_total,nav,coverage,forex_balances_usd}, notes` |
 | `economics` | Change in NAV, Cash Report | `account, year, months, avg_nav, nav_min, nav_max, turnover_pct, cost_ratio, income_yield, tax_efficiency, effective_borrow_rate, win_rate, payoff_ratio, expectancy, non_usd_rows` |
 | `family-detected` | all section titles | `detections[]{account,combined_marker,legs,master_name,account_type,nav_twin,account_column_sections,member_rows,combine_reason}, corpus, notes` |
 | `family-stated` | all section titles | `families[]{account,marker,account_type,capabilities,members,files,nav_files,combined_nav_files,twr_rate_rows,tagged_rows,tagged_by_account,member_named_rows}, sections_scanned, margin_like_sections, notes` |
@@ -226,7 +225,6 @@ and its Flex XML twin produce field-identical fragments).
 | [weights](#weights) | Daily |
 | [leverage](#leverage) | Any frequency (one point per file) |
 | [fx-exposure](#fx-exposure) | Monthly |
-| [cash-coverage](#cash-coverage) | Monthly |
 | [symbol-pnl](#symbol-pnl) | Monthly |
 | [nav-series](#nav-series) | Any frequency |
 | [twr](#twr) | Any frequency (one point per file) |
@@ -270,7 +268,6 @@ Every record that can differ per account or period carries its merge key **in-re
 |---|---|---|
 | weights | `snapshots[]` | `date`, + `account` when spanning |
 | leverage | `snapshots[]` | `period_end`, + `account` when spanning |
-| cash-coverage | `periods[]` | `period_end`, + `account` when spanning |
 | nav-series, twr, attribution | `records[]` | `period_from`/`period_to`, + `account` when spanning |
 | perf-summary, return-series, growth-series, window-performance | `records[]` | `period_from`/`period_to`, + `account` when spanning |
 | holdings, concentration | `records[]` | `as_of`, + `account` when spanning |
@@ -1225,34 +1222,6 @@ Example output:
     }
   ],
   "other_fx_translations": 250
-}
-```
-
-### cash-coverage
-
-Liquidity from the cash book, not a ledger residual: per-file base-currency Total Cash from Cash Report (CSV; on Flex the currency's own `Ending Cash`) over that file's NAV Total, with already-USD Forex Balances summed as context. Stops at cash coverage: no margin requirement is disclosed, so no buying power is derivable.
-
-**Statements:** Monthly; One coverage point per file; vector uses cash_m1/cash_m2 monthlies (cash_m2 has no Total Cash row -> null, counted).
-
-Example output:
-
-```json
-{
-  "periods": [
-    {
-      "period_end": "2026-01-31",
-      "cash_total": 250000,
-      "nav": 1000000,
-      "coverage": 0.25,
-      "forex_balances_usd": 110000
-    },
-    {
-      "period_end": "2026-02-28",
-      "cash_total": null,
-      "nav": 1000000,
-      "coverage": null
-    }
-  ]
 }
 ```
 
