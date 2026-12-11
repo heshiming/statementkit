@@ -99,7 +99,8 @@ fn projected_rows_reach_the_existing_targets() {
 fn pa_file_without_a_nav_column_leaves_series_targets_empty() {
     // The emptiness contract now means "nothing printed": nav-series
     // renders points only where an `Allocation by …` NAV column
-    // prints (this fixture has none); twr stays empty by contract.
+    // prints and twr records only where a series row or NAV column
+    // prints (this fixture has neither).
     let got = report(31);
     assert_eq!(got.match_indices("\"records\":[]").count(), 2, "{got}");
     assert!(got.contains("\"chain\":null"), "{got}");

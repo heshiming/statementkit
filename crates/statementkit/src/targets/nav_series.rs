@@ -31,6 +31,7 @@ use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{AcctStamp, RowRef, Target};
 
+use super::pa_nav::{AllocNav, Period, ks_beginning_nav};
 use super::return_series::portfolio_ret;
 
 const SECTION: &str = "Change in Combined NAV";
@@ -40,16 +41,9 @@ const RAW_SECTION: &str = "Change in NAV";
 // Portfolio-analysis sections that feed the point records. The D&W
 // title is shared with FLEX, so its harvest is gated on the file
 // having shown a PA-only section first.
-const PA_NAV_TITLES: [&str; 2] = [
-    "Allocation by Asset Class",
-    "Allocation by Financial Instrument",
-];
 const PA_BENCH: &str = "Time Period Benchmark Comparison";
 const PA_FLOWS: &str = "Deposits & Withdrawals";
 const PA_KS: &str = "Key Statistics";
-type Period = (String, String);
-type PointRow = (Dec, Option<Dec>);
-type NavByPeriod = BTreeMap<Period, PointRow>;
 const COMPONENTS: [&str; 10] = [
     "Mark-to-Market",
     "Interest",
@@ -89,10 +83,9 @@ pub struct NavSeries {
     pa_file: bool,
     scope: Option<String>,
     anchor: Option<Dec>,
-    file_navs: Vec<(Period, Dec)>,
+    alloc: AllocNav,
     file_flows: BTreeMap<Period, Dec>,
     file_rets: BTreeMap<Period, Dec>,
-    pa_navs: BTreeMap<Option<String>, NavByPeriod>,
     pa_flows: BTreeMap<(Option<String>, Period), Dec>,
     pa_rets: BTreeMap<(Option<String>, Period), Dec>,
     pa_bad: usize,
@@ -113,10 +106,9 @@ impl NavSeries {
             pa_file: false,
             scope: None,
             anchor: None,
-            file_navs: Vec::new(),
+            alloc: AllocNav::default(),
             file_flows: BTreeMap::new(),
             file_rets: BTreeMap::new(),
-            pa_navs: BTreeMap::new(),
             pa_flows: BTreeMap::new(),
             pa_rets: BTreeMap::new(),
             pa_bad: 0,
@@ -136,7 +128,7 @@ impl Target for NavSeries {
         self.pa_file = false;
         self.scope = None;
         self.anchor = None;
-        self.file_navs.clear();
+        self.alloc.begin_file();
         self.file_flows.clear();
         self.file_rets.clear();
         self.stamp.begin_file();
@@ -179,23 +171,12 @@ impl Target for NavSeries {
         if row.title == PA_KS {
             self.pa_file = true;
             if self.anchor.is_none() {
-                self.anchor = row
-                    .cell("BeginningNAV")
-                    .filter(|s| !s.is_empty())
-                    .and_then(|s| Dec::parse(s).ok());
+                self.anchor = ks_beginning_nav(row);
             }
             return;
         }
-        if PA_NAV_TITLES.contains(&row.title) {
+        if self.alloc.row(row) {
             self.pa_file = true;
-            if let Some((from, to, _)) = dates::series_date(row.cell("Date").unwrap_or("").trim()) {
-                if let Some(raw) = row.cell("NAV").filter(|s| !s.is_empty()) {
-                    match Dec::parse(raw) {
-                        Ok(v) => self.file_navs.push(((from, to), v)),
-                        Err(_) => self.pa_bad += 1,
-                    }
-                }
-            }
             return;
         }
         if row.title == PA_BENCH {
@@ -268,14 +249,7 @@ impl Target for NavSeries {
             ));
         }
         let acct = self.stamp.current();
-        for ((from, to), nav) in self.file_navs.drain(..) {
-            let anchor = self.anchor;
-            self.pa_navs
-                .entry(acct.clone())
-                .or_default()
-                .entry((from, to))
-                .or_insert((nav, anchor));
-        }
+        self.alloc.fold(acct.clone(), self.anchor);
         for (period, v) in self.file_flows.iter() {
             *self
                 .pa_flows
@@ -314,7 +288,7 @@ impl Target for NavSeries {
         let mut recs = self.records.clone();
         let mut points = 0usize;
         let mut residuals = 0usize;
-        for (acct, periods) in &self.pa_navs {
+        for (acct, periods) in &self.alloc.by_acct {
             let mut prev: Option<Dec> = None;
             for (period, (nav, anchor)) in periods {
                 points += 1;
@@ -349,10 +323,10 @@ impl Target for NavSeries {
                 residuals
             )));
         }
-        if self.pa_bad > 0 {
+        if self.pa_bad > 0 || self.alloc.bad > 0 {
             notes.push(Value::Str(format!(
                 "portfolio NAV and flow cells that failed to parse: {}",
-                self.pa_bad
+                self.pa_bad + self.alloc.bad
             )));
         }
         Value::Obj(vec![

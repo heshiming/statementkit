@@ -82,7 +82,7 @@ Three analysis sections carry content identical to activity-statement sections a
 | `Interest Details` | `Interest` | none (rows are already base-currency converted; no `Currency` column) |
 | `Dividends` | `Dividends` (identity) | `PayDate` → `Pay Date`, `Ex-Date` → `Ex Date` |
 
-Everything else keeps its raw title for the analysis-only targets (`perf-summary`, `holdings`, `return-series`, …). The isolation contract: feeding a portfolio file leaves every other target's fragment in its empty shape (event and NAV-series readers see no rows they can read) while the three projected sections above flow normally.
+Everything else keeps its raw title for the analysis-only targets (`perf-summary`, `holdings`, `return-series`, …). The isolation contract: feeding a portfolio file leaves every other target's fragment in its empty shape (event readers and the nav-series block reader see no rows they can read) while the three projected sections above flow normally; the deliberate cross-family readers are the nav-series point records and `twr`, which read the analysis series sections.
 
 **Flex XML exports** feed the same shape: the feeder projects Flex elements into the CSV twin sections, so no target is Flex-aware. `EquitySummaryInBase` expands to `Net Asset Value` long rows (`Asset Class`/`Current Total`/`Report Date` per printed class column; Long/Short splits and accrual components stay internal; the weights closure check counts their gap against Total). `FIFOPerformanceSummaryInBase` rows arrive as `Realized & Unrealized Performance Summary`, `HardToBorrowDetails` as `Borrow Fee Details`, `CashReportCurrency` rows expand long into the `Cash Report` twin (per-currency row labels under `Currency Summary`; the owner ruling names the currency's own `endingCash` the primary cash figure, no synthesized cross-currency conversion), and each unit fires `Currency`, `Period`, and (plain single id only) `Account ID` statement meta. `StmtFunds` typed-cash lines route by `activityCode`: `DIV` → `Dividends`, `DINT`/`CINT` → `Interest` (paid vs received by amount sign), `DEP`/`WITH` → `Deposits & Withdrawals`; `BUY`/`SELL` Trade-MTM lines (a duplicate of the `Trades` section) and `ADJ`/`OFEE`/`PIL` lines (position MTM, FX translation, option-settlement cash, market-data subscriptions, payments in lieu; no activity-CSV twin) are not ingested; an unknown future code passes through as a wide `Statement of Funds` row, visible rather than silently dropped.
 
@@ -206,7 +206,7 @@ and its Flex XML twin produce field-identical fragments).
 | `tail-risk` | Change in NAV | `frequency, points, from, to, skew, excess_kurtosis, tail_ratio, levels[]{alpha,var_hist_ratio,cvar_hist_ratio,var_norm_ratio,var_cf_ratio,var_amount,cvar_amount}` |
 | `ticker-map` | all ticker-bearing sections | `sections, vocabulary_symbols, notes` |
 | `trades` | Trades | `blocks, fills, transfers, marker_close_rows, closes_matched, closes_censored, hold_seconds, hours[]{class,hour,fills}, realized_pnl, notes` |
-| `twr` | Change in NAV, Cash Report | `period, period_from, period_to, frequency, opening_nav, closing_nav, twr_stated, fallback, source, frag: chain, notes` |
+| `twr` | Change in NAV, Cash Report, Time Period Benchmark Comparison | `period, period_from, period_to, frequency, opening_nav, closing_nav, twr_stated, fallback, source, frag: chain, notes` |
 | `wash-sales` | Wash Sales, Trades | `symbols_flagged, loss_symbols, symbols[]{symbol,loss,flagged,share}, totals, notes` |
 | `weights` | Open Positions | `snapshots[]{date,nav,classes,symbols,plain_rows,option_units,futures_overlay,closure,notes}, dated_snapshots, notes` |
 
@@ -281,7 +281,7 @@ Every record that can differ per account or period carries its merge key **in-re
 
 ## Portfolio analysis
 
-Targets that read the portfolio-analysis export family (`meta.files[*].format` = `"ibkr-portfolio-csv"`). Feeding an activity statement to these renders the empty shape; feeding an analysis export leaves the statement targets in their empty shapes except for the three projected sections listed under [Input families](#input-families-statements-and-analysis-exports).
+Targets that read the portfolio-analysis export family (`meta.files[*].format` = `"ibkr-portfolio-csv"`). Feeding an activity statement to these renders the empty shape; feeding an analysis export leaves the statement targets in their empty shapes except for the three projected sections listed under [Input families](#input-families-statements-and-analysis-exports) and for `nav-series` and `twr`, which read the analysis series sections.
 
 The export also prints sections that are deliberately **not parsed**: `Fee Summary` (a period fee roll-up whose per-account totals already arrive through [account-rollup](#account-rollup)'s fee columns; parsing the roll-up again would double-count), `Corporate Actions` (an event list with no period total of its own), `Notes` (disclosure prose, never machine-parsed), the ESG and theme score tables (vendor-proprietary scores with no standard names to map onto), and `Projected Income` (forward-looking estimates; this library reports printed, realized numbers only). None of these enter any fragment.
 
@@ -1360,9 +1360,9 @@ Example output:
 
 ### twr
 
-IB's own time-weighted return per statement period, read from NAV table 2's Time Weighted Rate of Return column where present and from the NAV chain (End - Start - Deposits & Withdrawals) / Start as fallback. Periods chain multiplicatively into cumulative and annualized figures; the TWR column is never averaged.
+IB's own time-weighted return per statement period, read from NAV table 2's Time Weighted Rate of Return column where present (`table2`) and from the NAV chain (End - Start - Deposits & Withdrawals) / Start as fallback (`nav_chain`). A unit emits a record when it states any rate or any NAV anchor; with table 1 absent the `Change in Combined NAV` EAV values echo into `opening_nav`/`closing_nav`. Flex `ChangeInNAV` prints the same rate as a percent-scale attribute (`table2`, rescaled). Portfolio-analysis files state the same fact in `Time Period Benchmark Comparison` rows at percent scale: monthly rows pass through (`stated_series`), daily rows chain within the month (`stated_chain`); the account column is `Consolidated` where printed, else the account named in `Introduction`. Those records echo the `Allocation by …` NAV column as anchors (last print before the month, last print within it), seeded from the `Key Statistics` `BeginningNAV` for the file's first month. Periods chain multiplicatively into cumulative and annualized figures; the TWR column is never averaged.
 
-**Statements:** Any frequency (one point per file); Every file can carry two Net Asset Value tables; expected records mix a day period with monthly periods, chained multiplicatively.
+**Statements:** Any frequency (one point per file); Every file can carry two Net Asset Value tables; expected records mix a day period with monthly periods, chained multiplicatively. Portfolio-analysis files add one record per account-month (ISO-month `period` echo).
 
 Example output:
 
@@ -1387,6 +1387,35 @@ Example output:
     "years": 0.164271,
     "cumulative_return": -0.015293,
     "return_annualized": -0.089549
+  }
+}
+```
+
+Fed a portfolio-analysis rollup instead, the same fragment carries the consolidated months (fixture `pa_full_m1.csv`):
+
+```json
+{
+  "records": [
+    {
+      "period": "2026-01",
+      "period_from": "2026-01-01",
+      "period_to": "2026-01-31",
+      "frequency": "monthly",
+      "opening_nav": 500000,
+      "closing_nav": 1000000,
+      "twr_stated": 0.015,
+      "fallback": null,
+      "source": "stated_series"
+    },
+    "..."
+  ],
+  "chain": {
+    "periods": 6,
+    "from": "2026-01-01",
+    "to": "2026-06-30",
+    "years": 0.492813,
+    "cumulative_return": 0.030434,
+    "return_annualized": 0.062722
   }
 }
 ```

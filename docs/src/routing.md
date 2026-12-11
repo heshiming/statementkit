@@ -93,6 +93,7 @@ routes to:
 | interest | `Interest` (per-currency rows) | `Interest Details` (already base-currency; no `Currency` column) | `StmtFunds` `DINT`/`CINT` | `Interest` |
 | dividends | `Dividends` | `Dividends` (`PayDate`→`Pay Date`, `Ex-Date`→`Ex Date`) | `StmtFunds` `DIV` (carries a real `Symbol`) | `Dividends` |
 | NAV curve | `Change in NAV` rows on the `Change in Combined NAV` EAV | the `NAV` column of the `Allocation by …` sections | `ChangeInNAV` (EAV expand) | see [nav-series](#same-field-different-report) below |
+| period return | NAV table 2 rate column; NAV chain where absent | `Time Period Benchmark Comparison` rows (monthly stated, daily chained, percent scale) | `ChangeInNAV/@twr` (percent scale) | `twr` records |
 | asset-class totals | `Net Asset Value` class table | (analysis-only allocation sections) | `EquitySummaryInBase` wide row expands to class rows | `Net Asset Value` |
 | cash balances | `Cash Report` | none | `CashReportCurrency` wide rows expand per bucket | `Cash Report` |
 | borrow fees | `Borrow Fee Details` | none | `HardToBorrowDetail(s)` | `Borrow Fee Details` |
@@ -166,6 +167,7 @@ same output key.
 |---|---|
 | `nav-series.records[].closing_nav` | the EAV `Ending Value` row (activity/Flex) or the `NAV` column (analysis) |
 | `nav-series.records[].flows_net` | same-day `Deposits & Withdrawals` rows, under either the projected analysis title or the Flex `DEP`/`WITH` projection |
+| `twr.records[].twr_stated` / `fallback` | table 2's column, the Flex `@twr` attribute, or the analysis benchmark rows (percent rescaled), with the NAV chain as fallback |
 | `interest.received_usd` / `paid_usd` | `Interest` rows from any of the three encodings; the amount sign decides the side |
 | `xirr.flows[]` | the flows section from any family |
 | `leverage.snapshots[].cash_total` | the CSV twin's `Total Cash` label row or the Flex projection's `Ending Cash` row label |

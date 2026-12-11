@@ -189,3 +189,111 @@ fn flex_eav_only_unit_finds_anchors_in_class_table_and_eav() {
     assert!(report.contains("\"cumulative_return\":null"), "{report}");
     assert!(!report.contains("rescaled to fractions"), "{report}");
 }
+
+#[test]
+fn portfolio_monthly_rollup_states_month_returns() {
+    let report = report_files(&["pa_full_m1.csv"], 5);
+    assert!(
+        report.contains(
+            "{\"period\":\"2026-01\",\"period_from\":\"2026-01-01\",\
+             \"period_to\":\"2026-01-31\",\"frequency\":\"monthly\",\
+             \"opening_nav\":500000,\"closing_nav\":1000000,\
+             \"twr_stated\":0.015,\"fallback\":null,\"source\":\"stated_series\"}"
+        ),
+        "{report}"
+    );
+    assert!(
+        report.contains(
+            "{\"period\":\"2026-06\",\"period_from\":\"2026-06-01\",\
+             \"period_to\":\"2026-06-30\",\"frequency\":\"monthly\",\
+             \"opening_nav\":1040270.6,\"closing_nav\":null,\
+             \"twr_stated\":-0.0175,\"fallback\":null,\"source\":\"stated_series\"}"
+        ),
+        "{report}"
+    );
+    assert!(
+        report.contains(
+            "\"chain\":{\"periods\":6,\"from\":\"2026-01-01\",\"to\":\"2026-06-30\",\
+             \"years\":0.492813,\"cumulative_return\":0.030434,\
+             \"return_annualized\":0.062722}"
+        ),
+        "{report}"
+    );
+    assert!(
+        report.contains("stated rates printed as percent and rescaled to fractions: 6"),
+        "{report}"
+    );
+    // single scope: unstamped
+    assert!(!report.contains("\"account\":"), "{report}");
+}
+
+#[test]
+fn portfolio_rollups_consolidate_across_files() {
+    // the same rollup twice: one record per month, one rate per period
+    let twice = report_files(&["pa_full_m1.csv", "pa_full_m1.csv"], 9);
+    assert_eq!(twice.matches("\"source\":\"stated_series\"").count(), 6);
+    assert!(twice.contains("\"chain\":{\"periods\":6"), "{twice}");
+    // member-file columns: a second account stamps every record
+    let two = report_files(&["pa_full_m1.csv", "pa_second_m1.csv"], 9);
+    assert_eq!(two.matches("\"source\":\"stated_series\"").count(), 12);
+    assert!(
+        two.contains("{\"account\":\"AAA0000001\",\"period\":\"2026-01\""),
+        "{two}"
+    );
+    assert!(
+        two.contains("{\"account\":\"BBB0000001\",\"period\":\"2026-06\""),
+        "{two}"
+    );
+}
+
+#[test]
+fn portfolio_daily_rows_chain_within_the_month() {
+    // the Profile rider row must not steal the scope: had it, the
+    // member-return lookup would find nothing and no record would emit
+    let report = report_files(&["pa_daily_m1.csv"], 5);
+    assert!(
+        report.contains(
+            "{\"period\":\"2026-01\",\"period_from\":\"2026-01-01\",\
+             \"period_to\":\"2026-01-31\",\"frequency\":\"monthly\",\
+             \"opening_nav\":1000000,\"closing_nav\":0,\"twr_stated\":null,\
+             \"fallback\":0.00418175,\"source\":\"stated_chain\"}"
+        ),
+        "{report}"
+    );
+    assert!(
+        report.contains(
+            "\"chain\":{\"periods\":1,\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\
+             \"years\":0.082136,\"cumulative_return\":0.004182,\
+             \"return_annualized\":0.052119}"
+        ),
+        "{report}"
+    );
+    assert!(
+        report.contains("stated rates printed as percent and rescaled to fractions: 1"),
+        "{report}"
+    );
+}
+
+#[test]
+fn portfolio_months_chain_with_activity_records() {
+    let report = report_files(&["twr_no_t2.csv", "pa_full_m1.csv"], 5);
+    // activity record first, then the six consolidated months
+    assert!(report.contains("\"source\":\"nav_chain\""), "{report}");
+    assert_eq!(report.matches("\"source\":\"").count(), 7);
+    assert!(
+        report.contains(
+            "\"chain\":{\"periods\":7,\"from\":\"2026-01-01\",\"to\":\"2026-10-31\",\
+             \"years\":0.829569,\"cumulative_return\":-0.016747,\
+             \"return_annualized\":-0.020152}"
+        ),
+        "{report}"
+    );
+    assert!(
+        report.contains("table 2 is absent, rate taken from the NAV chain: 1"),
+        "{report}"
+    );
+    assert!(
+        report.contains("stated rates printed as percent and rescaled to fractions: 6"),
+        "{report}"
+    );
+}
