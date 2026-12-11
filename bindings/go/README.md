@@ -5,7 +5,7 @@ relative flags, so a plain `go test ./...` works right after
 `cargo build --release -p statementkit-c`:
 
 ```go
-statementkit.Version() // "0.7.0"
+statementkit.Version() // "0.7.1"
 ```
 
 Streaming session over named targets (ticker selection optional):
