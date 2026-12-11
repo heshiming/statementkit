@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic two-unit flex pair: stamped accounts; the second unit
+     discloses no base currency. Rust-only; envelope fixtures stay
+     single-unit. -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="AAA0000007" fromDate="20240201" toDate="20240229"
+  period="MONTH" whenGenerated="2024-03-01, 08:00:00">
+<AccountInformation accountId="AAA0000007" currency="USD"/>
+<CashReport>
+<CashReportCurrency accountId="AAA0000007" currency="BASE_SUMMARY"
+  levelOfDetail="BaseCurrency" reportDate="20240229" endingCash="37.50"/>
+<CashReportCurrency accountId="AAA0000007" currency="USD"
+  levelOfDetail="Currency" reportDate="20240229" endingCash="100.00"/>
+</CashReport>
+<FxPositions>
+<FxPosition accountId="AAA0000007" assetCategory="Forex" fxCurrency="EUR.USD"
+  quantity="50000" value="60.00" reportDate="20240229"/>
+</FxPositions>
+</FlexStatement>
+<FlexStatement accountId="AAA0000008" fromDate="20240201" toDate="20240229"
+  period="MONTH" whenGenerated="2024-03-01, 08:00:00">
+<CashReport>
+<CashReportCurrency accountId="AAA0000008" currency="BASE_SUMMARY"
+  levelOfDetail="BaseCurrency" reportDate="20240229" endingCash="-5.00"/>
+</CashReport>
+</FlexStatement>
+</FlexQueryResponse>

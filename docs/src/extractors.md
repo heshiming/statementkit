@@ -182,6 +182,7 @@ and its Flex XML twin produce field-identical fragments).
 | `basis-recon` | Trades, Open Positions | `compared, symbols[]{symbol,statement_cost_price,in_window_avg_fill,rel_diff_vs_statement}, notes` |
 | `borrow-fees` | Cash Report, Interest | `blocks, block_control, posting_control_files, total, symbols[]{symbol,days,peak_shares,fee,fee_per_share_day,fee_pct_of_value_day}, notes` |
 | `capital-base` | Trades, Open Positions | `legs[]{account,ratios,bases}, vol_target, notes` |
+| `cash-books` | Cash Report, Forex Balances | `books[]{as_of,base_currency,cash_base_ccy,cash_all_ccy,forex_balances_usd,notes[]}` |
 | `economics` | Change in NAV, Cash Report | `account, year, months, avg_nav, nav_min, nav_max, turnover_pct, cost_ratio, income_yield, tax_efficiency, effective_borrow_rate, win_rate, payoff_ratio, expectancy, non_usd_rows` |
 | `family-detected` | all section titles | `detections[]{account,combined_marker,legs,master_name,account_type,nav_twin,account_column_sections,member_rows,combine_reason}, corpus, notes` |
 | `family-stated` | all section titles | `families[]{account,marker,account_type,capabilities,members,files,nav_files,combined_nav_files,twr_rate_rows,tagged_rows,tagged_by_account,member_named_rows}, sections_scanned, margin_like_sections, notes` |
@@ -225,6 +226,7 @@ and its Flex XML twin produce field-identical fragments).
 | [weights](#weights) | Daily |
 | [leverage](#leverage) | Any frequency (one point per file) |
 | [fx-exposure](#fx-exposure) | Monthly |
+| [cash-books](#cash-books) | Monthly |
 | [symbol-pnl](#symbol-pnl) | Monthly |
 | [nav-series](#nav-series) | Any frequency |
 | [twr](#twr) | Any frequency (one point per file) |
@@ -268,6 +270,7 @@ Every record that can differ per account or period carries its merge key **in-re
 |---|---|---|
 | weights | `snapshots[]` | `date`, + `account` when spanning |
 | leverage | `snapshots[]` | `period_end`, + `account` when spanning |
+| cash-books | `books[]` | `as_of`, + `account` when spanning |
 | nav-series, twr, attribution | `records[]` | `period_from`/`period_to`, + `account` when spanning |
 | perf-summary, return-series, growth-series, window-performance | `records[]` | `period_from`/`period_to`, + `account` when spanning |
 | holdings, concentration | `records[]` | `as_of`, + `account` when spanning |
@@ -1222,6 +1225,37 @@ Example output:
     }
   ],
   "other_fx_translations": 250
+}
+```
+
+### cash-books
+
+The cash ledgers exactly as the statement prints them, one record per file: `cash_base_ccy` is the base currency's own block (on an FX book, the borrowed-or-lent base balance; null when the file discloses no base), `cash_all_ccy` is all-currency cash converted to base — the `Base Currency Summary` ledger (CSV) / `BASE_SUMMARY` block (Flex), which carries the NAV cash class — and `forex_balances_usd` is the already-USD market value of currency positions (legs only; a printed `Total` subtotal is counted once). Zero derived values: ratios are the consumer's one division.
+
+**Statements:** Monthly; one record per file; no NAV needed.
+
+Example output:
+
+```json
+{
+  "books": [
+    {
+      "as_of": "2026-01-31",
+      "base_currency": null,
+      "cash_base_ccy": null,
+      "cash_all_ccy": 37.5,
+      "forex_balances_usd": 50,
+      "notes": ["cash_base_ccy: base currency not disclosed"]
+    },
+    {
+      "as_of": "2026-01-31",
+      "base_currency": "USD",
+      "cash_base_ccy": 100,
+      "cash_all_ccy": 37.5,
+      "forex_balances_usd": 50,
+      "notes": []
+    }
+  ]
 }
 ```
 

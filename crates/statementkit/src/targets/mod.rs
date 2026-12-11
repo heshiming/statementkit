@@ -7,6 +7,7 @@ pub mod attribution;
 pub mod basis_recon;
 pub mod borrow_fees;
 pub mod capital_base;
+pub mod cash_books;
 pub mod concentration;
 pub mod contribution;
 pub mod curve;

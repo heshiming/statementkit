@@ -262,6 +262,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &[],
         ),
         (
+            "cash-books",
+            |p| plain(p, targets::cash_books::CashBooks::new()),
+            &[],
+        ),
+        (
             "allocation",
             |p| plain(p, targets::alloc::Allocation::new()),
             &[],

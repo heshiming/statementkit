@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic flex twin of the cash-books CSVs: BASE_SUMMARY block,
+     per-currency blocks, USD fx positions and no Total subtotal. -->
+<FlexQueryResponse queryName="Activity statement">
+<FlexStatement accountId="AAA0000001" fromDate="20240201" toDate="20240229"
+  period="MONTH" whenGenerated="2024-03-01, 08:00:00">
+<AccountInformation accountId="AAA0000001" currency="USD"/>
+<CashReport>
+<CashReportCurrency accountId="AAA0000001" currency="BASE_SUMMARY"
+  levelOfDetail="BaseCurrency" reportDate="20240229" endingCash="37.50"/>
+<CashReportCurrency accountId="AAA0000001" currency="USD"
+  levelOfDetail="Currency" reportDate="20240229" endingCash="100.00"/>
+<CashReportCurrency accountId="AAA0000001" currency="EUR"
+  levelOfDetail="Currency" reportDate="20240229" endingCash="-62.50"/>
+</CashReport>
+<FxPositions>
+<FxPosition accountId="AAA0000001" assetCategory="Forex" fxCurrency="EUR.USD"
+  quantity="50000" value="60.00" reportDate="20240229"/>
+<FxPosition accountId="AAA0000001" assetCategory="Forex" fxCurrency="JPY.USD"
+  quantity="-2000000" value="-10.00" reportDate="20240229"/>
+</FxPositions>
+</FlexStatement>
+</FlexQueryResponse>
