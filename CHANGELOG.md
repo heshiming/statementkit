@@ -9,6 +9,10 @@ release note here.
   printed `Ending Settled Cash` twin no longer shadows it (the block
   marker rides every base-block row, so the last numeric row used to
   win). `cash_base_ccy`, `forex_balances_usd` and all shapes unchanged.
+- `economics` and `idle-cash`: the all-currency cash read goes through
+  the same `Ending Cash` gate (label-agnostic on their own template,
+  so existing outputs are unchanged; it rejects a settled twin on
+  exports that print one).
 
 ## 0.7.2 — 2026-12-11
 

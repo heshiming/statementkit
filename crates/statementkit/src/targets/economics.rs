@@ -29,7 +29,7 @@ use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
-use crate::targets::metrics::{Ledger, bare_id, leg_of, leg_pnl, opt_num};
+use crate::targets::metrics::{Ledger, bare_id, ending_cash_row, leg_of, leg_pnl, opt_num};
 
 fn dec(raw: Option<&str>) -> Option<Dec> {
     raw.and_then(|r| Dec::parse(r).ok())
@@ -148,7 +148,7 @@ impl Target for Economics {
             return;
         }
         if row.title == "Cash Report" {
-            if row.cell("Category").unwrap_or("") == "Base Currency Summary" {
+            if ending_cash_row(row) {
                 self.file_cash = dec(row.cell("Total"));
             }
             return;

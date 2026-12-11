@@ -27,6 +27,7 @@ use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
+use crate::targets::metrics::ending_cash_row;
 
 #[derive(Default)]
 struct FileRec {
@@ -101,7 +102,7 @@ impl Target for IdleCash {
     fn on_row(&mut self, row: &RowRef) {
         match row.title {
             "Cash Report" => {
-                if row.cell("Category").unwrap_or("") != "Base Currency Summary" {
+                if !ending_cash_row(row) {
                     return;
                 }
                 if let Some(v) = dec(row.cell("Total")) {
