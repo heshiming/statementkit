@@ -36,6 +36,18 @@ impl<'a> RowRef<'a> {
         }
         i.and_then(|i| self.cells.get(i)).map(String::as_str)
     }
+
+    /// A posting row's date under its per-encoding column twins:
+    /// activity prints `Date` (intraday `Date/Time`), portfolio
+    /// `Dividends` prints `Pay Date` (projected from `PayDate`).
+    /// Table in routing.md.
+    pub fn posting_date(&self) -> Option<&'a str> {
+        ["Date", "Date/Time", "Pay Date"]
+            .iter()
+            .find_map(|c| self.cell(c))
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+    }
 }
 
 /// A pluggable extraction target. Callbacks fire per file in feed

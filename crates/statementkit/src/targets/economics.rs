@@ -29,7 +29,7 @@ use crate::dec::Dec;
 use crate::json;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
-use crate::targets::metrics::{Ledger, bare_id, ending_cash_row, leg_of, leg_pnl, opt_num};
+use crate::targets::metrics::{Ledger, UnitAccount, ending_cash_row, leg_pnl, opt_num};
 
 fn dec(raw: Option<&str>) -> Option<Dec> {
     raw.and_then(|r| Dec::parse(r).ok())
@@ -58,7 +58,7 @@ pub struct Economics {
     year: String,
     period: Option<(String, String)>,
     base_ccy: String,
-    file_account: Option<String>,
+    unit: UnitAccount,
     file_ending: Option<Dec>,
     file_cash: Option<Dec>,
     groups: BTreeMap<(String, String), Group>,
@@ -70,7 +70,7 @@ impl Economics {
             year: String::new(),
             period: None,
             base_ccy: String::new(),
-            file_account: None,
+            unit: UnitAccount::default(),
             file_ending: None,
             file_cash: None,
             groups: BTreeMap::new(),
@@ -101,12 +101,13 @@ impl Target for Economics {
     fn on_file_begin(&mut self) {
         self.year = String::new();
         self.period = None;
-        self.file_account = None;
+        self.unit.begin_file();
         self.file_ending = None;
         self.file_cash = None;
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
+        self.unit.on_meta(key, value);
         match key {
             "Period" => {
                 self.period = dates::stated_period(value).and_then(|(f, t, _)| Some((f?, t?)));
@@ -117,7 +118,6 @@ impl Target for Economics {
                     .unwrap_or_default();
             }
             "Currency" => self.base_ccy = value.trim().to_string(),
-            "Account ID" => self.file_account = Some(bare_id(value)),
             _ => {}
         }
     }
@@ -126,10 +126,7 @@ impl Target for Economics {
         if self.year.is_empty() {
             return;
         }
-        let leg = self
-            .file_account
-            .clone()
-            .unwrap_or_else(|| "unknown".to_string());
+        let leg = self.unit.primary().unwrap_or_else(|| "unknown".to_string());
         let g = self.groups.entry((self.year.clone(), leg)).or_default();
         if let Some(v) = self.file_ending {
             g.navs.push(v);
@@ -140,6 +137,7 @@ impl Target for Economics {
     }
 
     fn on_row(&mut self, row: &RowRef) {
+        self.unit.on_row(row);
         if matches!(row.title, "Change in NAV" | "Change in Combined NAV") {
             let key = row.cell("Key").or_else(|| row.cell("Field"));
             if key == Some("Ending Value") {
@@ -156,7 +154,7 @@ impl Target for Economics {
         if self.year.is_empty() {
             return;
         }
-        let leg = leg_of(row, &self.file_account);
+        let leg = self.unit.account_of(row);
         if let Some(ccy) = row.cell("Currency") {
             if !self.base_ccy.is_empty() && ccy != self.base_ccy {
                 self.groups

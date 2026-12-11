@@ -1,0 +1,6 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Report Scope,Acme Capital Partners LLC,,USD,Individual,"January 1, 2026 to December 31, 2026 (Monthly)",TWR
+Dividends,Header,PayDate,Ex-Date,Symbol,Note,Quantity,DividendPerShare,Amount
+Dividends,Data,20260410,20260331,BETA,,200,0.50,100.00
+Interest Details,Header,Date,Description,Amount
+Interest Details,Data,20260131,USD Interest for Jan-2026 from U88800002,10.00

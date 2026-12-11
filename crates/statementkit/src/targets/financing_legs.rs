@@ -23,6 +23,7 @@ use std::collections::BTreeMap;
 use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
+use crate::targets::metrics::UnitAccount;
 
 fn bare_id(raw: &str) -> String {
     raw.split_whitespace()
@@ -62,7 +63,7 @@ fn classify(desc: &str, amount: Dec) -> usize {
 
 pub struct FinancingLegs {
     base_ccy: String,
-    file_account: Option<String>,
+    unit: UnitAccount,
     stated: std::collections::BTreeSet<String>,
     included: Vec<String>,
     info: BTreeMap<String, String>,
@@ -73,7 +74,7 @@ impl FinancingLegs {
     pub fn new() -> Self {
         FinancingLegs {
             base_ccy: String::new(),
-            file_account: None,
+            unit: UnitAccount::default(),
             stated: std::collections::BTreeSet::new(),
             included: Vec::new(),
             info: BTreeMap::new(),
@@ -88,19 +89,19 @@ impl Target for FinancingLegs {
     }
 
     fn on_file_begin(&mut self) {
-        self.file_account = None;
+        self.unit.begin_file();
         self.info.clear();
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
-        match key {
-            "Currency" => self.base_ccy = value.trim().to_string(),
-            "Account ID" => self.file_account = Some(bare_id(value)),
-            _ => {}
+        self.unit.on_meta(key, value);
+        if key == "Currency" {
+            self.base_ccy = value.trim().to_string();
         }
     }
 
     fn on_row(&mut self, row: &RowRef) {
+        self.unit.on_row(row);
         match row.title {
             "Account Information" => {
                 if let (Some(f), Some(v)) = (row.cell("Field"), row.cell("Value")) {
@@ -117,7 +118,7 @@ impl Target for FinancingLegs {
                         self.included = list;
                     }
                 }
-                if let Some(a) = acc.or_else(|| self.file_account.clone()) {
+                if let Some(a) = acc.or_else(|| self.unit.primary()) {
                     self.stated.insert(a.clone());
                     self.legs.entry(a).or_default();
                 }
@@ -129,11 +130,7 @@ impl Target for FinancingLegs {
                 let Ok(amount) = Dec::parse(raw) else {
                     return;
                 };
-                let leg = row
-                    .cell("Account")
-                    .map(bare_id)
-                    .or_else(|| self.file_account.clone())
-                    .unwrap_or_else(|| "unknown".to_string());
+                let leg = self.unit.account_of(row);
                 if let Some(ccy) = row.cell("Currency") {
                     if !self.base_ccy.is_empty() && ccy != self.base_ccy {
                         self.legs.entry(leg).or_default().non_usd += 1;

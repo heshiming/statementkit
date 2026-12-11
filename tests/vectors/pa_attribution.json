@@ -1,0 +1,17 @@
+{
+ "targets": [
+  "dividends",
+  "financing-legs",
+  "income"
+ ],
+ "tickers": [],
+ "files": [
+  "../fixtures/pa_nocol_m1.csv",
+  "../fixtures/pa_entity_m1.csv"
+ ],
+ "expect": [
+  "\"dividends\":{\"calendar_view\":\"cash (pay date)\",\"net_by_pay_month\":[],\"trailing_12m\":{\"months\":0,\"net\":0,\"run_rate_monthly\":0},\"symbols\":[],\"postings\":{\"rows\":3,\"net\":500,\"unmatched_by_pay_month\":3},\"withholding_tax\":{\"present\":false},\"notes\":[\"accruals and postings are never summed: the same dividend appears once as each\",\"Gross Rate is IB's quoted figure, never recomputed\"]}",
+  "\"financing-legs\":{\"legs\":[{\"account\":\"U77700001\",\"buckets\":[{\"bucket\":\"stock_loan\",\"rows\":0,\"amount_usd\":0},{\"bucket\":\"credit\",\"rows\":1,\"amount_usd\":123.45},{\"bucket\":\"debit\",\"rows\":0,\"amount_usd\":0},{\"bucket\":\"other\",\"rows\":1,\"amount_usd\":-45.1}],\"non_usd_rows\":0},{\"account\":\"unknown\",\"buckets\":[{\"bucket\":\"stock_loan\",\"rows\":0,\"amount_usd\":0},{\"bucket\":\"credit\",\"rows\":1,\"amount_usd\":10},{\"bucket\":\"debit\",\"rows\":0,\"amount_usd\":0},{\"bucket\":\"other\",\"rows\":0,\"amount_usd\":0}],\"non_usd_rows\":0}],\"members_without_interest\":[],\"notes\":[\"a member with no interest rows books no funding cost: its raw dollar ledger is overstated by the collateral return booked elsewhere in the family\"]}",
+  "\"income\":{\"account_years\":[{\"account\":\"U77700001\",\"year\":\"2026\",\"dividends\":400,\"credit_interest\":78.35,\"debit_interest\":0,\"borrow_fees\":0,\"stock_loan\":0,\"insured_deposit\":0,\"borrow_fee_rows\":0,\"withholding_tax\":0,\"commissions\":0},{\"account\":\"unknown\",\"year\":\"2026\",\"dividends\":100,\"credit_interest\":10,\"debit_interest\":0,\"borrow_fees\":0,\"stock_loan\":0,\"insured_deposit\":0,\"borrow_fee_rows\":0,\"withholding_tax\":0,\"commissions\":0}],\"accruals\":{\"dividend_gross\":0,\"dividend_withholding\":0,\"dividend_net\":0,\"interest_accrued_paid\":0,\"interest_accrued_received\":0},\"notes\":[\"rows are IB's posted USD at posting time; accruals are a separate record set, never merged\"]}"
+ ]
+}

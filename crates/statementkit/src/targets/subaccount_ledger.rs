@@ -38,13 +38,13 @@ use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
 use crate::targets::metrics::{
-    DayKey, Ledger, bare_id, leg_of, leg_pnl, leg_series, metrics_value, period_spans, pp_year,
+    DayKey, Ledger, UnitAccount, leg_pnl, leg_series, metrics_value, period_spans, pp_year,
 };
 
 pub struct SubaccountLedger {
     base_ccy: String,
     period: Option<(String, String)>,
-    file_account: Option<String>,
+    unit: UnitAccount,
     sums: BTreeMap<DayKey, Dec>,
     excluded: BTreeMap<String, BTreeMap<String, usize>>,
 }
@@ -54,7 +54,7 @@ impl SubaccountLedger {
         SubaccountLedger {
             base_ccy: String::new(),
             period: None,
-            file_account: None,
+            unit: UnitAccount::default(),
             sums: BTreeMap::new(),
             excluded: BTreeMap::new(),
         }
@@ -88,26 +88,27 @@ impl Target for SubaccountLedger {
 
     fn on_file_begin(&mut self) {
         self.period = None;
-        self.file_account = None;
+        self.unit.begin_file();
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
+        self.unit.on_meta(key, value);
         match key {
             "Period" => {
                 self.period = dates::stated_period(value).and_then(|(f, t, _)| Some((f?, t?)));
             }
             "Currency" => self.base_ccy = value.trim().to_string(),
-            "Account ID" => self.file_account = Some(bare_id(value)),
             _ => {}
         }
     }
 
     fn on_row(&mut self, row: &RowRef) {
+        self.unit.on_row(row);
         let pnl = match leg_pnl(row) {
             Some(p) => p,
             None => return,
         };
-        let leg = leg_of(row, &self.file_account);
+        let leg = self.unit.account_of(row);
         if let Some(ccy) = row.cell("Currency") {
             if !self.base_ccy.is_empty() && ccy != self.base_ccy {
                 self.exclude(&leg, row.title);

@@ -107,6 +107,19 @@ the same `meta.files[*]` entry (accounts, `from`/`to`, currency), the
 `meta.accounts` union, and the decision whether records stamp an
 `account` key.
 
+Postings dates and the attributed account are per-encoding too. Detail
+targets read ONE posting-date precedence (`Date` → `Date/Time` →
+`Pay Date`) and ONE account chain (row `Account` cell → the unit's
+primary, when it is a bare account token → `unknown`); a
+`from <funder-id>` tail in an interest description is never routed.
+
+| encoding | `Dividends` date | `Interest` date | row `Account` | primary source |
+|---|---|---|---|---|
+| activity CSV | `Date` | `Date` | printed | `Statement`/`Account Information` account |
+| intraday activity CSV | `Date/Time` | `Date/Time` | printed | same |
+| portfolio CSV | `Pay Date` (projected `PayDate`) | `Date` (`Interest Details`) | not printed | `Introduction.Account` (entity name → `unknown`) |
+| Flex XML | `Pay Date` / `Ex Date` | `Date` (`@date`) | `@accountId` where printed | statement `Account ID` meta |
+
 ## Same field, different report
 
 An extractor's fragment has one shape regardless of the feed. Event

@@ -71,7 +71,7 @@ impl Target for Dividends {
             }
             "Dividends" => {
                 if let Some(v) = dec(row.cell("Amount")) {
-                    let d = row.cell("Date").unwrap_or("????");
+                    let d = row.posting_date().unwrap_or("????");
                     self.posted.push((month_or_raw(d), v));
                 }
             }

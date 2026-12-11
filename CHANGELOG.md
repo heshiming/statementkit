@@ -13,6 +13,14 @@ release note here.
   the same `Ending Cash` gate (label-agnostic on their own template,
   so existing outputs are unchanged; it rejects a settled twin on
   exports that print one).
+- Detail-row attribution (`income`, `financing-legs`, `dividends`,
+  `economics`, `capital-base`, `subaccount-ledger`): a detail row
+  without an `Account` cell inherits the unit's primary account
+  (statement meta, `Account Information`, or `Introduction` — bare
+  tokens only); the empty `account` and `year:"????"` rows on
+  portfolio books are gone (`Pay Date` now feeds the posting-date
+  precedence). Entity rollups attribute to `unknown`; funder ids in
+  interest descriptions are never routed.
 
 ## 0.7.2 — 2026-12-11
 

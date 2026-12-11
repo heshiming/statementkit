@@ -47,12 +47,70 @@ pub(crate) fn leg_pnl(row: &RowRef) -> Option<Dec> {
     }
 }
 
-/// The leg a row belongs to: its Account cell, else the file's Account ID.
-pub(crate) fn leg_of(row: &RowRef, file_account: &Option<String>) -> String {
-    row.cell("Account")
-        .map(bare_id)
-        .or_else(|| file_account.clone())
-        .unwrap_or_else(|| "unknown".to_string())
+/// The attributed-account chain shared by the account-keyed detail
+/// targets: row `Account` cell (non-blank) → the unit's primary when
+/// that is a bare account token → `unknown`. The empty string never
+/// appears; entity names are not bare tokens, so an entity rollup
+/// attributes honestly to `unknown`. The primary is captured from the
+/// same stream facts the session records: statement/flex `Account`/
+/// `Account ID` meta, the activity `Account Information` account row,
+/// and the portfolio `Introduction` account (row-label guarded, as in
+/// `return-series`). Funder ids in description free-text are never a
+/// source.
+#[derive(Default)]
+pub(crate) struct UnitAccount {
+    primary: Option<String>,
+}
+
+impl UnitAccount {
+    pub fn begin_file(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn on_meta(&mut self, key: &str, value: &str) {
+        if matches!(key, "Account" | "Account ID") {
+            self.set(value);
+        }
+    }
+
+    /// Feed every row before dispatching on its section.
+    pub fn on_row(&mut self, row: &RowRef) {
+        match row.title {
+            "Introduction" if row.label == "Introduction" => {
+                if let Some(a) = row.cell("Account") {
+                    self.set(a);
+                }
+            }
+            "Account Information" if row.cell("Field") == Some("Account") => {
+                if let Some(v) = row.cell("Value") {
+                    self.set(v);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    pub fn primary(&self) -> Option<String> {
+        self.primary.clone()
+    }
+
+    fn set(&mut self, value: &str) {
+        // Bare-token test on the WHOLE trimmed value: `bare_id`'s
+        // first-token trim would cut an entity name to one word.
+        let v = value.trim();
+        if self.primary.is_none() && v.len() > 1 && v.bytes().all(|b| b.is_ascii_alphanumeric()) {
+            self.primary = Some(v.to_string());
+        }
+    }
+
+    /// The account attributed to a row; never empty, never an entity name.
+    pub fn account_of(&self, row: &RowRef) -> String {
+        row.cell("Account")
+            .map(bare_id)
+            .filter(|a| !a.is_empty())
+            .or_else(|| self.primary.clone())
+            .unwrap_or_else(|| "unknown".to_string())
+    }
 }
 
 /// Summary-block marker: the all-currency cash block tags EVERY row of

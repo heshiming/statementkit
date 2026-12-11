@@ -23,6 +23,7 @@ use crate::dates;
 use crate::dec::Dec;
 use crate::json::Value;
 use crate::target::{RowRef, Target};
+use crate::targets::metrics::UnitAccount;
 
 #[derive(Default)]
 struct Book {
@@ -49,7 +50,7 @@ struct Accruals {
 pub struct Income {
     books: BTreeMap<(String, String), Book>,
     accruals: Accruals,
-    file_account: String,
+    unit: UnitAccount,
 }
 
 impl Income {
@@ -57,7 +58,7 @@ impl Income {
         Income {
             books: BTreeMap::new(),
             accruals: Accruals::default(),
-            file_account: String::new(),
+            unit: UnitAccount::default(),
         }
     }
 }
@@ -86,24 +87,21 @@ impl Target for Income {
         "income"
     }
 
+    fn on_file_begin(&mut self) {
+        self.unit.begin_file();
+    }
+
     fn on_meta(&mut self, key: &str, value: &str) {
-        if key == "Account ID" {
-            self.file_account = value.trim().to_string();
-        }
+        self.unit.on_meta(key, value);
     }
 
     fn on_row(&mut self, row: &RowRef) {
+        self.unit.on_row(row);
         let year = row
-            .cell("Date")
-            .or_else(|| row.cell("Date/Time"))
+            .posting_date()
             .and_then(dates::year)
             .unwrap_or_else(|| String::from("????"));
-        let account = row
-            .cell("Account")
-            .filter(|a| !a.trim().is_empty())
-            .unwrap_or(&self.file_account)
-            .to_string();
-        let key = (account, year);
+        let key = (self.unit.account_of(row), year);
         match row.title {
             "Dividends" => {
                 if let Some(v) = dec(row.cell("Amount")) {

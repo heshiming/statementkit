@@ -33,7 +33,7 @@ use crate::json;
 use crate::json::Value;
 use crate::target::{Params, RowRef, Target};
 use crate::targets::metrics::{
-    DayKey, Ledger, NOTIONALS, bare_id, leg_of, leg_pnl, leg_series, levels, num, opt_num,
+    DayKey, Ledger, NOTIONALS, UnitAccount, leg_pnl, leg_series, levels, num, opt_num,
     period_spans, pp_year,
 };
 
@@ -43,7 +43,7 @@ pub struct CapitalBase {
     vol_target: f64,
     base_ccy: String,
     period: Option<(String, String)>,
-    file_account: Option<String>,
+    unit: UnitAccount,
     sums: BTreeMap<DayKey, Dec>,
     navs: BTreeMap<String, Dec>,
     excluded_non_usd: usize,
@@ -61,7 +61,7 @@ impl CapitalBase {
             vol_target,
             base_ccy: String::new(),
             period: None,
-            file_account: None,
+            unit: UnitAccount::default(),
             sums: BTreeMap::new(),
             navs: BTreeMap::new(),
             excluded_non_usd: 0,
@@ -76,21 +76,22 @@ impl Target for CapitalBase {
 
     fn on_file_begin(&mut self) {
         self.period = None;
-        self.file_account = None;
+        self.unit.begin_file();
     }
 
     fn on_meta(&mut self, key: &str, value: &str) {
+        self.unit.on_meta(key, value);
         match key {
             "Period" => {
                 self.period = dates::stated_period(value).and_then(|(f, t, _)| Some((f?, t?)));
             }
             "Currency" => self.base_ccy = value.trim().to_string(),
-            "Account ID" => self.file_account = Some(bare_id(value)),
             _ => {}
         }
     }
 
     fn on_row(&mut self, row: &RowRef) {
+        self.unit.on_row(row);
         if matches!(row.title, "Change in NAV" | "Change in Combined NAV") {
             let key = row.cell("Key").or_else(|| row.cell("Field"));
             if key == Some("Ending Value") {
@@ -110,7 +111,7 @@ impl Target for CapitalBase {
                 return;
             }
         }
-        let leg = leg_of(row, &self.file_account);
+        let leg = self.unit.account_of(row);
         let (from, to) = match &self.period {
             Some(p) => p.clone(),
             None => return,

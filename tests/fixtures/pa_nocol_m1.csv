@@ -1,0 +1,9 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Member LLC,U77700001,,USD,Individual,"January 1, 2026 to December 31, 2026 (Monthly)",TWR
+Dividends,MetaInfo,As Of,"December 15, 2026"
+Dividends,Header,PayDate,Ex-Date,Symbol,Note,Quantity,DividendPerShare,Amount
+Dividends,Data,20260320,20260310,ACM,,1000,0.25,250.00
+Dividends,Data,20260618,20260605,ACM,adj,500,0.30,150.00
+Interest Details,Header,Date,Description,Amount
+Interest Details,Data,20260131,USD Interest for Jan-2026 from U88800002,123.45
+Interest Details,Data,20260228,USD Interest for Feb-2026 from U88800002,-45.10
