@@ -1,0 +1,14 @@
+{
+ "targets": [
+  "cash-books"
+ ],
+ "tickers": [],
+ "files": [
+  "../fixtures/cash_books_m1.csv",
+  "../fixtures/cash_books_m2.csv",
+  "../fixtures/cash_books_flex.xml"
+ ],
+ "expect": [
+  "\"cash-books\":{\"books\":[{\"as_of\":\"2026-01-31\",\"base_currency\":null,\"cash_base_ccy\":null,\"cash_all_ccy\":37.5,\"forex_balances_usd\":50,\"notes\":[\"cash_base_ccy: base currency not disclosed\"]},{\"as_of\":\"2026-01-31\",\"base_currency\":\"USD\",\"cash_base_ccy\":100,\"cash_all_ccy\":37.5,\"forex_balances_usd\":50,\"notes\":[]},{\"as_of\":\"2024-02-29\",\"base_currency\":\"USD\",\"cash_base_ccy\":100,\"cash_all_ccy\":37.5,\"forex_balances_usd\":50,\"notes\":[]}]}"
+ ]
+}

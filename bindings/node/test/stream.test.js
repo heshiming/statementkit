@@ -37,6 +37,7 @@ test("record account vector", () => runVector("record_account.json"));
 test("portfolio stream vector", () => runVector("portfolio_stream.json"));
 test("portfolio multi vector", () => runVector("portfolio_multi.json"));
 test("portfolio daily vector", () => runVector("portfolio_daily.json"));
+test("cash books vector", () => runVector("cash_books.json"));
 
 test("unknown target carries ABI message", async () => {
   await assert.rejects(() => openSession(["nope"]), (e) => {

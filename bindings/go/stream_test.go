@@ -66,6 +66,8 @@ func TestPortfolioStreamVector(t *testing.T) { runStreamVector(t, "portfolio_str
 func TestPortfolioMultiVector(t *testing.T)  { runStreamVector(t, "portfolio_multi.json") }
 func TestPortfolioDailyVector(t *testing.T)  { runStreamVector(t, "portfolio_daily.json") }
 
+func TestCashBooksVector(t *testing.T) { runStreamVector(t, "cash_books.json") }
+
 func TestUnknownTargetMessage(t *testing.T) {
 	_, err := NewSession([]string{"nope"}, nil)
 	if err == nil || !strings.Contains(err.Error(), "unknown targets: nope") {
