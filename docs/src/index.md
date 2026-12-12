@@ -8,15 +8,16 @@ All parsing and derivation logic lives in the Rust core and nowhere else.
 A binding that re-implements logic, or behaves differently from another
 binding, is a bug; every binding runs the same shared test vectors.
 
-- Version 0.7.2: cash arrives as the three books the statements print.
-  New target `cash-books` reports per file `cash_base_ccy` (the base
-  currency's own block), `cash_all_ccy` (the `Base Currency Summary` /
-  `BASE_SUMMARY` book — the NAV cash class) and `forex_balances_usd`
-  (currency positions; a printed `Total` subtotal is counted once),
-  with nulls explained by `notes`. Removed: `cash-coverage` — the
-  coverage ratio is the consumer's one division. Still 47 targets; the
-  `Forex Balances` subtotal is now skipped in `leverage` too, and Flex
-  `FxPosition` rows print their CSV twin's column names.
+- Version 0.7.3: correctness release on the development books. Section
+  total rows no longer enter `income`, `dividends` or `financing-legs`
+  detail sums; `Borrow Fee Details` rows are dated by `Value Date`;
+  rows with a missing or unparseable date are dropped and counted in a
+  note instead of printing `????`; undefined ratios print `null`,
+  never `NaN`; the `dividends` calendar labels itself
+  `accrual (pay date)` and adds `accrual_only_net`. New target
+  `benchmark-series`: daily benchmark differences and account percents
+  from portfolio-analysis dailies. 48 targets; the ABI shape is
+  unchanged.
 - Supported inputs: **Interactive Brokers activity-statement CSV** exports,
   **Flex XML** exports, and **portfolio-analysis export CSVs**
   (performance and risk reports). The parsing entry point is the same for

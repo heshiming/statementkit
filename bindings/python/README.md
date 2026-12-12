@@ -11,7 +11,7 @@ LLC.
 
 ```python
 import statementkit
-statementkit.version()   # "0.7.2"
+statementkit.version()   # "0.7.3"
 ```
 
 Streaming session over named targets (ticker selection optional; the

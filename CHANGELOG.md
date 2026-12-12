@@ -3,7 +3,7 @@
 Output shapes are part of the public contract: a shape change gets a
 release note here.
 
-## Unreleased
+## 0.7.3 — 2026-12-12
 
 - New target `benchmark-series`: daily benchmark and account percent
   series from `Cumulative Benchmark Comparison`. Benchmark fields are
