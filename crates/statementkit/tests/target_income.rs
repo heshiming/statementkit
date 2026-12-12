@@ -114,6 +114,9 @@ fn summary_rows_never_enter_sums() {
     // Accruals: the one FOO row; Starting/Total/Ending lines excluded.
     assert!(rep.contains("\"dividend_net\":90"), "{rep}");
     assert!(!rep.contains("\"dividend_net\":260"), "{rep}");
+    // Value Date is the borrow row's posting date: the detail rows
+    // key the unit's 2026 book, no placeholder year.
+    assert!(!rep.contains("\"year\":\"????\""), "{rep}");
     // Borrow Fee Details: two detail rows; the footer labels in the
     // Currency cell, so the blank Symbol passed the branch's inline
     // guard — only footer_row() excludes it.

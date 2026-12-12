@@ -5,6 +5,10 @@ release note here.
 
 ## Unreleased
 
+- Posting-date precedence: `Value Date` is the fourth source
+  (`Date` → `Date/Time` → `Pay Date` → `Value Date`). Activity
+  `Borrow Fee Details` rows print no `Date`; their detail rows key
+  the year of their `Value Date` instead of `year:"????"`.
 - `income`: `Borrow Fee Details` footers (label in the `Currency`
   cell, blank `Symbol`) are excluded by `footer_row` like every other
   section; `borrow_fees` and `borrow_fee_rows` count detail rows only.

@@ -112,6 +112,8 @@ targets read ONE posting-date precedence (`Date` → `Date/Time` →
 `Pay Date`) and ONE account chain (row `Account` cell → the unit's
 primary, when it is a bare account token → `unknown`); a
 `from <funder-id>` tail in an interest description is never routed.
+Activity `Borrow Fee Details` rows print no `Date` — `Value Date` is
+their posting date.
 
 | encoding | `Dividends` date | `Interest` date | row `Account` | primary source |
 |---|---|---|---|---|
@@ -119,6 +121,9 @@ primary, when it is a bare account token → `unknown`); a
 | intraday activity CSV | `Date/Time` | `Date/Time` | printed | same |
 | portfolio CSV | `Pay Date` (projected `PayDate`) | `Date` (`Interest Details`) | not printed | `Introduction.Account` (entity name → `unknown`) |
 | Flex XML | `Pay Date` / `Ex Date` | `Date` (`@date`) | `@accountId` where printed | statement `Account ID` meta |
+
+Activity `Borrow Fee Details` rows date under `Value Date` (ISO),
+the last cell of the precedence.
 
 ## Same field, different report
 

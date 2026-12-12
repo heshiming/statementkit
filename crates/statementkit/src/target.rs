@@ -39,10 +39,11 @@ impl<'a> RowRef<'a> {
 
     /// A posting row's date under its per-encoding column twins:
     /// activity prints `Date` (intraday `Date/Time`), portfolio
-    /// `Dividends` prints `Pay Date` (projected from `PayDate`).
+    /// `Dividends` prints `Pay Date` (projected from `PayDate`),
+    /// activity `Borrow Fee Details` prints `Value Date`.
     /// Table in routing.md.
     pub fn posting_date(&self) -> Option<&'a str> {
-        ["Date", "Date/Time", "Pay Date"]
+        ["Date", "Date/Time", "Pay Date", "Value Date"]
             .iter()
             .find_map(|c| self.cell(c))
             .map(str::trim)
