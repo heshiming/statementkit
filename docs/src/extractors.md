@@ -767,7 +767,7 @@ Example output:
 
 ### dividends
 
-Dividend calendar and income run-rate: accruals keyed by Pay Date (cash view), posted Dividends joined back by pay date with unmatched postings counted only. Run-rate is net by pay month over trailing 12 months ÷ 12; forward is the same quarter last year, not the mean; IB's Gross Rate is quoted, never recomputed.
+Dividend calendar and income run-rate: accruals keyed by Pay Date — the calendar is the accrual view and labels itself (`accrual (pay date)`); posted Dividends joined back by pay month, postings matching no accrual counted only (`unmatched_by_pay_month`), accrual months with no posted cash surfaced as `accrual_only_net`. Run-rate is net by pay month over trailing 12 months ÷ 12; forward is the same quarter last year, not the mean; IB's Gross Rate is quoted, never recomputed.
 
 **Statements:** Monthly; Vector from dividends_m1.csv; pay-month buckets and the trailing-12m window are monthly frequency by construction.
 
@@ -775,7 +775,7 @@ Example output:
 
 ```json
 {
-  "calendar_view": "cash (pay date)",
+  "calendar_view": "accrual (pay date)",
   "net_by_pay_month": [
     {
       "month": "2025-03",

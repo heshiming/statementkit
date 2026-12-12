@@ -87,7 +87,7 @@ trailing-12-month run rate:
 
 ```json
 {
-  "calendar_view": "cash (pay date)",
+  "calendar_view": "accrual (pay date)",
   "net_by_pay_month": [
     { "month": "2025-03", "net": 400 },
     { "month": "2025-04", "net": 400 },

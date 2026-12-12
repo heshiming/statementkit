@@ -1,0 +1,7 @@
+Statement,Header,Account ID,Currency,Period
+Statement,Data,Account ID,U77700001
+Statement,Data,Currency,USD
+Statement,Data,Period,"January 1, 2026 - June 30, 2026"
+Change in Dividend Accruals,Header,Asset Category,Symbol,Pay Date,Net Amount
+Change in Dividend Accruals,Data,Equity,FOO,20260320,100.00
+Change in Dividend Accruals,Data,Equity,FOO,20260620,150.00

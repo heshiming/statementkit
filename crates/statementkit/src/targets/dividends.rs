@@ -1,11 +1,13 @@
 //! `dividends`: dividend calendar and income run-rate.
 //!
-//! Calendar is the cash view: accrual rows keyed by `Pay Date`,
+//! Calendar is the accrual view: accrual rows keyed by `Pay Date`,
 //! labeled as such (the entitlement view would key `Ex Date` — pick
 //! one, label it). Posted `Dividends` rows join back to accruals by
-//! pay date; postings matching no accrual (specials booked without
+//! pay month: postings matching no accrual (specials booked without
 //! an accrual window) are counted, and their free-text `Description`
-//! never reaches the output (account-token risk — counts only).
+//! never reaches the output (account-token risk — counts only);
+//! accrual months with no posted cash surface as `accrual_only_net`
+//! (cash not yet printed for the period).
 //!
 //! Run-rate = Σ net by pay month over the trailing 12 months ÷ 12.
 //! Forward = the same quarter last year from the same table (in-file
@@ -194,10 +196,15 @@ impl Target for Dividends {
             .filter(|(m, _)| !self.accruals.iter().any(|(am, _, _)| am == m))
             .count();
         let posted_net: Dec = self.posted.iter().fold(Dec::ZERO, |a, (_, v)| a + *v);
+        let accrual_only_net: Dec = self
+            .accruals
+            .iter()
+            .filter(|(m, _, _)| !self.posted.iter().any(|(pm, _)| pm == m))
+            .fold(Dec::ZERO, |a, (_, _, n)| a + *n);
         let mut obj = vec![
             (
                 "calendar_view".to_string(),
-                Value::Str("cash (pay date)".to_string()),
+                Value::Str("accrual (pay date)".to_string()),
             ),
             ("net_by_pay_month".to_string(), Value::Arr(calendar)),
             (
@@ -233,6 +240,10 @@ impl Target for Dividends {
                 (
                     "unmatched_by_pay_month".to_string(),
                     Value::Num(unmatched.to_string()),
+                ),
+                (
+                    "accrual_only_net".to_string(),
+                    Value::num(&accrual_only_net),
                 ),
             ]),
         ));

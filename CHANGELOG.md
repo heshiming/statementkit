@@ -5,6 +5,10 @@ release note here.
 
 ## Unreleased
 
+- `dividends`: `calendar_view` now states what the table is —
+  `accrual (pay date)` (it is built from accrual rows; the `cash`
+  label misrepresented it). Additive `postings.accrual_only_net`: net
+  accruals for pay months with no posted cash in the file.
 - JSON writer: non-finite ratio text renders as `null`, never the
   literal `NaN`/`Infinity` token (reports are always strict JSON).
   Reachable path: a seeded book stating a return ≤ -100% in one

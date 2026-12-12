@@ -30,6 +30,22 @@ fn unparseable_dates_drop_rows_with_note() {
 }
 
 #[test]
+fn gap_direction_is_pinned() {
+    let m1 = report_csvs(&[&fixture("div_gap_m1.csv")], 7);
+    assert!(
+        m1.contains("\"calendar_view\":\"accrual (pay date)\""),
+        "{m1}"
+    );
+    assert!(m1.contains("\"accrual_only_net\":250"), "{m1}");
+    assert!(m1.contains("\"unmatched_by_pay_month\":0"), "{m1}");
+    assert!(m1.contains("\"rows\":0"), "{m1}");
+    let m2 = report_csvs(&[&fixture("div_gap_m2.csv")], 7);
+    assert!(m2.contains("\"accrual_only_net\":0"), "{m2}");
+    assert!(m2.contains("\"unmatched_by_pay_month\":3"), "{m2}");
+    assert!(m2.contains("\"rows\":3"), "{m2}");
+}
+
+#[test]
 fn cash_view_calendar_by_pay_month() {
     let report = report_csvs(&[&fixture("dividends_m1.csv")], 7);
     assert!(
@@ -75,9 +91,10 @@ fn gross_rates_quoted_never_recomputed() {
 fn posting_unmatched_by_pay_month_counted_not_rendered() {
     let report = report_csvs(&[&fixture("dividends_m1.csv")], 6);
     assert!(
-        report.contains("\"postings\":{\"rows\":2,\"net\":1607,\"unmatched_by_pay_month\":1}"),
+        report.contains("\"postings\":{\"rows\":2,\"net\":1607,\"unmatched_by_pay_month\":1,"),
         "{report}"
     );
+    assert!(report.contains("\"accrual_only_net\":2330}"), "{report}");
     // free-text Description never reaches the output
     assert!(!report.contains("DIVIDEND"), "{report}");
 }

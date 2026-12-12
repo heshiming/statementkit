@@ -1,0 +1,8 @@
+Statement,Header,Account ID,Currency,Period
+Statement,Data,Account ID,U77700001
+Statement,Data,Currency,USD
+Statement,Data,Period,"January 1, 2026 - June 30, 2026"
+Dividends,Header,Currency,Account,Symbol,Pay Date,Description,Amount
+Dividends,Data,USD,U77700001,FOO,20260320,USD CASH DIVIDEND FOO,200.00
+Dividends,Data,USD,U77700001,FOO,20260325,USD CASH DIVIDEND FOO REVERSAL,-200.00
+Dividends,Data,USD,U77700001,SPECIAL,20260410,USD SPECIAL DIVIDEND FOO,500.00
