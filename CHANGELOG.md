@@ -5,6 +5,12 @@ release note here.
 
 ## Unreleased
 
+- JSON writer: non-finite ratio text renders as `null`, never the
+  literal `NaN`/`Infinity` token (reports are always strict JSON).
+  Reachable path: a seeded book stating a return ≤ -100% in one
+  period makes the compounded factor negative, so annualization is
+  undefined — `risk-ratios` and `tail-risk` print `null` for every
+  ratio derived from it.
 - `realized-stlt`: a file whose `Period` is missing or unparseable
   yields no account-year record (counted once in a report note)
   instead of a `year:"????"` bucket.

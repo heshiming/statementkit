@@ -1,8 +1,9 @@
 //! Minimal JSON value model and writer for target reports.
 //!
 //! Numbers are carried as exact text (from [`crate::dec::Dec`]), so
-//! decimal money never passes through a float. Object key order is
-//! insertion order; output is compact and deterministic.
+//! decimal money never passes through a float. Non-finite ratio text
+//! renders as `null`. Object key order is insertion order; output is
+//! compact and deterministic.
 
 /// A JSON value: numbers pre-formatted, objects key-ordered.
 #[derive(Debug, Clone, PartialEq)]
@@ -31,7 +32,15 @@ impl Value {
         match self {
             Value::Null => out.push_str("null"),
             Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
-            Value::Num(n) => out.push_str(n),
+            Value::Num(n) => {
+                // JSON has no non-finite numbers: a NaN/inf ratio text
+                // renders as null, never as the literal token.
+                if n.parse::<f64>().is_ok_and(|x| x.is_finite()) {
+                    out.push_str(n);
+                } else {
+                    out.push_str("null");
+                }
+            }
             Value::Str(s) => write_str(s, out),
             Value::Arr(items) => {
                 out.push('[');

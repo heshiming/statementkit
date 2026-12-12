@@ -46,6 +46,11 @@ fn dense_curve_matches_vector() {
         assert!(report.contains(frag), "missing {frag} in {report}");
     }
     assert!(!report.contains("\"rf\":"), "default rf is not echoed");
+    assert!(!report.contains("NaN"), "non-finite number in dense report");
+    assert!(
+        !report.contains("Infinity"),
+        "non-finite number in dense report"
+    );
 }
 
 #[test]

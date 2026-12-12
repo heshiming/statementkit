@@ -42,6 +42,28 @@ fn daily_portfolio_chains_stated_returns_from_nav_anchor() {
 }
 
 #[test]
+fn seeded_collapse_prints_null_ratios_never_nan() {
+    let r = report(&RISK, &["pa_collapse_m1.csv"]);
+    for key in [
+        "return_annualized",
+        "sharpe_annualized",
+        "sortino_annualized",
+        "sterling",
+        "burke",
+        "k_ratio",
+        "ulcer_performance_ratio",
+        "excess_return_annualized",
+    ] {
+        assert!(
+            r.contains(&format!("\"{key}\":null")),
+            "{key} not null: {r}"
+        );
+    }
+    assert!(!r.contains("NaN"), "{r}");
+    assert!(!r.contains("Infinity"), "{r}");
+}
+
+#[test]
 fn monthly_portfolio_prints_monthly_series_and_cadence_note() {
     let r = report(&RISK, &["pa_full_m1.csv"]);
     assert!(r.contains("\"frequency\":\"monthly\""), "{r}");

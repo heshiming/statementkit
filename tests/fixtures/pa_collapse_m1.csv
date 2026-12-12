@@ -1,0 +1,10 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Capital LLC,AAA0000001,,USD,Individual,"January 1, 2026 to May 31, 2026 (Monthly)",TWR
+Key Statistics,Header,BeginningNAV,EndingNAV,CumulativeReturn
+Key Statistics,Data,1000000,-205854.56,-120.59
+Time Period Benchmark Comparison,Header,Date,Consolidated,ConsolidatedReturn
+Time Period Benchmark Comparison,Data,Jan 2026,Consolidated,1.0
+Time Period Benchmark Comparison,Data,Feb 2026,Consolidated,2.0
+Time Period Benchmark Comparison,Data,Mar 2026,Consolidated,3.0
+Time Period Benchmark Comparison,Data,Apr 2026,Consolidated,-3.0
+Time Period Benchmark Comparison,Data,May 2026,Consolidated,-120.0
