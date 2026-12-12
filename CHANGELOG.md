@@ -5,6 +5,9 @@ release note here.
 
 ## Unreleased
 
+- `dividends`: an accrual row without a parseable `Pay Date`, or a
+  posting without a parseable posting date, is dropped (counted once
+  in a report note); the raw-echo and `????` month buckets are gone.
 - `income`: a booked detail row with a missing or unparseable date is
   dropped (counted once in a report note) instead of landing on a
   `year:"????"` book; accrual sections still need no row date.

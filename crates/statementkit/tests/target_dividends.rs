@@ -19,6 +19,17 @@ fn fixture(name: &str) -> Vec<u8> {
 }
 
 #[test]
+fn unparseable_dates_drop_rows_with_note() {
+    let rep = report_csvs(&[&fixture("dividends_drop_m1.csv")], 7);
+    assert!(
+        rep.contains("rows dropped for missing or unparseable date: 2"),
+        "{rep}"
+    );
+    assert!(rep.contains("\"net_by_pay_month\":[]"), "{rep}");
+    assert!(rep.contains("\"rows\":0"), "{rep}");
+}
+
+#[test]
 fn cash_view_calendar_by_pay_month() {
     let report = report_csvs(&[&fixture("dividends_m1.csv")], 7);
     assert!(

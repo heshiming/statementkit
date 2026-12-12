@@ -1,0 +1,8 @@
+Statement,Header,Account ID,Currency,Period
+Statement,Data,Account ID,U77700001
+Statement,Data,Currency,USD
+Statement,Data,Period,"January 1, 2026 - December 31, 2026"
+Change in Dividend Accruals,Header,Asset Category,Symbol,Pay Date,Net Amount,Gross Rate
+Change in Dividend Accruals,Data,Equity,FOO,notadate,90.00,2.1
+Dividends,Header,Currency,Account,Symbol,Pay Date,Description,Amount
+Dividends,Data,USD,U77700001,FOO,,USD CASH DIVIDEND FOO,30.00

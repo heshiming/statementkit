@@ -30,6 +30,7 @@ pub struct Dividends {
     withholding: Option<Dec>,
     tally: SectionTally,
     notes: Vec<String>,
+    dropped: usize,
 }
 
 impl Dividends {
@@ -41,16 +42,13 @@ impl Dividends {
             withholding: None,
             tally: SectionTally::default(),
             notes: Vec::new(),
+            dropped: 0,
         }
     }
 }
 
 fn dec(raw: Option<&str>) -> Option<Dec> {
     raw.and_then(|r| Dec::parse(r).ok())
-}
-
-fn month_or_raw(raw: &str) -> String {
-    dates::month_key(raw).unwrap_or_else(|| raw.to_string())
 }
 
 impl Target for Dividends {
@@ -86,9 +84,12 @@ impl Target for Dividends {
                 let Some(net) = dec(row.cell("Net Amount")) else {
                     return;
                 };
-                let pay = row.cell("Pay Date").unwrap_or("????");
+                let Some(pay) = row.cell("Pay Date").and_then(dates::month_key) else {
+                    self.dropped += 1;
+                    return;
+                };
                 let symbol = row.cell("Symbol").unwrap_or("?").to_string();
-                self.accruals.push((month_or_raw(pay), symbol.clone(), net));
+                self.accruals.push((pay, symbol.clone(), net));
                 if let Some(r) = dec(row.cell("Gross Rate")) {
                     let v = self.rates.entry(symbol.clone()).or_default();
                     if !v.contains(&r) {
@@ -98,8 +99,11 @@ impl Target for Dividends {
             }
             "Dividends" => {
                 if let Some(v) = dec(row.cell("Amount")) {
-                    let d = row.posting_date().unwrap_or("????");
-                    self.posted.push((month_or_raw(d), v));
+                    let Some(m) = row.posting_date().and_then(dates::month_key) else {
+                        self.dropped += 1;
+                        return;
+                    };
+                    self.posted.push((m, v));
                 }
             }
             "Withholding Tax" => {
@@ -251,6 +255,12 @@ impl Target for Dividends {
                 ]
                 .into_iter()
                 .chain(self.notes.iter().cloned())
+                .chain((self.dropped > 0).then(|| {
+                    format!(
+                        "rows dropped for missing or unparseable date: {}",
+                        self.dropped
+                    )
+                }))
                 .map(Value::Str)
                 .collect(),
             ),
