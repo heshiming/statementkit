@@ -33,7 +33,9 @@ struct Year {
 pub struct RealizedStlt {
     years: Vec<(String, String, Year)>,
     file_account: String,
-    file_year: String,
+    file_year: Option<String>,
+    file_unyear: bool,
+    dropped_files: usize,
 }
 
 impl RealizedStlt {
@@ -41,7 +43,9 @@ impl RealizedStlt {
         RealizedStlt {
             years: Vec::new(),
             file_account: String::new(),
-            file_year: String::from("????"),
+            file_year: None,
+            file_unyear: false,
+            dropped_files: 0,
         }
     }
 }
@@ -55,14 +59,17 @@ impl Target for RealizedStlt {
         "realized-stlt"
     }
 
+    fn on_file_begin(&mut self) {
+        self.file_unyear = false;
+    }
+
     fn on_meta(&mut self, key: &str, value: &str) {
         match key {
             "Account ID" => self.file_account = value.trim().to_string(),
             "Period" => {
                 self.file_year = dates::stated_period(value)
                     .and_then(|(_, end, _)| end)
-                    .and_then(|end| dates::year(&end))
-                    .unwrap_or_else(|| String::from("????"));
+                    .and_then(|end| dates::year(&end));
             }
             _ => {}
         }
@@ -70,7 +77,14 @@ impl Target for RealizedStlt {
 
     fn on_section(&mut self, title: &str, _fields: &[String]) {
         if title == "Realized & Unrealized Performance Summary" {
-            let key = (self.file_account.clone(), self.file_year.clone());
+            let Some(year) = self.file_year.clone() else {
+                if !self.file_unyear {
+                    self.file_unyear = true;
+                    self.dropped_files += 1;
+                }
+                return;
+            };
+            let key = (self.file_account.clone(), year);
             if !self
                 .years
                 .iter()
@@ -88,9 +102,14 @@ impl Target for RealizedStlt {
         if row.cell("Symbol").map(|s| s.trim() == "Total") != Some(false) {
             return;
         }
-        let Some((_, _, y)) = self.years.iter_mut().find(|(a, b, _)| {
-            a.as_str() == self.file_account.as_str() && b.as_str() == self.file_year.as_str()
-        }) else {
+        let Some(fy) = self.file_year.as_deref() else {
+            return;
+        };
+        let Some((_, _, y)) = self
+            .years
+            .iter_mut()
+            .find(|(a, b, _)| a.as_str() == self.file_account.as_str() && b.as_str() == fy)
+        else {
             return;
         };
         let add = |slot: &mut Dec, col: &str| {
@@ -147,10 +166,20 @@ impl Target for RealizedStlt {
             ("account_years".to_string(), Value::Arr(rows)),
             (
                 "notes".to_string(),
-                Value::Arr(vec![
-                    Value::Str("IB's shipped S/T-L/T holding-period convention, symbol-aggregated; lot granularity is not in the file".to_string()),
-                    Value::Str("not recomputed from Trades dates: FIFO holds are approximations".to_string()),
-                ]),
+                Value::Arr(
+                    vec![
+                        Value::Str("IB's shipped S/T-L/T holding-period convention, symbol-aggregated; lot granularity is not in the file".to_string()),
+                        Value::Str("not recomputed from Trades dates: FIFO holds are approximations".to_string()),
+                    ]
+                    .into_iter()
+                    .chain((self.dropped_files > 0).then(|| {
+                        Value::Str(format!(
+                            "file records dropped: missing or unparseable Period: {}",
+                            self.dropped_files
+                        ))
+                    }))
+                    .collect(),
+                ),
             ),
         ])
     }

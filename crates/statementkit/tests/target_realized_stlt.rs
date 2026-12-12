@@ -19,6 +19,17 @@ fn fixture(name: &str) -> Vec<u8> {
 }
 
 #[test]
+fn unyearned_file_record_drops_with_note() {
+    let rep = report_csvs(&[&fixture("stlt_nop_m1.csv")], 7);
+    assert!(
+        rep.contains("file records dropped: missing or unparseable Period: 1"),
+        "{rep}"
+    );
+    assert!(rep.contains("\"account_years\":[]"), "{rep}");
+    assert!(!rep.contains("\"????\""), "{rep}");
+}
+
+#[test]
 fn sums_symbol_rows_excluding_total() {
     let report = report_csvs(&[&fixture("realized_stlt_m1.csv")], 7);
     assert!(

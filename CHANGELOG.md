@@ -5,6 +5,9 @@ release note here.
 
 ## Unreleased
 
+- `realized-stlt`: a file whose `Period` is missing or unparseable
+  yields no account-year record (counted once in a report note)
+  instead of a `year:"????"` bucket.
 - `dividends`: an accrual row without a parseable `Pay Date`, or a
   posting without a parseable posting date, is dropped (counted once
   in a report note); the raw-echo and `????` month buckets are gone.

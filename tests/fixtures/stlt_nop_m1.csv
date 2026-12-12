@@ -1,0 +1,6 @@
+Statement,Header,Account ID,Currency
+Statement,Data,Account ID,U77700001
+Statement,Data,Currency,USD
+Realized & Unrealized Performance Summary,Header,Symbol,Description,Realized S/T Profit,Realized S/T Loss,Realized L/T Profit,Realized L/T Loss
+Realized & Unrealized Performance Summary,Data,FOO,FOO Corp,100.00,-20.00,50.00,0.00
+Realized & Unrealized Performance Summary,Data,Total,,100.00,-20.00,50.00,0.00
