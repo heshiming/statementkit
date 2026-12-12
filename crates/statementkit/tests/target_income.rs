@@ -114,6 +114,11 @@ fn summary_rows_never_enter_sums() {
     // Accruals: the one FOO row; Starting/Total/Ending lines excluded.
     assert!(rep.contains("\"dividend_net\":90"), "{rep}");
     assert!(!rep.contains("\"dividend_net\":260"), "{rep}");
+    // Borrow Fee Details: two detail rows; the footer labels in the
+    // Currency cell, so the blank Symbol passed the branch's inline
+    // guard — only footer_row() excludes it.
+    assert!(rep.contains("\"borrow_fee_rows\":2"), "{rep}");
+    assert!(!rep.contains("\"borrow_fee_rows\":3"), "{rep}");
     // Withholding Tax: a footer-only section is counted and noted.
     assert!(!rep.contains("\"withholding_tax\":-4"), "{rep}");
     assert!(

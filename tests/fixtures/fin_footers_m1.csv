@@ -21,3 +21,7 @@ Interest,Data,EUR,U77700001,,20260131,INTEREST PAID EUR,-9.00
 Interest,Data,Total,,,,,-15.00
 Interest,Data,Total in USD,,,,,-0.75
 Interest,Data,Total Interest in USD,,,,,-0.75
+Borrow Fee Details,Header,Currency,Account,Symbol,Value Date,Quantity,Finance Price,Mkt,Borrow Fee Rate %,Borrow Fee,Borrow Quantity
+Borrow Fee Details,Data,USD,U77700001,XYZ,20260302,1000,5.00,1200,0.75,4.32,1000
+Borrow Fee Details,Data,USD,U77700001,ABC,20260303,500,8.00,4000,1.20,2.15,500
+Borrow Fee Details,Data,Total,,,,,,,6.47,

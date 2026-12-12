@@ -112,7 +112,11 @@ impl Target for Income {
         self.unit.on_row(row);
         if matches!(
             row.title,
-            "Dividends" | "Withholding Tax" | "Interest" | "Change in Dividend Accruals"
+            "Dividends"
+                | "Withholding Tax"
+                | "Interest"
+                | "Change in Dividend Accruals"
+                | "Borrow Fee Details"
         ) {
             let foot = footer_row(row);
             self.tally.seen(row.title, foot);

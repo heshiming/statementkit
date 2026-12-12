@@ -5,6 +5,9 @@ release note here.
 
 ## Unreleased
 
+- `income`: `Borrow Fee Details` footers (label in the `Currency`
+  cell, blank `Symbol`) are excluded by `footer_row` like every other
+  section; `borrow_fees` and `borrow_fee_rows` count detail rows only.
 - `risk-series`, `risk-ratios`, `tail-risk`: portfolio files now feed the
   shared equity curve by chaining their stated portfolio returns at the
   file's cadence, anchored at the file's first positive NAV (`Key
