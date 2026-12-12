@@ -47,12 +47,22 @@ struct Accruals {
     int_received: Dec,
 }
 
+/// Sections whose detail rows carry an account-year book entry.
+const BOOKED: [&str; 5] = [
+    "Dividends",
+    "Withholding Tax",
+    "Interest",
+    "Trades",
+    "Borrow Fee Details",
+];
+
 pub struct Income {
     books: BTreeMap<(String, String), Book>,
     accruals: Accruals,
     unit: UnitAccount,
     tally: SectionTally,
     notes: Vec<String>,
+    dropped: usize,
 }
 
 impl Income {
@@ -63,6 +73,7 @@ impl Income {
             unit: UnitAccount::default(),
             tally: SectionTally::default(),
             notes: Vec::new(),
+            dropped: 0,
         }
     }
 }
@@ -124,10 +135,38 @@ impl Target for Income {
                 return;
             }
         }
-        let year = row
-            .posting_date()
-            .and_then(dates::year)
-            .unwrap_or_else(|| String::from("????"));
+        match row.title {
+            "Change in Dividend Accruals" => {
+                let a = &mut self.accruals;
+                if let Some(v) = dec(row.cell("Gross Amount")) {
+                    a.div_gross = a.div_gross + v;
+                }
+                if let Some(v) = dec(row.cell("Tax")) {
+                    a.div_tax = a.div_tax + v;
+                }
+                if let Some(v) = dec(row.cell("Net Amount")) {
+                    a.div_net = a.div_net + v;
+                }
+                return;
+            }
+            "Interest Accruals" => {
+                let a = &mut self.accruals;
+                if let Some(v) = dec(row.cell("Accrued Interest Paid")) {
+                    a.int_paid = a.int_paid + v;
+                }
+                if let Some(v) = dec(row.cell("Accrued Interest Received")) {
+                    a.int_received = a.int_received + v;
+                }
+                return;
+            }
+            _ => {}
+        }
+        let Some(year) = row.posting_date().and_then(dates::year) else {
+            if BOOKED.contains(&row.title) || row.title.contains("Yield Enhancement Program") {
+                self.dropped += 1;
+            }
+            return;
+        };
         let key = (self.unit.account_of(row), year);
         match row.title {
             "Dividends" => {
@@ -161,27 +200,6 @@ impl Target for Income {
             "Borrow Fee Details" => {
                 if row.cell("Symbol").map(|s| s.trim() != "Total") == Some(true) {
                     self.books.entry(key.clone()).or_default().borrow_rows += 1;
-                }
-            }
-            "Change in Dividend Accruals" => {
-                let a = &mut self.accruals;
-                if let Some(v) = dec(row.cell("Gross Amount")) {
-                    a.div_gross = a.div_gross + v;
-                }
-                if let Some(v) = dec(row.cell("Tax")) {
-                    a.div_tax = a.div_tax + v;
-                }
-                if let Some(v) = dec(row.cell("Net Amount")) {
-                    a.div_net = a.div_net + v;
-                }
-            }
-            "Interest Accruals" => {
-                let a = &mut self.accruals;
-                if let Some(v) = dec(row.cell("Accrued Interest Paid")) {
-                    a.int_paid = a.int_paid + v;
-                }
-                if let Some(v) = dec(row.cell("Accrued Interest Received")) {
-                    a.int_received = a.int_received + v;
                 }
             }
             _ => {
@@ -226,6 +244,12 @@ impl Target for Income {
             "rows are IB's posted USD at posting time; accruals are a separate record set, never merged".to_string(),
         ];
         notes.extend(self.notes.iter().cloned());
+        if self.dropped > 0 {
+            notes.push(format!(
+                "rows dropped for missing or unparseable date: {}",
+                self.dropped
+            ));
+        }
         Value::Obj(vec![
             ("account_years".to_string(), Value::Arr(rows)),
             (

@@ -5,6 +5,9 @@ release note here.
 
 ## Unreleased
 
+- `income`: a booked detail row with a missing or unparseable date is
+  dropped (counted once in a report note) instead of landing on a
+  `year:"????"` book; accrual sections still need no row date.
 - Posting-date precedence: `Value Date` is the fourth source
   (`Date` → `Date/Time` → `Pay Date` → `Value Date`). Activity
   `Borrow Fee Details` rows print no `Date`; their detail rows key

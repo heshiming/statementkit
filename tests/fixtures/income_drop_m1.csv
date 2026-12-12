@@ -1,0 +1,8 @@
+Statement,Header,Account ID,Currency,Period
+Statement,Data,Account ID,U77700001
+Statement,Data,Currency,USD
+Statement,Data,Period,"January 1, 2026 - December 31, 2026"
+Interest,Header,Currency,Account,Symbol,Date,Description,Amount
+Interest,Data,USD,U77700001,,n/a,INTEREST PAID,-2.00
+Trades,Header,Currency,Symbol,Date,Quantity,Price,Comm in USD
+Trades,Data,USD,FOO,notadate,100,10.00,-1.20
