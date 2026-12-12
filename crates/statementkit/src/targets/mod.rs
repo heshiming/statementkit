@@ -5,6 +5,7 @@ pub mod alloc;
 pub mod allocation_series;
 pub mod attribution;
 pub mod basis_recon;
+pub mod benchmark_series;
 pub mod borrow_fees;
 pub mod capital_base;
 pub mod cash_books;

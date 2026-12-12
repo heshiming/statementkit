@@ -24,7 +24,7 @@ const SECTION: &str = "Time Period Benchmark Comparison";
 
 /// Header field naming the portfolio column: the rollup literal, or
 /// this unit's own account id.
-fn is_portfolio_field(field: &str, scope: Option<&str>) -> bool {
+pub(crate) fn is_portfolio_field(field: &str, scope: Option<&str>) -> bool {
     field == "Consolidated" || Some(field) == scope.filter(|s| !s.is_empty())
 }
 

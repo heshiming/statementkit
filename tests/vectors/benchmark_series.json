@@ -1,0 +1,12 @@
+{
+  "targets": [
+    "benchmark-series"
+  ],
+  "tickers": [],
+  "files": [
+    "../fixtures/pa_daily_m1.csv"
+  ],
+  "expect": [
+    "{\"frequency\":\"daily\",\"records\":[{\"date\":\"2026-01-19\",\"benchmark\":\"SPX\",\"cum_return_pct\":0,\"bench_return_pct\":0,\"account_return_pct\":0.02},{\"date\":\"2026-01-20\",\"benchmark\":\"SPX\",\"cum_return_pct\":0.8,\"bench_return_pct\":0.8,\"account_return_pct\":0.5},{\"date\":\"2026-01-21\",\"benchmark\":\"SPX\",\"cum_return_pct\":0.4472,\"bench_return_pct\":-0.35,\"account_return_pct\":-0.2},{\"date\":\"2026-01-22\",\"benchmark\":\"SPX\",\"cum_return_pct\":0.698318,\"bench_return_pct\":0.25,\"account_return_pct\":0.4},{\"date\":\"2026-01-23\",\"benchmark\":\"SPX\",\"cum_return_pct\":0.799016,\"bench_return_pct\":0.099999684,\"account_return_pct\":-0.3},{\"date\":\"2026-01-26\",\"benchmark\":\"SPX\",\"cum_return_pct\":0.748617,\"bench_return_pct\":-0.049999496,\"account_return_pct\":0}],\"notes\":[]}"
+  ]
+}

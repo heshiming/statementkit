@@ -12,7 +12,7 @@ with Session(["income", "trades"], tickers=["ABC"]) as s: ...
 
 **Ticker selection:** a selection matches the contract **root**, not the product: letters shared by a stock root and a futures root select both. Money with no root to select by (financing, funding transfers, every NAV/TWR number) carries no ticker and passes through to every target as the ticker-less residual; `ticker-map` reports which sections are selectable at all. The `filter` fragment carries the accounting: `selected_roots`, `every_other_root`, `ticker_less` and `grand_total` close exactly as a partition, `non_usd_rows_held_out` counts the dropped rows, and `unmatched_selection` names every selected root that matched no row. This is a typo guard: a misspelled root and an untraded root otherwise print the same zeros.
 
-**Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key: the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution` and `trade-summary`, and the statement-side `weights` and `leverage`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical. The per-record key sets are tabulated under [Merge keys](#merge-keys).
+**Record account:** when a session spans accounts (its units name more than one scope token; for portfolio-analysis files the only scope token is the `Introduction` entity, see *Report meta*), records carry `account` as their first key: the producing unit's primary (statement) account, so a consolidated unit's records are stamped with the consolidated account, not a member. Covered: `nav-series`, `twr`, `attribution`, the portfolio-analysis targets `perf-summary`, `return-series`, `growth-series`, `risk-measures`, `holdings`, `concentration`, `window-performance`, `perf-attribution` (both `contributions` and `effects`), `contribution`, `benchmark-series` and `trade-summary`, and the statement-side `weights` and `leverage`. Two exceptions: `allocation-series` records merge months across the session and name no single account, and `account-rollup` rows already name their member account as first key. Single-account sessions omit the key entirely: the output is byte-identical. The per-record key sets are tabulated under [Merge keys](#merge-keys).
 
 **Example convention:** every example below is an excerpt of the shared synthetic vector that pins the target (`tests/vectors/`), except `risk-series` which is the live report of the library over the daily fixtures. Account numbers are relabeled `UXXXXXXX` / `UYYYYYYY`; `"..."` marks an elided array tail. All figures are synthetic fixtures, never real statements.
 
@@ -406,6 +406,38 @@ Example output:
   "notes": [
     "rows whose benchmark names differ from the column's first name: 3"
   ]
+}
+```
+
+### benchmark-series
+
+Daily benchmark and account percents from the `Cumulative Benchmark Comparison` section: benchmark columns print the CUMULATIVE return since file start, so `bench_return_pct` is the printed level's day difference (the first row prints its stated value); decimal throughout. The account side is never taken from that section's account column (sentinel-dominated in real exports): `account_return_pct` is the stated daily TWR percent from `Time Period Performance Statistics` on the same date, and where the account column prints a level it must chain from its prior printed level at that percent within the cell's own printed rounding — a disagreement nulls the account field with a counted note, as does a missing percent for a dated row; sentinel or blank account cells are expected and silent. An unparseable benchmark cell is an anomaly: null plus a counted note.
+
+**Exports:** Analysis CSV (daily cadence); the vector feeds `pa_daily_m1.csv` (6 days, `SPX`, clean cross-validation — zero notes).
+
+Example output:
+
+```json
+{
+  "frequency": "daily",
+  "records": [
+    {
+      "date": "2026-01-19",
+      "benchmark": "SPX",
+      "cum_return_pct": 0,
+      "bench_return_pct": 0,
+      "account_return_pct": 0.02
+    },
+    {
+      "date": "2026-01-20",
+      "benchmark": "SPX",
+      "cum_return_pct": 0.8,
+      "bench_return_pct": 0.8,
+      "account_return_pct": 0.5
+    },
+    "..."
+  ],
+  "notes": []
 }
 ```
 

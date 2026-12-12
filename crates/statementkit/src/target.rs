@@ -407,6 +407,11 @@ pub(crate) fn registry() -> &'static [(&'static str, Factory, &'static [&'static
             &[],
         ),
         (
+            "benchmark-series",
+            |p| plain(p, targets::benchmark_series::BenchmarkSeries::new()),
+            &[],
+        ),
+        (
             "allocation-series",
             |p| plain(p, targets::allocation_series::AllocationSeries::new()),
             &[],

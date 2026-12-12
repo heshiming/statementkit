@@ -70,6 +70,8 @@ func TestCashBooksVector(t *testing.T) { runStreamVector(t, "cash_books.json") }
 
 func TestPaAttributionVector(t *testing.T) { runStreamVector(t, "pa_attribution.json") }
 
+func TestBenchmarkSeriesVector(t *testing.T) { runStreamVector(t, "benchmark_series.json") }
+
 func TestUnknownTargetMessage(t *testing.T) {
 	_, err := NewSession([]string{"nope"}, nil)
 	if err == nil || !strings.Contains(err.Error(), "unknown targets: nope") {

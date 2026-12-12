@@ -1,0 +1,11 @@
+Introduction,Header,Name,Account,Alias,BaseCurrency,AccountType,AnalysisPeriod,PerformanceMeasure
+Introduction,Data,Acme Member Two,U55500001,,USD,Individual,"January 19, 2026 to January 21, 2026 (Daily)",TWR
+Time Period Performance Statistics,MetaInfo,Analysis Period,"January 19, 2026 - January 21, 2026"
+Time Period Performance Statistics,Header,Date,Account,Return
+Time Period Performance Statistics,Data,01/19/26,U55500001,0.1
+Time Period Performance Statistics,Data,01/20/26,U55500001,0.2
+Cumulative Benchmark Comparison,MetaInfo,Analysis Period,"January 19, 2026 - January 21, 2026"
+Cumulative Benchmark Comparison,Header,Date,BM1,BM1Return,U55500001,U55500001Return
+Cumulative Benchmark Comparison,Data,01/19/26,SPX,0,U55500001,0.1
+Cumulative Benchmark Comparison,Data,01/20/26,SPX,< -1000000,U55500001,0.9
+Cumulative Benchmark Comparison,Data,01/21/26,SPX,0.5,U55500001,< -1000000

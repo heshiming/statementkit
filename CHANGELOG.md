@@ -5,6 +5,14 @@ release note here.
 
 ## Unreleased
 
+- New target `benchmark-series`: daily benchmark and account percent
+  series from `Cumulative Benchmark Comparison`. Benchmark fields are
+  the printed cumulative levels' day differences (decimal);
+  `account_return_pct` sources ONLY `Time Period Performance
+  Statistics` — the comparison section's own account column merely
+  validates (chain-within-printed-rounding) and nulls the account
+  field with a counted note on disagreement. Vector
+  `benchmark_series.json` joins the shared envelope set.
 - `dividends`: `calendar_view` now states what the table is —
   `accrual (pay date)` (it is built from accrual rows; the `cash`
   label misrepresented it). Additive `postings.accrual_only_net`: net
